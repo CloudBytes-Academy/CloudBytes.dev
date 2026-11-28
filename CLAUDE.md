@@ -1,1 +1,1 @@
-/home/rehan/CloudBytes/AGENTS.md
+AGENTS.md
