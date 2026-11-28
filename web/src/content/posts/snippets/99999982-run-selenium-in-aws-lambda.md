@@ -457,6 +457,9 @@ things to note:
 
 There is no API Gateway in this stack, we'll invoke the function directly. If you want to call it over HTTP, you can add your own trigger.
 
+If you do, make sure it requires authentication. The function opens whatever URL it is given, so an open endpoint would let anyone use it to
+reach any address your Lambda function can reach.
+
 Next, create `cdk.json`. This tells CDK how to run our app. `uv run --frozen` makes sure it uses the exact versions in `uv.lock`.
 
 ```json
@@ -603,6 +606,9 @@ cdk destroy
 <!-- prettier-ignore -->
 !!! warning
     `cdk destroy` deletes the stack, but not everything it created. The Docker image stays in the CDK ECR repository (`cdk-hnb659fds-container-assets-<ACCOUNT_ID>-<REGION>`), and the function's logs stay in CloudWatch under `/aws/lambda/...`. Delete them manually if you don't need them.
+
+If you deployed the earlier SAM version of this article, that is a separate stack and `cdk destroy` won't remove it. Delete it by running
+`sam delete --stack-name <your-stack-name>`, or delete the stack from the CloudFormation console.
 
 ## Using the GitHub repository directly
 
