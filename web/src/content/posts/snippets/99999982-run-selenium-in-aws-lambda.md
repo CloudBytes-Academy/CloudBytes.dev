@@ -607,8 +607,8 @@ cdk destroy
 !!! warning
     `cdk destroy` deletes the stack, but not everything it created. The Docker image stays in the CDK ECR repository (`cdk-hnb659fds-container-assets-<ACCOUNT_ID>-<REGION>`), and the function's logs stay in CloudWatch under `/aws/lambda/...`. Delete them manually if you don't need them.
 
-If you deployed the earlier SAM version of this article, that is a separate stack and `cdk destroy` won't remove it. Delete it by running
-`sam delete --stack-name <your-stack-name>`, or delete the stack from the CloudFormation console.
+If you deployed the earlier SAM version of this article, that is a separate stack and `cdk destroy` won't remove it. Delete it from the
+CloudFormation console, or by running `aws cloudformation delete-stack --stack-name <your-stack-name>`.
 
 ## Using the GitHub repository directly
 
