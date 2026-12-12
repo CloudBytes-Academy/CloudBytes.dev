@@ -299,7 +299,7 @@ The two animation frames before hit testing allow this controlled fixture's init
 
 ## 5. Read the result
 
-On December 11, 2026, all seven case outcomes below were reproduced in local Chrome 158.0.8127.108 and a completed run in a separate Chrome 158.0.8127.88 instance with outbound connections blocked. Both used Python Playwright 1.65.2. The listing then strengthened the notice-visibility assertion; that final listing passed locally, including a deliberately hidden-notice mutation check of the new assertion. A subsequent remote repeat ended with a TargetClosedError before completing the cases. That is an incomplete test run, not a result about the page layout.
+On December 12, 2026 UTC, the exact listing above passed all seven cases in local Chrome 158.0.8127.109 and in a separate Chrome 158.0.8127.88 instance with outbound networking blocked. Both used Python 3.11 and Playwright 1.65.2. The two runs agreed on the hit region, actual notice visibility, click outcome, receipt, and behavior after dismissal and reload. In a separate mutation check, deliberately hiding the notice let the click succeed and failed the fresh-visit visibility assertion.
 
 | Case | Layout box exists | Hit area at center | Receipt after normal click |
 | --- | --- | --- | --- |
