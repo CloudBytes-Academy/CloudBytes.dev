@@ -56,7 +56,9 @@ py --version
 
 !!! note "Use `python3`, not `python`, on Linux and macOS. Many distributions, including Ubuntu, only ship the `python3` command, so `python --version` reports `command not found` even though Python is installed. Python 2 is no longer a concern: macOS removed it in macOS 12.3, and current Linux distributions don't ship it."
 
-If you don't get a version back, Python is not installed: on Linux you get `command not found`, on Windows PowerShell says it doesn't recognise `py`, and on macOS you get the Xcode Command Line Tools prompt described below. To install Python, follow the instructions below.
+On Windows, if PowerShell doesn't recognise `py`, try `python --version` before concluding Python is missing. Python installed from the older Microsoft Store package, or with the traditional installer with the `py` launcher unticked, only gives you the `python` command.
+
+If you still don't get a version back, Python is not installed: on Linux you get `command not found`, on Windows PowerShell says it doesn't recognise the command, and on macOS you get the Xcode Command Line Tools prompt described below. To install Python, follow the instructions below.
 
 ## 2. How to install Python?
 
@@ -96,7 +98,7 @@ The installer adds its `python3` to your shell path ahead of the system stub. Op
 
 ### Install the latest Python on Linux
 
-Most Linux distributions come with Python installed, but each release pins one Python version, e.g. Ubuntu 24.04 ships Python 3.12, and Ubuntu 22.04 ships Python 3.10. `apt` won't give you a newer Python than the one your release shipped with.
+Most Linux distributions come with Python installed, but each release pins one Python version, e.g. Ubuntu 24.04 ships Python 3.12, and Ubuntu 22.04 ships Python 3.10. `apt` won't give you the latest Python.
 
 To get the latest Python, use one of the below:
 

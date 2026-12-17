@@ -156,7 +156,7 @@ Ubuntu's default repositories do not contain the latest version of Python, but a
 
 > !!! danger " If you're on Ubuntu Desktop, changing the system-wide Python will break your Gnome terminal and potentially other system tools that depend on the default python3. Using virtual environments (described above) is the better approach for Desktop users. If you still want to proceed, follow the Desktop-specific steps below carefully."
 
-> !!! note " Since WSL doesn't have a GUI, this is largely safe on WSL, but still discouraged."
+> !!! note " Since WSL doesn't have a GUI, this won't break a terminal on WSL, but it still breaks `command-not-found` and `add-apt-repository` (see the Python3-apt errors section below), so it is discouraged."
 
 ### Step 1: Prepare to install Python 3.15
 
@@ -313,7 +313,7 @@ sudo python3.15 get-pip.py
 
 > If you get an error like `bash: curl: command not found` then you need to install curl first by running `sudo apt install curl`
 
-Unlike Ubuntu's own Python, the deadsnakes Python 3.15 has no `EXTERNALLY-MANAGED` marker, so `get-pip.py` doesn't refuse to run. It installs `pip` into `/usr/local/lib/python3.15/dist-packages` and warns that running pip as root can conflict with the system package manager. Installing packages system-wide with `sudo pip` is discouraged; use a virtual environment instead.
+Unlike the system Python on Ubuntu 24.04 and 26.04, the deadsnakes Python 3.15 has no `EXTERNALLY-MANAGED` marker, so `get-pip.py` doesn't refuse to run. It installs `pip` into `/usr/local/lib/python3.15/dist-packages` and warns that running pip as root can conflict with the system package manager. Installing packages system-wide with `sudo pip` is discouraged; use a virtual environment instead.
 
 Now you can run `pip --version`, and you should see an output like
 
