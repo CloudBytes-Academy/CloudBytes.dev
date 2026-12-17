@@ -2,6 +2,7 @@
 title: "How to create an AWS EC2 instance using AWS CLI"
 description: "A guide to create an EC2 instance using AWS CLI and login to the server"
 pubDate: "2022-08-09"
+updatedDate: "2026-12-17"
 category: "AWS Academy"
 categorySlug: "aws-academy"
 slug: "how-to-create-an-aws-ec2-instance-using-aws-cli"
@@ -26,7 +27,7 @@ We will create an EC2 instance in this tutorial using the [AWS CLI](#create-an-e
 
 If you're looking for a tutorial on how to create EC2 instance using the AWS Console, please see below
 
-1. [Create an EC2 instance using the AWS CLI]({filename}/aws/18750100-create-ec2-instance-console.md)
+1. [Create an EC2 instance using the AWS Console]({filename}/aws/18750100-create-ec2-instance-console.md)
 
 ### Create an EC2 instance using AWS CLI
 
@@ -38,44 +39,49 @@ aws ec2 run-instances \
     --count 1 \
     --instance-type <instance-type> \
     --key-name <keypair-name> \
-    --security-groups <security-group-name> \
+    --security-group-ids <security-group-id> \
     --subnet-id <subnet-id> \
     --associate-public-ip-address \
     --tag-specifications 'ResourceType=instance,Tags=[{Key=Name,Value=<name>}]' \
-    --block-device-mappings '[{"DeviceName":"/dev/xvda","Ebs":{"VolumeSize":20,"VolumeType":"gp2"}}]'
+    --block-device-mappings '[{"DeviceName":"/dev/xvda","Ebs":{"VolumeSize":20,"VolumeType":"gp3"}}]'
 ```
 
 Hence to create an EC2 instance, we need the following:
 
-1. [Choose AMI ID](#1-choose-ami-id): AMI ID of the image we want to use. In this case, we will use `ami-090fa75af13c156b4`. You can find this in AWS console while launching an instance manually as shown [here]({filename}18750100-create-ec2-instance-console.md#5-choose-the-ami)
-2. [Choose Instance Type](#2-choose-instance-type): The instance type that we want to use. In this case, we will use `t2.micro`
+1. [Choose AMI ID](#1-choose-ami-id): AMI ID of the image we want to use. In this case, we will look up the latest Amazon Linux 2023 AMI. You can also find it in the AWS console while launching an instance manually as shown [here]({filename}18750100-create-ec2-instance-console.md#5-choose-the-ami)
+2. [Choose Instance Type](#2-choose-instance-type): The instance type that we want to use. In this case, we will use `t3.micro`
 3. [Create Key-Pair](#3-create-key-pair): Create a key pair to use, we will name it `my-key-pair`
 4. [Create Security Group](#4-create-security-group): Create a security group that allows inbound traffic on SSH, HTTP, and HTTPS ports. We will name it `my-web-sg`
-5. [Choose Subnet](#5-choose-subnet): The subnet that we want to use considering the region and availability zone. In this case, we want to use subnet corresponding to `us-east-1a`
+5. [Choose Subnet](#5-choose-subnet): The subnet that we want to use considering the region and availability zone. In this case, we want to use the default subnet corresponding to `us-east-1a`
 6. [Associate Public IP](#6-7-8-associate-public-ip-tag-the-instance-configure-storage): We will allow to associate a public IP address to the instance.
 7. [Tag the instance](#6-7-8-associate-public-ip-tag-the-instance-configure-storage): We will tag the instance with the name `my-ec2-instance`
-8. [Configure Storage](#6-7-8-associate-public-ip-tag-the-instance-configure-storage): We will configure the storage to have 20GB of storage and type `gp2`
+8. [Configure Storage](#6-7-8-associate-public-ip-tag-the-instance-configure-storage): We will configure the storage to have 20GB of storage and type `gp3`
 9. [Launch the instance](#9-launch-the-instance): Launch the instance
 
 #### 1. Choose AMI ID
 
-We want to find the details of the AMI ID of **Amazon Linux 2 AMI** in `us-east-1` region. While you can try to look it up using the CLI and `describe-images` command, it's way simpler just looking it up in the AWS console. E.g. you can see the AMI ID at the bottom in the below image the AMI ID
+We want the AMI ID of the latest **Amazon Linux 2023** AMI in the `us-east-1` region. AMI IDs are different in every region and change every time AWS publishes an updated image, so instead of copying one from the console, we will ask AWS for it.
 
-![18750000-05-choose-ec2-ami](/images/18750200-05-choose-ec2-ami.png)
-
-
-We will use this AMI ID to create an EC2 instance. Run the below to store it in a variable.
+AWS publishes the ID of the latest Amazon Linux 2023 AMI as a public SSM parameter, `/aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64`. Run the below to read it and store it in a variable.
 
 ```bash
-AMI_ID=ami-090fa75af13c156b4
+AMI_ID=$(aws ssm get-parameter \
+    --name /aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64 \
+    --query 'Parameter.Value' \
+    --output text) && \
+echo "Using AMI ID: $AMI_ID"
 ```
+
+If you use an ARM (Graviton) instance type such as `t4g.micro`, use the parameter ending in `arm64` instead of `x86_64`.
+
+Alternatively, `run-instances` can resolve the parameter itself if you pass `--image-id resolve:ssm:/aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64` instead of an AMI ID.
 
 #### 2. Choose Instance Type
 
-We will simply use `t2.micro` as the instance type. Let's store this in a variable.
+We will use `t3.micro` as the instance type. It is one of the [free tier eligible instance types](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-free-tier-usage.html). Let's store this in a variable.
 
 ```bash
-INSTANCE_TYPE=t2.micro
+INSTANCE_TYPE=t3.micro
 ```
 
 #### 3. Create Key-Pair
@@ -142,18 +148,18 @@ aws ec2 authorize-security-group-ingress \
 
 #### 5. Choose Subnet
 
-Let's choose the subnet corresponding to `us-east-1a` availability zone and store it in a variable
+Let's choose the default subnet corresponding to `us-east-1a` availability zone and store it in a variable. The security group we created above is in the default VPC, so the subnet must be in the default VPC too. The `default-for-az` filter makes sure of that even if you have other VPCs with subnets in `us-east-1a`.
 
 ```bash
 SUBNET_ID=$(aws ec2 describe-subnets \
-    --filters "Name=availability-zone,Values=us-east-1a" \
+    --filters "Name=availability-zone,Values=us-east-1a" "Name=default-for-az,Values=true" \
     --query "Subnets[0].SubnetId" --output text) && \
     echo "Subnet ID for us-east-1a: $SUBNET_ID"
 ```
 
 #### 6, 7, 8. Associate Public IP, Tag the instance, Configure Storage
 
-We will directly configure these in out final command
+We will directly configure these in our final command
 
 
 #### 9. Launch the instance
@@ -168,26 +174,27 @@ INSTANCE_ID=$(aws ec2 run-instances \
     --subnet-id $SUBNET_ID \
     --associate-public-ip-address \
     --tag-specifications 'ResourceType=instance,Tags=[{Key=Name,Value=my-ec2-instance}]' \
-    --block-device-mappings '[{"DeviceName":"/dev/xvda","Ebs":{"VolumeSize":20,"VolumeType":"gp2"}}]' \
+    --block-device-mappings '[{"DeviceName":"/dev/xvda","Ebs":{"VolumeSize":20,"VolumeType":"gp3"}}]' \
     --query 'Instances[0].InstanceId' \
     --output text) && \
 echo "Instance launched with id $INSTANCE_ID"
 ```
 
-Get the instance IP address
+Get the instance IP address. A new instance starts in the `pending` state. Its public IP address may not be assigned yet, and you can't log in until the instance is running, so we first wait for it to reach the `running` state.
 
 ```bash
+aws ec2 wait instance-running --instance-ids $INSTANCE_ID && \
 INSTANCE_IP=$(aws ec2 describe-instances \
     --instance-ids $INSTANCE_ID \
     --query "Reservations[0].Instances[0].PublicIpAddress" --output text) && \
-    echo "EC2 instance myServer1 IP: $INSTANCE_IP"
+    echo "EC2 instance IP: $INSTANCE_IP"
 ```
 
 
 
 ## Logging into the EC2 instance
 
-a) With he IP address, we can log into the instance. Open a terminal and run the following command to log into the instance.
+a) With the IP address, we can log into the instance. Open a terminal and run the following command to log into the instance.
 
 ```bash
 ssh -i my-key-pair.pem ec2-user@$INSTANCE_IP
@@ -196,8 +203,9 @@ ssh -i my-key-pair.pem ec2-user@$INSTANCE_IP
 You may be asked for confirmation similar to below, type Yes and press enter.
 
 ```text
-The authenticity of host '54.173.196.189 (54.173.196.189)' can't be established.
-ECDSA key fingerprint is SHA256:jm9pK6nGCsOVkQKfeQTG080hrb3G8Y2k1jeDwkNF4Og.
+The authenticity of host '3.80.127.224 (3.80.127.224)' can't be established.
+ED25519 key fingerprint is: SHA256:+vH3NmUhiLmuQ42YIw9/i9Xzwij9hh8T8Q0RSdNcDZM
+This key is not known by any other names.
 Are you sure you want to continue connecting (yes/no/[fingerprint])?
 ```
 
