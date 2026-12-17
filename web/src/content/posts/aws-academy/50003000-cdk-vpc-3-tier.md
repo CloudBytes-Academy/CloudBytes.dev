@@ -2,6 +2,7 @@
 title: "Creating a 3-Tier Network Architecture VPC with AWS CDK in Python"
 description: "Guide to creating a 3-Tier Network Architecture VPC with a public, private, and isolated subnet using AWS CDK in Python."
 pubDate: "2025-03-24"
+updatedDate: "2026-12-17"
 category: "AWS Academy"
 categorySlug: "aws-academy"
 slug: "creating-a-3-tier-network-architecture-vpc-with-aws-cdk-in-python"
@@ -66,7 +67,7 @@ class MyStack(Stack):
         vpc = ec2.Vpc(
             self,
             "MyDemoVPC",
-            max_azs=2,  # Default is all AZs in the region
+            max_azs=2,  # Default is 3 (2 for environment-agnostic stacks)
             subnet_configuration=[
                 # 👇🏽 Public Subnets
                 ec2.SubnetConfiguration(
@@ -97,11 +98,35 @@ The `subnet_type` parameter specifies the type of subnet:
 - `ec2.SubnetType.PRIVATE_WITH_EGRESS`: Private subnet that can access the internet through a NAT Gateway.
 - `ec2.SubnetType.PRIVATE_ISOLATED`: Isolated subnet that is not accessible from the internet and does not have internet access.
 
-The `cidr_mask` parameter specifies the size of the subnet. In this example, we are using a CIDR mask of 24, which means each subnet will have 256 IP addresses (254 usable IPs).
+The `cidr_mask` parameter specifies the size of the subnet. In this example, we are using a CIDR mask of 24, which means each subnet will have 256 IP addresses. AWS reserves 5 IP addresses in every subnet (the first four and the last one), so each subnet has 251 usable IPs.
 
-The `max_azs` parameter specifies the maximum number of Availability Zones to use for the VPC. By default, CDK uses all Availability Zones in the region. In this example, we are using 2 Availability Zones.
+The `max_azs` parameter specifies the maximum number of Availability Zones to use for the VPC. By default, CDK uses 3 Availability Zones. If your stack is environment-agnostic, i.e. you haven't set an `env` with an `account` and `region` for it, CDK doesn't know which Availability Zones exist and uses only 2. In this example, we are using 2 Availability Zones.
 
 The `ec2.Vpc` construct automatically creates the necessary route tables, internet gateways, and NAT gateways for the VPC based on the subnet types specified.
+
+!!! warning
+    By default, `ec2.Vpc` creates one NAT gateway, with an Elastic IP, in the public subnet of every Availability Zone it uses. In this example, that is 2 NAT gateways. NAT gateways are billed for every hour they exist, plus for every GB of data they process, even if nothing in the VPC uses them. Remember to destroy the stack when you are done.
+
+Check [Amazon VPC pricing](https://aws.amazon.com/vpc/pricing/) for the NAT gateway rates in your region. The [Clean up](#clean-up) section
+at the end of this post shows how to remove them.
+
+For a tutorial or a test environment, you can reduce the cost by sharing a single NAT gateway across all Availability Zones using the
+`nat_gateways` parameter:
+
+```python
+vpc = ec2.Vpc(
+    self,
+    "MyDemoVPC",
+    max_azs=2,
+    nat_gateways=1,  # 👈🏽 one NAT gateway shared by all private subnets
+    subnet_configuration=[
+        # ... same subnet configuration as above
+    ],
+)
+```
+
+With a single NAT gateway, the private subnets lose internet access if the Availability Zone that hosts the NAT gateway goes down. For
+production, keep one NAT gateway per Availability Zone.
 
 ## Deploying the CDK Stack
 To deploy the CDK stack, run the following command in the terminal:
@@ -118,3 +143,13 @@ When you navigate to the VPC section in the AWS Management Console, you can see 
 
 
 However, this is a pre-configured way to create a VPC, if you want to customise the VPC further e.g.  CIDR ranges of your own choice, lower level constructs can be used for that purpose.
+
+## Clean up
+
+The NAT gateways keep billing until you delete them. When you are done, destroy the stack:
+
+```bash
+cdk destroy
+```
+
+This deletes the VPC, the subnets, the NAT gateways and their Elastic IPs. None of the resources in this stack are retained.

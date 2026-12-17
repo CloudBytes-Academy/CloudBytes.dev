@@ -2,6 +2,7 @@
 title: "Configure DynamoDB point-in-time recovery and deletion protection using AWS CDK"
 description: "How to enable point-in-time recovery and deletion protection for a DynamoDB table using AWS CDK in Python"
 pubDate: "2026-05-31"
+updatedDate: "2026-12-17"
 category: "AWS Academy"
 categorySlug: "aws-academy"
 slug: "configure-dynamodb-point-in-time-recovery-and-deletion-protection-using-aws-cdk"
@@ -190,22 +191,23 @@ true
 
 ## What happens when you destroy the stack?
 
-Because the table uses `RemovalPolicy.RETAIN`, CloudFormation will not delete the table when you destroy the stack. This is intentional.
+Because the table uses `RemovalPolicy.RETAIN`, CloudFormation will not delete the table when you destroy the stack. This is intentional: it
+protects the data if someone deletes the stack by mistake.
 
-Run the following command only if you are done testing the stack:
+!!! warning
+    Do not run `cdk destroy` with this configuration unless you want to keep the table. CloudFormation removes the table from the stack but leaves it in your AWS account as an orphaned table. You will keep paying for its storage and point-in-time recovery, and because deletion protection is still enabled, it can't be deleted until you turn deletion protection off. To remove everything, follow the steps in the next section instead.
 
-```bash
-cdk destroy
-```
+## Clean up
 
-After the stack is destroyed, the DynamoDB table can remain in your AWS account. That means you may still be charged for storage or requests
-against the table.
+If this is only a tutorial table and you want to delete it completely, make deletion explicit. How you do that depends on whether the stack
+still exists.
 
-## Fully delete the table
+!!! warning
+    Both options below delete the DynamoDB table and the data inside it. Only do this for a tutorial table or after you have exported, backed up, or migrated the data.
 
-If this is only a tutorial table and you want to delete it completely, make deletion explicit.
+### Option 1: The stack still exists
 
-First, update the table settings:
+If you have not run `cdk destroy` yet, first update the table settings:
 
 ```python
 # filename: cdk_app/dynamodb_stack.py
@@ -238,8 +240,45 @@ Then destroy the stack:
 cdk destroy
 ```
 
-!!! warning
-    This deletes the DynamoDB table and the data inside it. Only do this for a tutorial table or after you have exported, backed up, or migrated the data.
+This time CloudFormation deletes the table along with the stack.
+
+### Option 2: You already destroyed the stack
+
+If you already ran `cdk destroy` while the table had `RemovalPolicy.RETAIN`, the table is now orphaned. Do not try to clean it up by running
+`cdk deploy` and `cdk destroy` again. The deploy creates a new table with a different generated name, and destroying the stack only acts
+on that new table. The orphaned table stays behind and keeps billing.
+
+Delete the orphaned table with the AWS CLI instead. The stack outputs are gone with the stack, so find the table name first:
+
+```bash
+aws dynamodb list-tables \
+    --query "TableNames[?contains(@, 'TodosTable')]" \
+    --output text
+```
+
+Store the name of the table you want to delete in a variable:
+
+```bash
+table_name="<table-name-from-the-previous-command>"
+```
+
+Turn off deletion protection and wait until the table is active again:
+
+```bash
+aws dynamodb update-table \
+    --table-name "$table_name" \
+    --no-deletion-protection-enabled
+
+aws dynamodb wait table-exists \
+    --table-name "$table_name"
+```
+
+Then delete the table:
+
+```bash
+aws dynamodb delete-table \
+    --table-name "$table_name"
+```
 
 ## Next steps
 
