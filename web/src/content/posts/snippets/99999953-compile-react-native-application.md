@@ -69,7 +69,7 @@ export PATH=$PATH:$ANDROID_HOME/platform-tools
 
 `$HOME/Android/Sdk` is the SDK location on Linux. On macOS, it is `$HOME/Library/Android/sdk`, so use `export ANDROID_HOME=$HOME/Library/Android/sdk` instead, and add the lines to `~/.zprofile` or `~/.zshrc` if you use zsh. If your SDK is somewhere else, set `ANDROID_HOME` to that folder. These paths come from the [React Native environment setup guide](https://reactnative.dev/docs/set-up-your-environment).
 
-Then load the changes into your current shell and check that the variable is set:
+Then load the changes into your current shell and check that the variable is set. If you added the lines to `~/.zprofile` or `~/.zshrc` instead, run `source` on that file in place of `~/.bashrc`:
 
 ```bash
 source ~/.bashrc

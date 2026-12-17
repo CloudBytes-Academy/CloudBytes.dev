@@ -35,7 +35,7 @@ When you connect, VS Code installs a server on the Raspberry Pi, and that server
 
 - **OS**: Raspberry Pi OS Buster (Debian 10) or later. VS Code needs glibc 2.28 and libstdc++ 3.4.25 or later, which older releases such as Stretch (Debian 9) don't have.
 - **Board**: a Raspberry Pi with an ARMv7 or ARMv8 CPU, i.e. a Raspberry Pi 2, 3, 4 or 5 (including the 400 and 500). The Raspberry Pi 1, Zero and Zero W have an ARMv6 CPU, which isn't on VS Code's list of supported platforms.
-- **RAM**: VS Code [needs at least 1 GB of RAM on the remote machine, and recommends 2 GB and a 2-core CPU](https://code.visualstudio.com/docs/remote/ssh#_system-requirements). That rules out the Raspberry Pi Zero 2 W, which has 512 MB.
+- **RAM**: VS Code [needs at least 1 GB of RAM on the remote machine, and recommends 2 GB and a 2-core CPU](https://code.visualstudio.com/docs/remote/ssh#_system-requirements). That rules out the Raspberry Pi 3 Model A+ and the Raspberry Pi Zero 2 W, which have 512 MB.
 - **32-bit Raspberry Pi OS only**: VS Code also needs `libatomic1`. If it isn't already installed, run the following on the Pi:
 
 ```bash
