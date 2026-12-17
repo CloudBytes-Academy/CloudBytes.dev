@@ -2,6 +2,7 @@
 title: "Running Jupyter Notebook from Terminal"
 description: "How to install, and run Jupyter Notebook from Terminal"
 pubDate: "2022-06-26"
+updatedDate: "2026-12-17"
 category: "Snippets"
 categorySlug: "snippets"
 slug: "running-jupyter-notebook-from-terminal"
@@ -28,7 +29,7 @@ To do so, we will need to
 
 1. [Update the packages to latest](#update-system-packages)
 2. [Ensure Python is installed](#check-if-python-is-installed)
-3. [Ensure pip is installed](#check-if-pip-is-installed)
+3. [Create a virtual environment](#create-a-virtual-environment)
 4. [Install Jupyter Notebook & dependencies](#install-jupyter-notebook--dependencies)
 5. [Run Jupyter Notebook](#run-jupyter-notebook)
 
@@ -55,36 +56,45 @@ If you get an error, then you need to install Python by running the following co
 sudo apt install python3 -y
 ```
 
-### Check if pip is installed
+### Create a virtual environment
 
-Run the below to check the pip version:
+Ubuntu 23.04 and later don't let you install packages into the system Python with `pip`. Running `python3 -m pip install jupyter` fails with `error: externally-managed-environment`. So we install Jupyter Notebook into a [Python virtual environment]({filename}99999999-create-a-python-virtual-environment.md) instead.
 
-```bash
-python3 -m pip --version
-```
-If you get an error, then you need to install pip by running the following command:
+First, install the `venv` module:
 
 ```bash
-sudo apt install python3-pip -y
+sudo apt install python3-venv -y
 ```
 
-If you already have pip installed, upgrade it to the latest version by running the following command:
+Then create a folder for your notebooks, and a virtual environment in it:
 
 ```bash
-python3 -m pip install --upgrade pip
+mkdir -p "$HOME/notebooks" && cd "$HOME/notebooks"
+python3 -m venv .venv
 ```
 
+Finally, activate the virtual environment:
+
+```bash
+source .venv/bin/activate
+```
+
+You should see your terminal prompt change to start with `(.venv)`.
 
 ### Install Jupyter Notebook & dependencies
-Run the following command to install Jupyter Notebook:
+
+With the virtual environment active, upgrade `pip` and install Jupyter Notebook:
 
 ```bash
-python3 -m pip install jupyter
+pip install --upgrade pip
+pip install notebook
 ```
+
+This installs `pip` and Jupyter Notebook only inside `.venv`, so the system Python is left untouched.
 
 ## Run Jupyter Notebook
 
-Logout & login again and open the terminal.Run the following command to start Jupyter Notebook:
+Run the following command to start Jupyter Notebook:
 
 ```bash
 jupyter notebook
@@ -94,5 +104,7 @@ You should see a message similar to below:
 
 ![99999958-run-jupyter-notebook](/images/99999958-run-jupyter-notebook.png)
 
-Copy one of two the URLs highlighted as shown above and open it in a browser window. 
+Copy one of the two URLs shown and open it in a browser window. 
 This should start the Jupyter Notebook.
+
+>!!! tip "The `jupyter` command is only available while the virtual environment is active. In a new terminal, run `cd ~/notebooks && source .venv/bin/activate` before `jupyter notebook`."
