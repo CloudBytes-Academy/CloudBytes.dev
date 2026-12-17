@@ -2,6 +2,7 @@
 title: "Run Flask Apps on Elastic Beanstalk"
 description: "Create a simple Flask app and run on AWS Elastic Beanstalk"
 pubDate: "2022-07-30"
+updatedDate: "2026-12-17"
 category: "AWS Academy"
 categorySlug: "aws-academy"
 slug: "run-flask-apps-on-elastic-beanstalk"
@@ -43,7 +44,8 @@ To deploy a Flask app to AWS Elastic Beanstalk, you need to do the following in 
 2. **[Zip your app](#2-zip-the-files)**: Zip all of your source code and dependencies into a single file.
 3. **[Upload the zip to S3](#3-upload-the-files-to-s3)**: The zip file needs to be staged to S3 before deployment
 4. **[Create Elastic Beanstalk Application](#4-create-the-elastic-beanstalk-application)**: This will deploy your code and create an application, but you must create the environment for your application to work.
-5. **[Create Elastic Beanstalk Environment](#5-create-the-elastic-beanstalk-environment)**: Create the environment & start the application.
+5. **[Create the EC2 instance profile](#5-create-the-ec2-instance-profile)**: Create the IAM role that the environment's EC2 instances run with.
+6. **[Create Elastic Beanstalk Environment](#6-create-the-elastic-beanstalk-environment)**: Create the environment & start the application.
 
 
 ### 1. Create the Flask App
@@ -135,7 +137,68 @@ This command has now created an app, that you can see in AWS Management Console.
 
 ![Beanstalk app created](/images/40000000-01-beanstalk-app-created.png)
 
-### 5. Create the Elastic Beanstalk Environment
+### 5. Create the EC2 instance profile
+
+Elastic Beanstalk runs your app on EC2 instances, and those instances need an IAM instance profile. Elastic Beanstalk used to create one named `aws-elasticbeanstalk-ec2-role` the first time you created an environment, but [it no longer does](https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/iam-instanceprofile.html). You need to create it yourself.
+
+a) First check whether your account already has it.
+
+```bash
+aws iam get-instance-profile \
+    --instance-profile-name aws-elasticbeanstalk-ec2-role
+```
+
+If this prints the instance profile, skip to [step 6](#6-create-the-elastic-beanstalk-environment). If it fails with `NoSuchEntity`, carry on.
+
+b) Create a new file named `ec2-trust-policy.json` and paste the following into it. It lets EC2 instances assume the role.
+
+```json
+{
+    "Version": "2012-10-17",
+    "Statement": [
+        {
+            "Effect": "Allow",
+            "Principal": {
+                "Service": "ec2.amazonaws.com"
+            },
+            "Action": "sts:AssumeRole"
+        }
+    ]
+}
+```
+
+c) Create the role.
+
+```bash
+aws iam create-role \
+    --role-name aws-elasticbeanstalk-ec2-role \
+    --assume-role-policy-document file://ec2-trust-policy.json
+```
+
+d) Attach the three managed policies that Elastic Beanstalk uses by default.
+
+```bash
+for policy in AWSElasticBeanstalkWebTier AWSElasticBeanstalkWorkerTier AWSElasticBeanstalkMulticontainerDocker; do
+    aws iam attach-role-policy \
+        --role-name aws-elasticbeanstalk-ec2-role \
+        --policy-arn arn:aws:iam::aws:policy/$policy
+done
+```
+
+e) Create the instance profile and put the role in it.
+
+```bash
+aws iam create-instance-profile \
+    --instance-profile-name aws-elasticbeanstalk-ec2-role
+
+aws iam add-role-to-instance-profile \
+    --instance-profile-name aws-elasticbeanstalk-ec2-role \
+    --role-name aws-elasticbeanstalk-ec2-role
+```
+
+> You can do the same in the IAM console: **Create role** → **AWS service** → **Elastic Beanstalk** → **Elastic Beanstalk – Compute**, and name the role `aws-elasticbeanstalk-ec2-role`. The console creates the instance profile for you.
+
+### 6. Create the Elastic Beanstalk Environment
 
 a) First you need to create an options file. Create a new file named `options.txt` and paste the following code into it.
 
@@ -149,23 +212,47 @@ a) First you need to create an options file. Create a new file named `options.tx
 ]
 ```
 
-This defines the IAM role that will be used to launch the instance.
+This tells Elastic Beanstalk to launch the instances with the `aws-elasticbeanstalk-ec2-role` instance profile from step 5.
 
-b) Then create the environment by running.
+b) Next, pick the platform (solution stack) to run on. List the Amazon Linux 2023 Python platforms available in your region.
+
+```bash
+aws elasticbeanstalk list-available-solution-stacks \
+    --query "SolutionStacks[?contains(@, 'Amazon Linux 2023') && contains(@, 'Python')]"
+```
+
+This will output something similar to the following:
+
+```
+[
+    "64bit Amazon Linux 2023 v4.15.1 running Python 3.11",
+    "64bit Amazon Linux 2023 v4.15.1 running Python 3.13",
+    "64bit Amazon Linux 2023 v4.15.1 running Python 3.14",
+    "64bit Amazon Linux 2023 v4.15.1 running Python 3.12",
+    "64bit Amazon Linux 2023 v4.15.1 running Python 3.15",
+    ...
+]
+```
+
+Pick the one with the highest platform version (`v4.15.1` above) and the Python version you want. AWS releases new platform versions often, so the version in your list will likely differ.
+
+c) Then create the environment by running.
 
 ```bash
 aws elasticbeanstalk create-environment \
     --application-name flask-app \
     --environment-name flask-app-env \
     --version-label v1 \
-    --solution-stack-name "64bit Amazon Linux 2 v3.3.15 running Python 3.8" \
+    --solution-stack-name "<Solution Stack>" \
     --option-settings file://options.txt
 ```
 
-The application name must match the application name we specified in previous step. 
+Replace `<Solution Stack>` with the name you picked, e.g. `"64bit Amazon Linux 2023 v4.15.1 running Python 3.14"`.
+
+The application name must match the application name we specified in step 4. 
 And the version label should match the version of the app that you want to deploy.
 
-``--solution-stack-name`` is the name of runtime you want to use. Apart from the one that we specified, you can find [other supported platforms here](https://docs.aws.amazon.com/elasticbeanstalk/latest/platforms/platforms-supported.html)
+``--solution-stack-name`` is the name of runtime you want to use. All the [currently supported Python platforms](https://docs.aws.amazon.com/elasticbeanstalk/latest/platforms/platforms-supported.html) run on Amazon Linux 2023. Amazon Linux 2 reached [end of support](https://aws.amazon.com/amazon-linux-2/faqs/) on 2026-06-30, and the Python 3.8 on Amazon Linux 2 platform this post used originally is retired. Don't use it, even though it may still show up in the unfiltered list and Elastic Beanstalk may still launch it.
 
 This command has now created an environment and begun to launch it.
 
@@ -190,8 +277,7 @@ a) To fetch the URL of the Beanstalk endpoint, you can use the following command
 
 ```bash
 aws elasticbeanstalk describe-environments \
-    --environment-name flask-app-env \
-    --version-label v1 \
+    --environment-names flask-app-env \
     --query 'Environments[0].EndpointURL'
 ```
 
@@ -248,8 +334,38 @@ aws elasticbeanstalk delete-application \
     --application-name flask-app
 ```
 
+You don't need to wait for the environment to finish terminating first. Elastic Beanstalk accepts the request straight away and deletes the application, along with its versions, once the environment is gone. That takes a few minutes.
+
 To check if there are any applications left, run the following command.
 
 ```bash
-aws elasticbeanstalk describe-application-versions
+aws elasticbeanstalk describe-applications
+```
+
+Until the environment has terminated, `flask-app` is still listed. Once it's gone, `flask-app` no longer appears. If you have no other Elastic Beanstalk applications in the region, you will see an empty list:
+
+```
+{
+    "Applications": []
+}
+```
+
+If you created the `aws-elasticbeanstalk-ec2-role` instance profile in [step 5](#5-create-the-ec2-instance-profile) and don't need it for other environments, delete it once the environment has terminated.
+
+```bash
+aws iam remove-role-from-instance-profile \
+    --instance-profile-name aws-elasticbeanstalk-ec2-role \
+    --role-name aws-elasticbeanstalk-ec2-role
+
+aws iam delete-instance-profile \
+    --instance-profile-name aws-elasticbeanstalk-ec2-role
+
+for policy in AWSElasticBeanstalkWebTier AWSElasticBeanstalkWorkerTier AWSElasticBeanstalkMulticontainerDocker; do
+    aws iam detach-role-policy \
+        --role-name aws-elasticbeanstalk-ec2-role \
+        --policy-arn arn:aws:iam::aws:policy/$policy
+done
+
+aws iam delete-role \
+    --role-name aws-elasticbeanstalk-ec2-role
 ```
