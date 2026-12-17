@@ -37,13 +37,11 @@ But in 2020 re:Invent, AWS launched [Container Image Support for Lambda](https:/
 
 You need Docker, AWS CLI and AWS SAM CLI installed on your system for this guide. Follow the steps below.
 
-**Step 1**: Install Docker for your OS by following [this guide]({filename}../aws-academy/00000000-setting-up-dev-env.md).
+**Step 1**: Install Docker and AWS CLI for your OS by following [this guide]({filename}../aws-academy/00000000-setting-up-dev-env.md). You can skip the VSCode and AWS CDK steps in it.
 
-**Step 2**: [Install AWS CLI]({filename}../aws-academy/12500000-aws-cli-intro.md#installing-aws-cli-on-ubuntu-linux)
+**Step 2**: [Configure AWS CLI]({filename}../aws-academy/12500000-aws-cli-intro.md#configuring-aws-cli-for-use)
 
-**Step 3**: [Configure AWS CLI]({filename}../aws-academy/12500000-aws-cli-intro.md#configuring-aws-cli-for-use)
-
-**Step 4**: [Install AWS SAM CLI]({filename}../aws-academy/00000100-cdk-installing-cdk-sam-cli.md#prerequisites)
+**Step 3**: [Install AWS SAM CLI]({filename}../aws-academy/00000100-cdk-installing-cdk-sam-cli.md#prerequisites)
 
 You don't need Python 3.13 installed on your machine. SAM builds and runs the function inside the Docker image, which already has it.
 
