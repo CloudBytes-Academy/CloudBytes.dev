@@ -2,6 +2,7 @@
 title: "CDK Output: How to Output data from a stack"
 description: "Explanation of concept of Outputs, how to use them to share data to other stacks"
 pubDate: "2023-10-27"
+updatedDate: "2026-12-17"
 category: "AWS Academy"
 categorySlug: "aws-academy"
 slug: "cdk-output-how-to-output-data-from-a-stack"
@@ -70,8 +71,8 @@ CfnOutput takes the following parameters:
 
 1. `scope`: The scope of the Output. In this case, we are using the current stack as the scope.
 2. `id`: The ID of the Output. This is used to uniquely identify the Output within the stack.
-3. `value`: The value of the Output. This can be a string, a number, or even a complex object.
-4. `export_name`: The name of the Output. This is used to uniquely identify the Output across stacks.
+3. `value`: The value of the Output. In CDK, this must be a string; passing a number or a dictionary fails with a `TypeError`. Convert other values to a string first, e.g. using `Token.as_string()` for a number or `json.dumps()` for a dictionary.
+4. `export_name`: The name of the CloudFormation export. Other stacks use this name with `Fn.import_value` to read the value. It must be unique across all the stacks in the same AWS account and region. The Output itself is identified by its `id`, not by its `export_name`.
 
 ### Viewing Outputs
 
