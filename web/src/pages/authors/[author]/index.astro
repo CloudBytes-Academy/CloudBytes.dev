@@ -10,7 +10,7 @@ import {
     buildPerson,
     buildProfilePage,
 } from "../../../lib/seo";
-import { entryToArticleAuthor, findAuthorBySlug } from "../../../lib/authors";
+import { entryToArticleAuthor, findAuthorBySlug, isGuestAuthor } from "../../../lib/authors";
 import { getAllPosts, getPostHref, getUniqueAuthors, paginate } from "../../../utils/posts";
 
 export async function getStaticPaths() {
@@ -49,6 +49,10 @@ const jsonLd = [
 ];
 
 const Bio = authorEntry ? (await render(authorEntry)).Content : null;
+
+// Marks a guest author's bio and profile links so the guest-links-nofollow
+// integration makes their external links nofollow after the build.
+const isGuest = isGuestAuthor({ authorName: author.name, authorSlug: author.slug });
 ---
 
 <Page
@@ -60,7 +64,7 @@ const Bio = authorEntry ? (await render(authorEntry)).Content : null;
     jsonLd={jsonLd}
 >
     {authorEntry && (
-        <section class="box mb-2">
+        <section class="box mb-2" data-guest-content={isGuest ? "" : undefined}>
             <div class="box-content">
                 {authorEntry.data.bio && (
                     <p class="text-base-content/80 leading-relaxed">{authorEntry.data.bio}</p>

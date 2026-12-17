@@ -8,6 +8,7 @@ import { remarkCodeBlockMeta } from "./src/utils/remark/codeBlockMeta.mjs";
 import { remarkStripPelicanToc } from "./src/utils/remark/stripPelicanToc.mjs";
 import { remarkRewritePelicanFilenameLinks } from "./src/utils/remark/rewritePelicanFilenameLinks.mjs";
 import { rehypePelicanAdmonitions } from "./src/utils/rehype/pelicanAdmonitions.mjs";
+import { guestLinksNofollow } from "./src/integrations/guestLinksNofollow.mjs";
 import { buildLastModMap, sitemapFilter, sitemapSerialize } from "./src/utils/sitemap.mjs";
 
 import tailwindcss from "@tailwindcss/vite";
@@ -42,6 +43,9 @@ export default defineConfig({
                 forward: ["dataLayer.push"],
             },
         }),
+        // Runs on the final HTML after the build: external links in guest
+        // content become nofollow however they were written.
+        guestLinksNofollow(),
     ],
 
     markdown: {
