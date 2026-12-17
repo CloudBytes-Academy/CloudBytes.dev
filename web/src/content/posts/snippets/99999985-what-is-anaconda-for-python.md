@@ -2,6 +2,7 @@
 title: "What is Anaconda for Python?"
 description: "A short introduction to Anaconda for Python, how to configure and use Anaconda."
 pubDate: "2021-08-01"
+updatedDate: "2026-12-17"
 category: "Snippets"
 categorySlug: "snippets"
 slug: "what-is-anaconda-for-python"
@@ -31,6 +32,17 @@ Additionally, Anaconda comes with multiple additional SDKs bundled together to m
 
 ## How to install Anaconda
 
-To install Anaconda, just go to its [Individual Edition](https://www.anaconda.com/products/individual) page and download it for your OS then run the executable to install.
+To install Anaconda, go to the [Anaconda Distribution download page](https://www.anaconda.com/download), download the installer for your OS, then run it to install. The page offers an optional sign-up; you can skip it and go straight to the download.
 
-Anaconda Individual Edition is free of cost but is limited for use by individuals and not organisations. For organisations, there are several other editions which have their own license fee.
+### Is Anaconda free?
+
+It depends on who you are. Under Anaconda's [Terms of Service](https://www.anaconda.com/legal/terms/terms-of-service) (dated 15 July 2025), Anaconda Distribution and the packages from Anaconda's own `defaults` channel are free to use for:
+
+1. Individuals, for personal, non-commercial use
+2. For-profit organisations with 200 or fewer employees or contractors, counting all affiliates
+3. People at accredited colleges and universities, for non-commercial educational use, under Anaconda's [Academic Policy](https://www.anaconda.com/legal/terms/academic)
+4. Eligible non-profit and research organisations, under Anaconda's [Non-Profit and Research Policy](https://www.anaconda.com/legal/terms/non-profit-research)
+
+A for-profit organisation with more than 200 employees or contractors needs a paid Anaconda plan to use Anaconda Distribution or the `defaults` channel.
+
+`conda` itself doesn't need a licence, and the community-run [conda-forge](https://conda-forge.org/) channel isn't covered by Anaconda's payment requirements (see the FAQ on Anaconda's [legal page](https://www.anaconda.com/legal)). So if your organisation is over the limit, use [Miniforge](https://github.com/conda-forge/miniforge) instead. It is a minimal installer for `conda` that uses conda-forge as its only channel, so it costs nothing. It doesn't bundle the data science packages that Anaconda Distribution does, so install the ones you need from conda-forge, e.g. `conda install numpy pandas jupyter`.
