@@ -2,6 +2,7 @@
 title: "Using Lambda Layers with AWS CDK in Python"
 description: "Using Lambda layers with AWS CDK in Python to handle dependencies and share code between lambda functions"
 pubDate: "2023-11-05"
+updatedDate: "2026-12-17"
 category: "AWS Academy"
 categorySlug: "aws-academy"
 slug: "using-lambda-layers-with-aws-cdk-in-python"
@@ -20,7 +21,7 @@ seriesIndex: 2020
 ---
 While we created some simple lambda functions in a [previous post]({filename}50002000-cdk-fn-create-lambda.md), but in most cases, you will need to use some external libraries or dependencies in your lambda functions.
 
-E.g., let's modify our `cdk_app/lambda/index.file` to use the `requests` library:
+E.g., let's modify our `cdk_app/lambda/index.py` file to use the `requests` library:
 
 ```python
 # filename: cdk_app/lambda/index.py
@@ -61,7 +62,7 @@ class LambdaStack(Stack):
         my_lambda = _lambda.Function(
             self,
             id="MyLambda",
-            runtime=_lambda.Runtime.PYTHON_3_10,
+            runtime=_lambda.Runtime.PYTHON_3_13,
             handler="index.handler",
             code=_lambda.Code.from_asset("cdk_app/lambda"),
         )
@@ -109,7 +110,7 @@ class LambdaStack(Stack):
         my_lambda = _lambda.Function(
             self,
             id="MyLambda",
-            runtime=_lambda.Runtime.PYTHON_3_10,
+            runtime=_lambda.Runtime.PYTHON_3_13,
             handler="index.handler",
             code=_lambda.Code.from_asset("cdk_app/lambda"),
             layers=[self.create_dependencies_layer(self.stack_name, "lambda/index")],
@@ -147,7 +148,7 @@ We imported the `os` and `subprocess` modules. We will use these modules to down
         my_lambda = _lambda.Function(
             self,
             id="MyLambda",
-            runtime=_lambda.Runtime.PYTHON_3_10,
+            runtime=_lambda.Runtime.PYTHON_3_13,
             handler="index.handler",
             code=_lambda.Code.from_asset("cdk_app/lambda"),
             layers=[self.create_dependencies_layer(self.stack_name, "lambda/index")],
@@ -187,6 +188,10 @@ Here, we are creating the `create_dependencies_layer` function. This functions r
 6. It creates the `my_layer` variable which is an instance of the `LayerVersion` construct.
 7. It returns the `my_layer` variable.
 
+The dependencies are installed in the `python` directory inside `output_dir`. Lambda extracts a layer into `/opt`, and for Python runtimes it adds `/opt/python` to the Python path, so the `requests` package must sit at `python/requests` in the layer.
+
+`pip` runs on your machine, so it downloads packages built for your operating system and CPU, not for Lambda's Amazon Linux. This is fine for `requests`, because it and its dependencies also work as pure Python. Packages with compiled code, e.g. `numpy` or `cryptography`, may fail to import in Lambda. For those, [use `PythonFunction`]({filename}50002030-cdk-fn-lambda-python-deps.md), which installs the dependencies inside a Docker container that matches the Lambda runtime.
+
 Now if you run `cdk deploy`, you will see that the lambda function is created successfully and you can invoke it successfully as well.
 
 ![Succes lambda layer](/images/50002020-02-fn-layer-success-dependency.png)
@@ -198,16 +203,29 @@ Another major use case is when you write some code that you want to reuse betwee
 
 Similar to the previous example, we can create a layer by importing the code and then add that layer to our lambda functions.
 
-Let's create a `helpers.py` file in the `cdk_app/utils` directory with the following contents:
+As with the dependencies layer, the code must be inside a `python` directory, because that is the only directory of the layer that Lambda adds to the Python path. So, let's create a `helpers.py` file in the `cdk_app/layer/python/utils` directory with the following contents:
 
 ```python
-# filename: cdk_app/utils/helpers.py
+# filename: cdk_app/layer/python/utils/helpers.py
 
 def hello_world():
     return "Hello World"
 ```
 
-Now we can create a layer using this code as follows:
+Your project should now have the following structure:
+
+```text
+cdk_app/
+├── lambda/
+│   └── index.py
+├── layer/
+│   └── python/
+│       └── utils/
+│           └── helpers.py
+└── lambda_stack.py
+```
+
+Now we can create a layer from the `cdk_app/layer` directory as follows:
 
 ```python
 # filename: cdk_app/lambda_stack.py
@@ -227,14 +245,14 @@ class LambdaStack(Stack):
         my_layer = _lambda.LayerVersion(
             self,
             "MyLayer",
-            code=_lambda.Code.from_asset("cdk_app/utils"),
+            code=_lambda.Code.from_asset("cdk_app/layer"),  # 👈🏽 the directory that contains python/
         )
 
 
         my_lambda = _lambda.Function(
             self,
             id="MyLambda",
-            runtime=_lambda.Runtime.PYTHON_3_10,
+            runtime=_lambda.Runtime.PYTHON_3_13,
             handler="index.handler",
             code=_lambda.Code.from_asset("cdk_app/lambda"),
             layers=[my_layer],
@@ -256,6 +274,8 @@ def handler(event, context):
         "body": hello_world()  # 👈🏽 use the helper function
     }
 ```
+
+Lambda extracts the layer into `/opt`, so `helpers.py` ends up at `/opt/python/utils/helpers.py`, and `from utils.helpers import hello_world` finds it.
 
 This is a very simple example, but you can imagine that you can put a lot of code in the `helpers.py` file and then use that code in multiple lambda functions.
 
