@@ -101,4 +101,4 @@ class S3Stack(Stack):
         )
 ```
 
-If you set `encryption_key`, `encryption` must be `BucketEncryption.KMS` or `BucketEncryption.DSSE`. Using it with `KMS_MANAGED` fails at `cdk synth`, because `KMS_MANAGED` always uses the AWS managed key.
+If you set `encryption_key`, `encryption` must be `BucketEncryption.KMS` or `BucketEncryption.DSSE`, or left out, in which case CDK uses `KMS`. Using it with `KMS_MANAGED` fails at `cdk synth`, because `KMS_MANAGED` always uses the AWS managed key.

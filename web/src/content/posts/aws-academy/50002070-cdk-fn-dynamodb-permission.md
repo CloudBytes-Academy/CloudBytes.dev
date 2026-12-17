@@ -229,14 +229,14 @@ def handler(event, context):
     table.put_item(Item={"pk": "TODO", "sk": "1", "data": response.json()})
 
     # 👇🏽 read the item back from the table
-    stored_response = table.get_item(Key={"pk": "TODO", "sk": "1"})
+    stored_response = table.get_item(Key={"pk": "TODO", "sk": "1"}, ConsistentRead=True)
     item = stored_response["Item"]
 
     # 👇🏽 send the item as the response
     return {"statusCode": 200, "body": json.dumps(item, default=str)}
 ```
 
-In the above code, we use the `boto3` library to interact with the DynamoDB table. We first write the response from the API to the table as an item with the key `pk = TODO` and `sk = 1`. Then we read the item back and send it as the response. This method can be modified based on your exact use case.
+In the above code, we use the `boto3` library to interact with the DynamoDB table. We first write the response from the API to the table as an item with the key `pk = TODO` and `sk = 1`. Then we read the item back and send it as the response. Reads from DynamoDB are eventually consistent by default, so a read right after a write might not see the new item yet. `ConsistentRead=True` makes `get_item` return the item we just wrote. This method can be modified based on your exact use case.
 
 `get_item` returns the item under the `Item` key, and DynamoDB returns numbers as Python `Decimal` values, which the `json` module can't serialise. So we pass `default=str` to `json.dumps`, which converts them to strings.
 
@@ -272,4 +272,4 @@ This will invoke the Lambda function and print its response in the terminal, fol
 }
 ```
 
-Notice that `id` and `userId` are strings in the response. They are stored as numbers in DynamoDB, but `default=str` converted the `Decimal` values to strings.
+The order of the attributes in your response may differ, because DynamoDB doesn't keep attributes in a fixed order. Notice that `id` and `userId` are strings in the response. They are stored as numbers in DynamoDB, but `default=str` converted the `Decimal` values to strings.
