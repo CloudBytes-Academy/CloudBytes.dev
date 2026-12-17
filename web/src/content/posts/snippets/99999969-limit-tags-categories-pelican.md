@@ -2,6 +2,7 @@
 title: "Limit article tags to allowed list in Pelican SSG"
 description: "How to limit article tags to only an allowed list in Pelican SSG and not end up with too many tags."
 pubDate: "2021-11-04"
+updatedDate: "2026-12-17"
 category: "Snippets"
 categorySlug: "snippets"
 slug: "limit-article-tags-to-allowed-list-in-pelican-ssg"
@@ -46,11 +47,14 @@ Once these are defined, they can be called be used directly in your SSG theme te
 <div class="article-tags">
     {% for tag in article.tags %}
     {% if tag in ALLOWED_TAGS %}
-    <a href="/tags/{{tag}}"><{{tag}}</span></a>
+    <a href="{{ SITEURL }}/{{ tag.url }}">{{ tag }}</a>
     {% endif %}
     {% endfor %}
 </div>
 ```
+
+`tag.url` follows your `TAG_URL` setting (by default `tag/{slug}.html`), so each link points at the tag page Pelican generates.
+
 This will ensure that only the tags from the list defined in `pelicanconf.py` are displayed, and the rest are suppressed.
 
 ### Why not limit the tags at source?
@@ -61,4 +65,4 @@ The second is, you can potentially stop Pelican from processing a file if it con
 But the main reason I wouldn't limit it at generation is because pelican's internals are a bit fragile and I've managed to break it in a few ways, so I'm not sure if it's worth the risk.
 
 
-If you have questions / suggestions feel free to create a new discussion on [CloudBytes/dev> Github discussions](https://github.com/CloudBytesDotDev/CloudBytes.dev/discussions)
+If you have questions / suggestions feel free to create a new discussion on [CloudBytes/dev> Github discussions](https://github.com/CloudBytes-Academy/CloudBytes.dev/discussions)
