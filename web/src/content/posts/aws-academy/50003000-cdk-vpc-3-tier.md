@@ -105,7 +105,10 @@ The `max_azs` parameter specifies the maximum number of Availability Zones to us
 The `ec2.Vpc` construct automatically creates the necessary route tables, internet gateways, and NAT gateways for the VPC based on the subnet types specified.
 
 !!! warning
-    By default, `ec2.Vpc` creates one NAT gateway, with an Elastic IP, in the public subnet of every Availability Zone it uses. In this example, that is 2 NAT gateways. NAT gateways are billed for every hour they exist, plus for every GB of data they process, even if nothing in the VPC uses them. Check [Amazon VPC pricing](https://aws.amazon.com/vpc/pricing/) for the rates in your region, and remember to [clean up](#clean-up) when you are done.
+    By default, `ec2.Vpc` creates one NAT gateway, with an Elastic IP, in the public subnet of every Availability Zone it uses. In this example, that is 2 NAT gateways. NAT gateways are billed for every hour they exist, plus for every GB of data they process, even if nothing in the VPC uses them. Remember to destroy the stack when you are done.
+
+Check [Amazon VPC pricing](https://aws.amazon.com/vpc/pricing/) for the NAT gateway rates in your region. The [Clean up](#clean-up) section
+at the end of this post shows how to remove them.
 
 For a tutorial or a test environment, you can reduce the cost by sharing a single NAT gateway across all Availability Zones using the
 `nat_gateways` parameter:
