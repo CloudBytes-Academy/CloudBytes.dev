@@ -2,6 +2,7 @@
 title: "Basic AWS CDK Commands - list, diff, deploy, destroy"
 description: "An introduction to some of the basic AWS CDK commands such as list, diff, deploy, and destroy"
 pubDate: "2023-10-25"
+updatedDate: "2026-12-17"
 category: "AWS Academy"
 categorySlug: "aws-academy"
 slug: "basic-aws-cdk-commands-list-diff-deploy-destroy"
@@ -32,10 +33,10 @@ To initialize a CDK project, run the following command:
 cdk init app --language python
 ```
 
-This needs to be run in an empty directory. This command will create a new directory called `cdk_app` with the following:
+This needs to be run in an empty directory. The command does not create a new directory; it initializes the current one and names the app's Python package after it. E.g. if you run it in a directory called `cdk-app`, it will set up the following:
 
 1. **CDK App**: Create a new CDK app in the current directory. It includes a `cdk.json` file that includes the configuration for the CDK app
-2. **Stacks**: Create a folder called `cdk-app` in the current directory that includes the `stacks` that will be deployed
+2. **Stacks**: Create a Python package folder called `cdk_app` in the current directory that includes the `stacks` that will be deployed
 3. **Python Virtual Environment**: Create a Python virtual environment for the app in the .venv folder. It also creates a `requirements.txt` file that includes the Python dependencies for the app
 4. **Git**: Create a git repository for the app including a `.gitignore` file
 
@@ -89,7 +90,19 @@ After you have made changes to your CDK app, you can deploy the stacks. To deplo
 cdk deploy
 ```
 
-This will deploy all the stacks in your CDK app. You can also deploy a specific stack by running the following command:
+This works when your CDK app has a single stack. If your app has more than one stack, plain `cdk deploy` will fail with the following error:
+
+```text
+Since this app includes more than a single stack, specify which stacks to use (wildcards are supported) or specify `--all`
+```
+
+To deploy all the stacks in your CDK app, add the `--all` flag:
+
+```bash
+cdk deploy --all
+```
+
+You can also deploy a specific stack by running the following command:
 
 ```bash
 cdk deploy <stack_name>
@@ -103,7 +116,13 @@ If you want to delete all the resources created by your CDK app, you can destroy
 cdk destroy
 ```
 
-This will destroy all the stacks in your CDK app. You can also destroy a specific stack by running the following command:
+As with `cdk deploy`, this works only when your CDK app has a single stack. If your app has more than one stack, you need to either name the stacks or destroy all of them with the `--all` flag:
+
+```bash
+cdk destroy --all
+```
+
+You can also destroy a specific stack by running the following command:
 
 ```bash
 cdk destroy <stack_name>
