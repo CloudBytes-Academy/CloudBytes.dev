@@ -2,6 +2,7 @@
 title: "CDK Bootstrap: Setting up your AWS account for CDK"
 description: "This article explains what is CDK Bootstrap and how to setup your AWS account for use with CDK"
 pubDate: "2023-10-22"
+updatedDate: "2026-12-18"
 category: "AWS Academy"
 categorySlug: "aws-academy"
 slug: "cdk-bootstrap-setting-up-your-aws-account-for-cdk"
@@ -18,7 +19,7 @@ authorSlug: "rehan-haider"
 series: "AWS CDK"
 seriesIndex: 10
 ---
-Before you can start using CDK, you need to configure your AWS account for use with CDK. This initial setup of AWS environment is done by `cdk bootstrap`` command. In this post, we'll delve into what CDK bootstrap does, why it's necessary, and how to use it effectively.
+Before you can start using CDK, you need to configure your AWS account for use with CDK. This initial setup of AWS environment is done by the `cdk bootstrap` command. In this post, we'll look at what CDK bootstrap does, why it's necessary, and how to use it.
 
 ## What is CDK Bootstrap?
 
@@ -36,19 +37,48 @@ To facilitate these steps, the CDK requires an environment where it can reliably
 
 ### Components of CDK Bootstrap
 
-When you run the cdk bootstrap command, several resources are created:
+When you run the `cdk bootstrap` command, CDK deploys a CloudFormation stack named `CDKToolkit` in the account and region you are bootstrapping. With the default settings, that stack creates the following resources. In the names below, `hnb659fds` is the default bootstrap *qualifier*, and `<account>` and `<region>` are your AWS account ID and region.
 
-1. **S3 Bucket**: This bucket is used to store assets for your CDK apps, such as Lambda deployment packages, Docker images, or CloudFormation templates. It's named cdktoolkit-stagingbucket-[unique ID].
-2. **Ephemeral CloudFormation Stack**: Named CDKToolkit, this stack manages the resources required by the CDK, including the aforementioned S3 bucket and the IAM roles.
-3. **IAM Roles**: The bootstrap process sets up roles that allow the CDK and CloudFormation to create and manage resources on your behalf.
+1. **S3 Bucket**: `cdk-hnb659fds-assets-<account>-<region>`. CDK uploads file assets here, such as Lambda deployment packages and the CloudFormation templates it synthesizes.
+2. **ECR Repository**: `cdk-hnb659fds-container-assets-<account>-<region>`. CDK pushes Docker image assets here, e.g. a Lambda function that runs from a container image.
+3. **IAM Roles**: five roles that the CDK CLI and CloudFormation use during a deployment:
+    - `cdk-hnb659fds-deploy-role-<account>-<region>`: used by the CDK CLI to create and execute the CloudFormation change set.
+    - `cdk-hnb659fds-cfn-exec-role-<account>-<region>`: passed to CloudFormation, which uses it to create the resources in your stack. By default it has the `AdministratorAccess` policy.
+    - `cdk-hnb659fds-file-publishing-role-<account>-<region>`: uploads file assets to the S3 bucket.
+    - `cdk-hnb659fds-image-publishing-role-<account>-<region>`: pushes Docker images to the ECR repository.
+    - `cdk-hnb659fds-lookup-role-<account>-<region>`: read-only access used to look up existing resources in your account, e.g. an existing VPC.
+4. **SSM Parameter**: `/cdk-bootstrap/hnb659fds/version`. It stores the version of the bootstrap template (version 34 with CDK CLI 2.1151.0). CDK checks it before a deployment to make sure the environment is bootstrapped with a recent enough version.
+5. **CloudFormation Stack**: the `CDKToolkit` stack itself, which manages all of the above. It is a permanent stack, not a temporary one. To upgrade it to a newer template, run `cdk bootstrap` again. Don't delete it: deleting it removes the roles and the ECR repository that your CDK deployments rely on (the S3 bucket is kept), and the [AWS documentation](https://docs.aws.amazon.com/cdk/v2/guide/bootstrapping-env.html) warns there is no general way to recover from that.
+
+The bootstrap template can also create a KMS key for the S3 bucket (with `--bootstrap-customer-key`) and an IAM permissions boundary (with `--example-permissions-boundary`). The default `cdk bootstrap` creates neither: the bucket is encrypted with the AWS managed S3 key instead.
 
 ![CDK Bootstrap cloudformation stack](/images/50000010-01-cdk-bootstrap-stack.gif)
 
 
 ## How to Bootstrap Your AWS Account
 
-1. **Initialization**: If you have already configured AWS CDK, and you're deploying a CDK app for the first time in an AWS environment (or a specific AWS region/account combination), you'll need to run:
+If you have already configured AWS CDK, and you're deploying a CDK app for the first time in an AWS environment (a specific AWS account and region combination), you'll need to bootstrap it first. You only need to do this once per account and region.
+
+a) To bootstrap the account and region of your default AWS profile, run:
 
 ```bash
 cdk bootstrap
+```
+
+b) To bootstrap a specific account and region, pass them as `aws://ACCOUNT-NUMBER/REGION`:
+
+```bash
+cdk bootstrap aws://123456789012/us-east-1
+```
+
+Replace `123456789012` with your account ID and `us-east-1` with your region. You can find the account ID of your current credentials with:
+
+```bash
+aws sts get-caller-identity --query Account --output text
+```
+
+c) If you use [named profiles]({filename}50000100-cdk-using-different-profiles.md), pass the profile with `--profile`. CDK bootstraps the account and region that profile points to:
+
+```bash
+cdk bootstrap --profile <profile-name>
 ```
