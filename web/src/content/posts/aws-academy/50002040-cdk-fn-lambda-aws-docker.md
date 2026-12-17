@@ -2,6 +2,7 @@
 title: "How to create a Lambda function in a ECR Docker image using AWS CDK in Python"
 description: "This article provides a walkthrough on how to deploy an AWS Lambda function using a AWS provided ECR Docker image with AWS CDK in Python"
 pubDate: "2024-12-06"
+updatedDate: "2026-12-18"
 category: "AWS Academy"
 categorySlug: "aws-academy"
 slug: "how-to-create-a-lambda-function-in-a-ecr-docker-image-using-aws-cdk-in-python"
@@ -125,6 +126,7 @@ class LambdaStack(Stack):
             self,
             "LambdaFunction",
             code=_lambda.DockerImageCode.from_image_asset("cdk_app/lambda"),
+            architecture=_lambda.Architecture.X86_64,
         )
 ```
 
@@ -133,7 +135,10 @@ In the above code we use the `DockerImageFunction` construct to create the Lambd
 1. `self`: The construct itself.
 2. `id`: The unique identifier for the function.
 3. `code`: The Docker image code. In this case we are using the `DockerImageCode.from_image_asset` method to specify the path to the Docker image.
-4. `environment`: The environment variables for the function. This is not required but is useful for testing purposes.
+4. `architecture`: The instruction set the function runs on. Lambda uses `x86_64` by default, but setting it explicitly also tells CDK to build the Docker image for `linux/amd64`, so the image matches the function.
+
+!!! warning
+    Don't leave out `architecture`, even though `x86_64` is the default. Without it, CDK builds the image for the architecture of the machine you run `cdk deploy` on, while the function stays `x86_64`. On a Mac with Apple Silicon (M1 or later) that builds an `arm64` image, and the function fails with `Runtime.InvalidEntrypoint` when invoked. If you want the function to run on Graviton instead, use `_lambda.Architecture.ARM_64`, and CDK will build an `arm64` image.
 
 Compared to previous examples, we don't need to identify the handler function as this is specified in the `Dockerfile`.
 
