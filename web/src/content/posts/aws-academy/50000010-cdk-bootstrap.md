@@ -41,7 +41,7 @@ When you run the `cdk bootstrap` command, CDK deploys a CloudFormation stack nam
 
 1. **S3 Bucket**: `cdk-hnb659fds-assets-<account>-<region>`. CDK uploads file assets here, such as Lambda deployment packages and the CloudFormation templates it synthesizes.
 2. **ECR Repository**: `cdk-hnb659fds-container-assets-<account>-<region>`. CDK pushes Docker image assets here, e.g. a Lambda function that runs from a container image.
-3. **IAM Roles**: five roles that the CDK CLI and CloudFormation use during a deployment:
+3. **IAM Roles**: five roles that the CDK CLI and CloudFormation use during a deployment (the stack also creates a bucket policy for the S3 bucket and inline policies for the two publishing roles):
     - `cdk-hnb659fds-deploy-role-<account>-<region>`: used by the CDK CLI to create and execute the CloudFormation change set.
     - `cdk-hnb659fds-cfn-exec-role-<account>-<region>`: passed to CloudFormation, which uses it to create the resources in your stack. By default it has the `AdministratorAccess` policy.
     - `cdk-hnb659fds-file-publishing-role-<account>-<region>`: uploads file assets to the S3 bucket.

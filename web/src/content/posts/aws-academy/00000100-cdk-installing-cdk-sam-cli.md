@@ -146,7 +146,7 @@ cdk --version
 
 ## Install AWS SAM CLI
 
-The AWS SAM CLI is a separate tool from AWS. Later posts in this series use it alongside CDK when working with Lambda functions. AWS provides an installer for each operating system; the steps below follow the [official installation guide](https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/install-sam-cli.html).
+The AWS SAM CLI is a separate tool from AWS. Several later posts in this series list it as a prerequisite alongside CDK. AWS provides an installer for each operating system; the steps below follow the [official installation guide](https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/install-sam-cli.html).
 
 ### SAM CLI on WSL2 or Linux
 
