@@ -2,6 +2,7 @@
 title: "CDK API Gateway with Custom Domain"
 description: "Create API Gateway and connect it with a custom domain / subdomain using Route53"
 pubDate: "2022-10-24"
+updatedDate: "2026-12-17"
 category: "AWS Academy"
 categorySlug: "aws-academy"
 slug: "cdk-api-gateway-with-custom-domain"
@@ -48,7 +49,7 @@ When you create an API Gateway, by default it provides you with a URL that looks
 ```http
 https://<api-id>.execute-api.<region>.amazonaws.com/<stage>
 ```
-The API ID is a unique identifier for you API Gateway and is a random string of characters that changes every time you deploy your API Gateway. This is not ideal if you want to give the endpoint to your users or customers.
+The API ID is a unique identifier for your API Gateway. It is a random string of characters that API Gateway assigns when it creates the API. Redeploying the API doesn't change it, but you can't choose it either, and if the API is ever deleted and recreated (e.g. when CloudFormation replaces it) you get a new ID and therefore a new URL. This is not ideal if you want to give the endpoint to your users or customers.
 
 In these cases you would want to create a custom domain that is easy to remember. 
 
@@ -104,22 +105,28 @@ You should see the following project structure already created
 └── tests
 ```
 
+`cdk init` also creates a Python virtual environment in the `.venv` folder. Activate it before you install anything, so the packages go into the project's virtual environment rather than your system Python
+
+```bash
+source .venv/bin/activate
+```
+
+If you are using Windows PowerShell, run the following command instead:
+
+```powershell
+.\.venv\Scripts\Activate.ps1
+```
+
 Finally, install the required dependencies
 
-```
+```bash
 pip install -r requirements.txt
-```
-
-Also install the following library - more on this later
-
-```
-pip install aws-cdk.aws-lambda-python-alpha
 ```
 
 
 ### Initialise the Stack
 
-Open the file `api_route53/api_route53_stack.py` and import the libaries we will need and initialise the stack
+Open the file `api_route53/api_route53_stack.py` and import the libraries we will need and initialise the stack
 
 ```python
 # api_route53/api_route53_stack.py :: Step 1
@@ -129,7 +136,6 @@ from aws_cdk import (
     aws_route53 as route53,
     aws_apigateway as apigateway,
     aws_lambda as _lambda,
-    aws_lambda_python_alpha as lambda_python,
     aws_route53_targets as targets,
 )
 
@@ -161,17 +167,18 @@ Next, let's create the certificate and validate it using DNS validation method.
 ```python
 # api_route53/api_route53_stack.py :: Step 3
     
-        certificate = acm.DnsValidatedCertificate(
+        certificate = acm.Certificate(
             self,
             "ApiCertificate",
             domain_name="api.example.com",
-            hosted_zone=hosted_zone,
-            region="us-east-1",
+            validation=acm.CertificateValidation.from_dns(hosted_zone),
         )
 ```
-We have used us-east-1 to create the certificate because we intend to create `edge-optimised` API Gateway for which the certificate must be created in us-east-1. If you choose to create a `regional` API Gateway the certificate must reside in the region where API Gateway is created.
+`CertificateValidation.from_dns(hosted_zone)` tells ACM to validate the certificate using DNS, and because we pass it the hosted zone, the validation records are added to Route53 for you. The deployment waits until ACM has validated the certificate.
 
-### Create the lambla function
+`acm.Certificate` creates the certificate in the same region as the stack. We deploy this stack to us-east-1 (see `app.py` below) because we intend to create an `edge-optimised` API Gateway, for which the certificate must be created in us-east-1. If you choose to create a `regional` API Gateway the certificate must reside in the region where API Gateway is created.
+
+### Create the Lambda function
 
 A) Create a new file `api_route53/lambda_function.py` and add the following code
 
@@ -196,15 +203,15 @@ B) Now back in the file `api_route53/api_route53_stack.py` we can create a lambd
         handler = _lambda.Function(
             self,
             "ApiHandler",
-            runtime=_lambda.Runtime.PYTHON_3_10,
+            runtime=_lambda.Runtime.PYTHON_3_14,
             handler="lambda_function.lambda_handler",
             code=_lambda.Code.from_asset("api_route53"),
         )
 ```
 
-Here we chose Python 3.10 as our runtime, and the handler is the function in the lambda file that will be called when the API Gateway is invoked. The code is loaded from the `api_route53` directory.
+Here we chose Python 3.14 as our runtime, which runs on Amazon Linux 2023, and the handler is the function in the lambda file that will be called when the API Gateway is invoked. The code is loaded from the `api_route53` directory.
 
-# Create the API Gateway
+### Create the API Gateway
 
 Now we create an api gateway and
 1. Attach a lambda function to it
@@ -311,22 +318,21 @@ class ApiRoute53Stack(Stack):
         # The code that defines your stack goes here
 
         # Fetch the hosted zone
-        hosted_zone = route53.HostedZone.from_lookup(self, "HostedZone", domain_name="taskman.click")
+        hosted_zone = route53.HostedZone.from_lookup(self, "HostedZone", domain_name="example.com")
 
         # Create a certificate
-        certificate = acm.DnsValidatedCertificate(
+        certificate = acm.Certificate(
             self,
             "ApiCertificate",
-            domain_name="apix.taskman.click",
-            hosted_zone=hosted_zone,
-            region="us-east-1",
+            domain_name="api.example.com",
+            validation=acm.CertificateValidation.from_dns(hosted_zone),
         )
 
         # Create a lambda function
         handler = _lambda.Function(
             self,
             "ApiHandler",
-            runtime=_lambda.Runtime.PYTHON_3_10,
+            runtime=_lambda.Runtime.PYTHON_3_14,
             handler="lambda_function.lambda_handler",
             code=_lambda.Code.from_asset("api_route53"),
         )
@@ -337,7 +343,7 @@ class ApiRoute53Stack(Stack):
             "ApiGateway",
             handler=handler,
             domain_name=apigateway.DomainNameOptions(
-                domain_name="apix.taskman.click",
+                domain_name="api.example.com",
                 certificate=certificate,
                 security_policy=apigateway.SecurityPolicy.TLS_1_2,
                 endpoint_type=apigateway.EndpointType.EDGE,
@@ -348,7 +354,7 @@ class ApiRoute53Stack(Stack):
         route53.ARecord(
             self,
             "ApiRecord",
-            record_name="apix",
+            record_name="api",
             zone=hosted_zone,
             target=route53.RecordTarget.from_alias(targets.ApiGateway(api)),
         )
