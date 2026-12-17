@@ -48,7 +48,7 @@ When you run the `cdk bootstrap` command, CDK deploys a CloudFormation stack nam
     - `cdk-hnb659fds-image-publishing-role-<account>-<region>`: pushes Docker images to the ECR repository.
     - `cdk-hnb659fds-lookup-role-<account>-<region>`: read-only access used to look up existing resources in your account, e.g. an existing VPC.
 4. **SSM Parameter**: `/cdk-bootstrap/hnb659fds/version`. It stores the version of the bootstrap template (version 34 with CDK CLI 2.1151.0). CDK checks it before a deployment to make sure the environment is bootstrapped with a recent enough version.
-5. **CloudFormation Stack**: the `CDKToolkit` stack itself, which manages all of the above. It is a permanent stack, not a temporary one. To upgrade it to a newer template, run `cdk bootstrap` again. Don't delete it: deleting it removes the roles and the ECR repository that your CDK deployments rely on (the S3 bucket is kept), and the [AWS documentation](https://docs.aws.amazon.com/cdk/v2/guide/bootstrapping-env.html) warns there is no general way to recover from that.
+5. **CloudFormation Stack**: the `CDKToolkit` stack itself, which manages all of the above. It is a permanent stack, not a temporary one. To upgrade it to a newer template, run `cdk bootstrap` again. Don't delete it: deleting it removes the IAM roles that your CDK deployments rely on (the S3 bucket is kept, and the ECR repository can only be deleted once it holds no images), and the [AWS documentation](https://docs.aws.amazon.com/cdk/v2/guide/bootstrapping-env.html) warns there is no general way to recover from that.
 
 The bootstrap template can also create a KMS key for the S3 bucket (with `--bootstrap-customer-key`) and an IAM permissions boundary (with `--example-permissions-boundary`). The default `cdk bootstrap` creates neither: the bucket is encrypted with the AWS managed S3 key instead.
 
@@ -59,13 +59,7 @@ The bootstrap template can also create a KMS key for the S3 bucket (with `--boot
 
 If you have already configured AWS CDK, and you're deploying a CDK app for the first time in an AWS environment (a specific AWS account and region combination), you'll need to bootstrap it first. You only need to do this once per account and region.
 
-a) To bootstrap the account and region of your default AWS profile, run:
-
-```bash
-cdk bootstrap
-```
-
-b) To bootstrap a specific account and region, pass them as `aws://ACCOUNT-NUMBER/REGION`:
+a) To bootstrap a specific account and region, pass them as `aws://ACCOUNT-NUMBER/REGION`. This works from any directory:
 
 ```bash
 cdk bootstrap aws://123456789012/us-east-1
@@ -77,8 +71,18 @@ Replace `123456789012` with your account ID and `us-east-1` with your region. Yo
 aws sts get-caller-identity --query Account --output text
 ```
 
-c) If you use [named profiles]({filename}50000100-cdk-using-different-profiles.md), pass the profile with `--profile`. CDK bootstraps the account and region that profile points to:
+b) If you use [named profiles]({filename}50000100-cdk-using-different-profiles.md), add `--profile` so that CDK uses that profile's credentials:
 
 ```bash
+cdk bootstrap aws://123456789012/us-east-1 --profile <profile-name>
+```
+
+c) Once you have a CDK app (we [create one in the next post]({filename}50000020-cdk-new-app.md)), you can also run `cdk bootstrap` from the app's directory, the one with the `cdk.json` file, without naming an account and region. CDK then bootstraps the environments of the app's stacks. For stacks that don't set an account and region, that is the account and region of your AWS profile:
+
+```bash
+cdk bootstrap
 cdk bootstrap --profile <profile-name>
 ```
+
+!!! note
+    Outside a CDK app directory, `cdk bootstrap` without an `aws://ACCOUNT-NUMBER/REGION` argument fails with `Specify an environment name like 'aws://123456789012/us-east-1', or run in a directory with 'cdk.json'.` This also applies to `cdk bootstrap --profile <profile-name>`.

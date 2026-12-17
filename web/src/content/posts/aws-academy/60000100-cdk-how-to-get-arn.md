@@ -157,7 +157,9 @@ class S3Stack(Stack):
 In the above code, we are using the `node.default_child` property to get the CFN resource for the S3 bucket. Then we are using the `attr_arn` property to get the ARN of the bucket.
 
 !!! note
-    Notice we hinted the type of the `cfn_bucket` variable as `s3.CfnBucket`. The `node.default_child` property is declared to return a generic `IConstruct`, so without the hint your IDE and type checkers such as mypy or Pyright don't know that the object has an `attr_arn` property. The hint is only for these tools: Python ignores type hints when it runs your code. The object is a `CfnBucket` either way, so `cfn_bucket.attr_arn` works with or without the hint.
+    Notice we hinted the type of the `cfn_bucket` variable as `s3.CfnBucket`. The `node.default_child` property is declared to return a generic `IConstruct | None`, so without the hint your IDE doesn't know that the object has an `attr_arn` property and can't autocomplete it. The hint is only for tooling: Python ignores type hints when it runs your code. The object is a `CfnBucket` either way, so `cfn_bucket.attr_arn` works with or without the hint.
+
+Strict type checkers such as mypy and Pyright reject this annotation, because an `IConstruct | None` value is not guaranteed to be a `CfnBucket`. If you use one, write the line as `cfn_bucket = cast(s3.CfnBucket, myBucket.node.default_child)` with `from typing import cast`. Like the hint, `cast` does nothing at runtime.
 
 ## Using GetAtt method from Fn class
 
