@@ -2,6 +2,7 @@
 title: "How to create a lambda function using AWS CDK in Python"
 description: "A complete guide to creating a lambda function using AWS CDK"
 pubDate: "2023-11-05"
+updatedDate: "2026-12-17"
 category: "AWS Academy"
 categorySlug: "aws-academy"
 slug: "how-to-create-a-lambda-function-using-aws-cdk-in-python"
@@ -48,7 +49,7 @@ def handler(event, context):
         my_lambda = _lambda.Function(
             self,
             id="MyLambda",
-            runtime=_lambda.Runtime.PYTHON_3_10,
+            runtime=_lambda.Runtime.PYTHON_3_14,
             handler="index.handler",
             code=_lambda.Code.from_inline(inline_code),
         )
@@ -84,7 +85,7 @@ The `Function` construct takes the following parameters:
 
 - `scope`: The scope in which the construct is created. In our case, it is the `LambdaStack` class.
 - `id`: The ID of the construct. This ID is used within CDK to uniquely identify the construct. It is also used as the logical ID in CloudFormation templates.
-- `runtime`: The runtime environment for the lambda function. In our case, it is Python 3.10. Other versions of Python are also supported. You can also use other runtimes such as Node.js, Java, Go, etc. 
+- `runtime`: The runtime environment for the lambda function. In our case, it is Python 3.14. Other versions of Python are also supported. You can also use other runtimes such as Node.js, Java, Go, etc. 
 - `handler`: The name of the handler function. In our case, it is `index.handler`. This means that the `handler` function is defined in the `index.py` file.
 - `code`: The code to execute. In our case, it is the `inline_code` variable.
 
@@ -130,7 +131,7 @@ class LambdaStack(Stack):
         my_lambda = _lambda.Function(
             self,
             id="MyLambda",
-            runtime=_lambda.Runtime.PYTHON_3_10,
+            runtime=_lambda.Runtime.PYTHON_3_14,
             handler="index.handler",
             code=_lambda.Code.from_asset("cdk_app/lambda"),
         )
@@ -162,7 +163,7 @@ class LambdaStack(Stack):
         my_lambda = _lambda.Function(
             self,
             id="MyLambda",
-            runtime=_lambda.Runtime.PYTHON_3_10,
+            runtime=_lambda.Runtime.PYTHON_3_14,
             handler="index.handler",
             code=_lambda.Code.from_asset("cdk_app/lambda"),
             # 👇🏽 set environment variables
@@ -198,7 +199,7 @@ class LambdaStack(Stack):
         my_lambda = _lambda.Function(
             self,
             id="MyLambda",
-            runtime=_lambda.Runtime.PYTHON_3_10,
+            runtime=_lambda.Runtime.PYTHON_3_14,
             handler="index.handler",
             code=_lambda.Code.from_asset("cdk_app/lambda"),
             # 👇🏽 set memory size and timeout
