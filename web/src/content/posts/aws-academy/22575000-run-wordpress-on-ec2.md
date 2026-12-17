@@ -1,7 +1,8 @@
 ---
 title: "How to Install and Run WordPress on an EC2 Instance"
-description: "A detailed guide on how to configure, install, and run WordPress on an EC2 instance. This guide will cover installation of NGINX, PHP, MySQL, and WordPress (LEMP stack) on Amazon Linux 2"
+description: "A detailed guide on how to configure, install, and run WordPress on an EC2 instance. This guide will cover installation of NGINX, PHP, MariaDB, and WordPress (LEMP stack) on Amazon Linux 2023"
 pubDate: "2022-08-12"
+updatedDate: "2026-12-17"
 category: "AWS Academy"
 categorySlug: "aws-academy"
 slug: "how-to-install-and-run-wordpress-on-an-ec2-instance"
@@ -44,22 +45,25 @@ We will do the following steps to install WordPress on an EC2 instance:
 
 ### Create an EC2 instance
 
-We will use the instructions in this [previous guide]({filename}/aws/18750200-create-ec2-instance-using-cli.md) to create an EC2 instance using AWS CLI. 
+We will use the instructions in this [previous guide]({filename}/aws/18750200-create-ec2-instance-using-cli.md) to create an EC2 instance using AWS CLI.
 
 If you wish to use AWS Management Console instead, follow the steps in [this guide]({filename}/aws/18750100-create-ec2-instance-console.md).
 
 
-We will use `Amazon Linux 2` AMI and `t2.micro` instance for this tutorial.
+We will use the latest `Amazon Linux 2023` AMI and a `t3.micro` instance for this tutorial.
 
 
 a) Run the below script to create an EC2 instance:
 
 ```bash
-AMI_ID=ami-090fa75af13c156b4
+AMI_ID=$(aws ssm get-parameter \
+    --name /aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64 \
+    --query 'Parameter.Value' \
+    --output text)
 echo "Using AMI_ID: $AMI_ID"
 
 
-INSTANCE_TYPE=t2.micro
+INSTANCE_TYPE=t3.micro
 echo "Using INSTANCE_TYPE: $INSTANCE_TYPE"
 
 aws ec2 create-key-pair \
@@ -97,7 +101,7 @@ aws ec2 authorize-security-group-ingress \
 
 
 SUBNET_ID=$(aws ec2 describe-subnets \
-    --filters "Name=availability-zone,Values=us-east-1a" \
+    --filters "Name=availability-zone,Values=us-east-1a" "Name=default-for-az,Values=true" \
     --query "Subnets[0].SubnetId" --output text) && \
     echo "Subnet ID for us-east-1a: $SUBNET_ID"
 
@@ -111,15 +115,17 @@ INSTANCE_ID=$(aws ec2 run-instances \
     --subnet-id $SUBNET_ID \
     --associate-public-ip-address \
     --tag-specifications 'ResourceType=instance,Tags=[{Key=Name,Value=my-ec2-instance}]' \
-    --block-device-mappings '[{"DeviceName":"/dev/xvda","Ebs":{"VolumeSize":20,"VolumeType":"gp2"}}]' \
+    --block-device-mappings '[{"DeviceName":"/dev/xvda","Ebs":{"VolumeSize":20,"VolumeType":"gp3"}}]' \
     --query 'Instances[0].InstanceId' \
     --output text) && \
 echo "Instance launched with id $INSTANCE_ID"
 ```
 
-b) Next, let's assign a static Elastic IP address to the instance.
+b) Next, wait for the instance to be running, then assign a static Elastic IP address to it.
 
 ```bash
+aws ec2 wait instance-running --instance-ids $INSTANCE_ID
+
 aws ec2 allocate-address \
     --domain vpc \
     --query 'AllocationId' \
@@ -129,6 +135,8 @@ aws ec2 associate-address \
     --allocation-id $(cat my-eip.txt) \
     --instance-id $INSTANCE_ID
 ```
+
+Keep `my-eip.txt`. You need the allocation ID in it to release the Elastic IP address when you no longer need the server.
 
 c) Get the IP address of the instance:
 
@@ -145,80 +153,55 @@ d) Login to the EC2 instance:
 ```bash
 ssh -i my-key-pair.pem ec2-user@$INSTANCE_IP
 ```
-Type `yes` to accept the RSA fingerprint and login to the server.
+Type `yes` to accept the host key fingerprint and login to the server.
 
 You should see the welcome message similar to below:
 
-![Login to EC2 Instance](/images/22575000-01-login-to-ec2-instance.png)
+```text
+   ,     #_
+   ~\_  ####_        Amazon Linux 2023
+  ~~  \_#####\
+  ~~     \###|
+  ~~       \#/ ___   https://aws.amazon.com/linux/amazon-linux-2023
+   ~~       V~' '->
+    ~~~         /
+      ~~._.   _/
+         _/ _/
+       _/m/'
+```
 
 
 e) Update the packages by running the following command:
 
 ```bash
-sudo yum update -y
+sudo dnf update -y
 ```
 
-
-f) Use the which command to confirm `amazon-linux-extras` is installed:
-
-```bash
-which amazon-linux-extras
-```
-
-You should see the following output:
-
-```bash
-/usr/bin/amazon-linux-extras
-```
-
-If you get an error, install the `amazon-linux-extras` package:
-
-```bash
-sudo yum install -y amazon-linux-extras
-```
+Amazon Linux 2023 uses `dnf` as its package manager. NGINX, PHP, and MariaDB are all installed directly from its standard repositories with `dnf`.
 
 ### Install NGINX
 
-a) Check if NGINX is available from `amazon-linux-extras` repository:
+a) Install NGINX:
 
 ```bash
-sudo amazon-linux-extras list | grep nginx
-```
-This will list the latest version of NGINX available in the repository and its installation name.
-
-![Check nginx amazon linux extras](/images/22575000-02-check-nginx-amazon-extras.png)
-
-b) Enable the NGINX package for installation:
-
-```bash
-sudo amazon-linux-extras enable nginx1
+sudo dnf install -y nginx
 ```
 
-This will print out the modules that have been enabled.
-
-c) Install NGINX:
-
-```bash
-sudo yum clean metadata && sudo yum install nginx -y
-```
-
-d) Confirm that NGINX is installed by checking the version:
+b) Confirm that NGINX is installed by checking the version:
 
 ```bash
 nginx -v
 ```
 
-e) Start NGINX:
+c) Start NGINX:
 
 ```bash
 sudo systemctl start nginx
 ```
 
-Now if you open the IP address of the instance in your browser, you should see the following message:
+Now if you open the IP address of the instance in your browser, you should see the NGINX welcome page with the heading **Welcome to nginx!** and the message "If you see this page, nginx is successfully installed and working."
 
-![NGINX is running](/images/22575000-03-nginx-is-running.png)
-
-f) Configure NGINX to start on boot:
+d) Configure NGINX to start on boot:
 
 ```bash
 sudo systemctl enable nginx
@@ -226,39 +209,35 @@ sudo systemctl enable nginx
 
 ### Install PHP
 
+Amazon Linux 2023 has several PHP versions available side by side, each with its own package prefix such as `php8.4`.
+
 a) Check the versions of PHP available in the repository:
 
 ```bash
-sudo amazon-linux-extras list | grep php
+sudo dnf list --available 'php8*-fpm'
 ```
 
-![Check php versions](/images/22575000-04-php-versions.png)
+Pick a version that is still supported on the [PHP supported versions](https://www.php.net/supported-versions.php) page. We will use PHP 8.4, which gets security fixes until 31 December 2028.
 
-b) Enable the PHP package for installation:
+b) Install PHP along with the extensions WordPress needs:
 
 ```bash
-sudo amazon-linux-extras enable php8.0
+sudo dnf install -y php8.4-cli php8.4-fpm php8.4-mysqlnd php8.4-gd php8.4-mbstring php8.4-xml php8.4-intl php8.4-zip php8.4-opcache
 ```
 
-c) Install PHP:
-
-```bash
-sudo yum clean metadata && sudo yum install yum install php-cli php-pdo php-fpm php-mysqlnd -y
-```
-
-d) Confirm that PHP is installed by checking the version:
+c) Confirm that PHP is installed by checking the version:
 
 ```bash
 php -v
 ```
 
-e) Start PHP:
+d) Start PHP:
 
 ```bash
 sudo systemctl start php-fpm
 ```
 
-f) Configure PHP to start on boot:
+e) Configure PHP to start on boot:
 
 ```bash
 sudo systemctl enable php-fpm
@@ -266,7 +245,9 @@ sudo systemctl enable php-fpm
 
 ### Configure NGINX to serve PHP
 
-By default NGINX is configured to use `/usr/share/nginx/html` as the web root with the directory owned by `root` user. 
+The `php8.4-fpm` package adds the NGINX configuration that passes `.php` files to PHP-FPM (`/etc/nginx/conf.d/php-fpm.conf` and `/etc/nginx/default.d/php.conf`), so NGINX only needs a restart to pick it up.
+
+By default NGINX is configured to use `/usr/share/nginx/html` as the web root with the directory owned by `root` user.
 
 So if you wanted to edit the `index.html` file, you would need to run the below command, you will get an `Permission denied` error message:
 
@@ -274,21 +255,21 @@ So if you wanted to edit the `index.html` file, you would need to run the below 
 echo "Hello World" > /usr/share/nginx/html/index.html
 ```
 
-To fix this we will need to change the ownership of the web root to `nginx` user and add `ec2-user` to the group.
+To fix this we will make `ec2-user` the owner of the web root, give the `nginx` group access to it, and add `ec2-user` to the `nginx` group.
 
-a) First create a new group called `nginx`:
+a) Installing NGINX already created a group called `nginx`. Confirm it exists:
 
 ```bash
-sudo groupadd www-data
+getent group nginx
 ```
 
-b) Add `ec2-user` to the group:
+b) Add `ec2-user` to the `nginx` group:
 
 ```bash
 sudo usermod -a -G nginx ec2-user
 ```
 
-c) Change the ownership of the web root to `www-data` user:
+c) Change the ownership of the web root to the `ec2-user` user and the `nginx` group:
 
 ```bash
 sudo chown -R ec2-user:nginx /usr/share/nginx/html
@@ -311,9 +292,7 @@ f) Create a new file called `phpinfo.php` in the web root that calls `phpinfo()`
 echo "<?php phpinfo(); ?>" > /usr/share/nginx/html/phpinfo.php
 ```
 
-g) Now open the `<ip-address>/phpinfo.php` in your browser and you should see the following message:
-
-![PHP Info](/images/22575000-05-php-info.png)
+g) Now open the `<ip-address>/phpinfo.php` in your browser. You should see the PHP information page, with `PHP Version 8.4` followed by the patch version at the top.
 
 
 h) Delete the `phpinfo.php` file. It contains sensitive information about your system that you should not share.
@@ -324,39 +303,37 @@ rm /usr/share/nginx/html/phpinfo.php
 
 ### Install MySQL/MariaDB
 
-MySQL is not really an open source software now, instead we will use the open source fork `MariaDB`.
+Instead of MySQL, we will use MariaDB, the open source fork of MySQL that Amazon Linux 2023 provides. WordPress works with either.
 
 a) Check the versions of MariaDB available in the repository:
 
 ```bash
-sudo amazon-linux-extras list | grep mariadb
+sudo dnf list --available 'mariadb*-server'
 ```
 
-b) Enable the MariaDB package for installation:
+Pick a version that is still supported on the [MariaDB release lifecycle](https://mariadb.org/about/#maintenance-policy). We will use MariaDB 11.4, a long-term support release that is supported until May 2029.
+
+b) Install the MariaDB server:
 
 ```bash
-sudo amazon-linux-extras enable mariadb10.5
+sudo dnf install -y mariadb114-server
 ```
 
-c) Install MariaDB:
+This also installs the `mariadb` client.
+
+c) Confirm that MariaDB is installed by checking the version:
 
 ```bash
-sudo yum clean metadata && sudo yum install mariadb -y
+mariadb --version
 ```
 
-d) Confirm that MariaDB is installed by checking the version:
-
-```bash
-mysql --version
-```
-
-e) Start MariaDB:
+d) Start MariaDB:
 
 ```bash
 sudo systemctl start mariadb
 ```
 
-f) Configure MariaDB to start on boot:
+e) Configure MariaDB to start on boot:
 
 ```bash
 sudo systemctl enable mariadb
@@ -367,42 +344,69 @@ sudo systemctl enable mariadb
 a) Start the interactive MariaDB installation shell:
 
 ```bash
-sudo mysql_secure_installation
+sudo mariadb-secure-installation
 ```
 
-b) When prompted for current the root password, press `Enter` to accept the default. By default, there is no password set.
+b) When prompted for the current root password, press `Enter`. By default, there is no password set.
 
-c) Next, you will be prompted to `Switch to unix_socket authentication [Y/n]`, type `Y` to accept. This will allow you to connect to the database using your EC2 command line directly.
+c) Next, you will be prompted to `Switch to unix_socket authentication [Y/n]`. The root account already uses `unix_socket` authentication, which means only the Linux `root` user (i.e., `sudo`) can log in as the database `root` user. Type `n`.
 
-d) Then change the root password to something secure. Type `Y` then enter the new password and reconfirm.
+d) Next, you will be prompted to `Change the root password? [Y/n]`. As root is already protected by `unix_socket`, type `n`.
 
-e) Next, you will be prompted to `Remove anonymous users [Y/n]`, type `Y` to accept.
+e) Next, you will be prompted to `Remove anonymous users? [Y/n]`, type `Y` to accept.
 
-f) Next, you will be prompted to `Disallow root login remotely [Y/n]`, type `Y` to accept.
+f) Next, you will be prompted to `Disallow root login remotely? [Y/n]`, type `Y` to accept.
 
-g) Next, you will be prompted to `Remove test database and access to it [Y/n]`, type `Y` to accept.
+g) Next, you will be prompted to `Remove test database and access to it? [Y/n]`, type `Y` to accept.
 
-h) Next, you will be prompted to `Reload privilege tables now [Y/n]`, type `Y` to accept.
+h) Next, you will be prompted to `Reload privilege tables now? [Y/n]`, type `Y` to accept.
 
 This will complete the installation.
 
-### Create the database 
+### Create the database
 
-a) Login to the MariaDB shell:
+WordPress should not connect to the database as `root`. We will create a database and a dedicated user that can only access that database.
+
+a) Login to the MariaDB shell as root:
 
 ```bash
-mysql -u root -p
+sudo mariadb
 ```
 
 b) Create a new database called `dbase`:
 
-```bash
+```sql
 CREATE DATABASE dbase;
 ```
 
-Exit the MariaDB shell:
+c) Create a user called `wpuser`. Replace `<wp-db-password>` with a strong password and note it down, you will need it to configure WordPress:
 
-```bash
+```sql
+CREATE USER 'wpuser'@'localhost' IDENTIFIED BY '<wp-db-password>';
+```
+
+d) Give `wpuser` full access to the `dbase` database, and nothing else:
+
+```sql
+GRANT ALL PRIVILEGES ON dbase.* TO 'wpuser'@'localhost';
+```
+
+e) Confirm the user's privileges:
+
+```sql
+SHOW GRANTS FOR 'wpuser'@'localhost';
+```
+
+The output includes these two lines. `GRANT USAGE ON *.*` only allows `wpuser` to log in, and the second line gives it full access to `dbase` alone.
+
+```text
+GRANT USAGE ON *.* TO `wpuser`@`localhost` IDENTIFIED BY PASSWORD '<password-hash>'
+GRANT ALL PRIVILEGES ON `dbase`.* TO `wpuser`@`localhost`
+```
+
+f) Exit the MariaDB shell:
+
+```sql
 exit
 ```
 
@@ -426,16 +430,16 @@ c) Move the WordPress files to the web root:
 mv wordpress/* /usr/share/nginx/html
 ```
 
-d) Change the ownership of the web root to `nginx` user:
+d) Change the ownership of the web root to the `ec2-user` user and the `nginx` group:
 
 ```bash
 sudo chown -R ec2-user:nginx /usr/share/nginx/html
 ```
 
-d) Delete the WordPress files:
+e) Delete the downloaded files:
 
 ```bash
-rm -rf wordpress
+rm -rf wordpress latest.zip
 ```
 
 ### Configure WordPress
@@ -452,7 +456,7 @@ b) Create a new file called `wp-config.php` from `wp-config-sample.php`:
 cp wp-config-sample.php wp-config.php
 ```
 
-c) Edit the `wp-config.php` 
+c) Edit the `wp-config.php`
 
 ```bash
 nano wp-config.php
@@ -462,8 +466,8 @@ Make sure you don't use `sudo` when editing the file.
 d) Make the following edits to the `wp-config.php` file:
 
 1. Replace `database_name_here` with `dbase`.
-2. Replace `username_here` with `root`.
-3. Replace `password_here` with the password you set earlier.
+2. Replace `username_here` with `wpuser`.
+3. Replace `password_here` with the password you set for `wpuser`.
 
 Press `Ctrl+X` and `Y` followed by `Enter` to save and exit.
 
@@ -473,7 +477,7 @@ To start WordPress you will need to open the `<ip-address>/wp-admin/install.php`
 
 ![Start WordPress](/images/22575000-07-start-wordpress.png)
 
-a) On `Information Needed` tab, provide the requested information and click `Install WordPress`. This should complete the installation process. Now you should be able to access the `<ip-address>/wp-admin/` in your browser and login using the username and password you set. 
+a) On `Information Needed` tab, provide the requested information and click `Install WordPress`. This should complete the installation process. Now you should be able to access the `<ip-address>/wp-admin/` in your browser and login using the username and password you set.
 
 b) Open the `<ip-address>` in your browser to see the newly created site.
 
