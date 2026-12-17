@@ -249,7 +249,7 @@ aws elasticbeanstalk create-environment \
 
 Replace `<Solution Stack>` with the name you picked, e.g. `"64bit Amazon Linux 2023 v4.15.1 running Python 3.14"`.
 
-The application name must match the application name we specified in previous step. 
+The application name must match the application name we specified in step 4. 
 And the version label should match the version of the app that you want to deploy.
 
 ``--solution-stack-name`` is the name of runtime you want to use. All the [currently supported Python platforms](https://docs.aws.amazon.com/elasticbeanstalk/latest/platforms/platforms-supported.html) run on Amazon Linux 2023. Amazon Linux 2 reached [end of support](https://aws.amazon.com/amazon-linux-2/faqs/) on 2026-06-30, and the Python 3.8 on Amazon Linux 2 platform this post used originally is retired. Don't use it, even though it may still show up in the unfiltered list and Elastic Beanstalk may still launch it.
