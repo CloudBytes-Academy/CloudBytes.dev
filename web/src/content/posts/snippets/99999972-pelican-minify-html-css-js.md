@@ -15,7 +15,7 @@ keywords:
 author: "Rehan Haider"
 authorSlug: "rehan-haider"
 ---
-TL;DR - [Minify you Pelican Website](#)
+TL;DR - [Minify you Pelican Website](#minify-your-pelican-website)
 
 [Minification](https://developers.google.com/speed/docs/insights/MinifyResources) of wesite resources is an essential step for good PageSpeed / Lighthouse scores, and as I've bragged in past, [CloudBytes/dev>](https://cloudbytes.dev) scores a perfect 100. 
 

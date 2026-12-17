@@ -46,7 +46,7 @@ Then follow the following steps.
 
 **Step 3**: [Install SAM CLI]({filename}99999984-deploy-serverless-apps-with-aws-sam.md#install-aws-sam-cli)
 
-**Step 4**: [Configure AWS & AWS CLI]({filename}99999984-deploy-serverless-apps-with-aws-sam.md#configuring-aws-aws-cli)
+**Step 4**: [Configure AWS & AWS CLI]({filename}99999984-deploy-serverless-apps-with-aws-sam.md#configuring-aws--aws-cli)
 
 
 ## Create a new app

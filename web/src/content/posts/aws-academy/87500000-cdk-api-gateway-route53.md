@@ -20,7 +20,7 @@ authorSlug: "rehan-haider"
 ---
 Let me begin by stating it took almost 3 weeks to figure this out and yet the AWS CDK Documentation on API Gateway is so bad, I was able to get everything working except the `base_path`. I do appreciate any pointers if you may have them. 
 
-If you know what API Gateway is, TL;DR jump to [creating the API Gateway with CDK](#create-a-new-api-gateway).
+If you know what API Gateway is, TL;DR jump to [creating the API Gateway with CDK](#create-the-api-gateway).
 
 ## What is API Gateway?
 

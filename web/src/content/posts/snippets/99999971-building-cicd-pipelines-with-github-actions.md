@@ -20,7 +20,7 @@ authorSlug: "rehan-haider"
 ---
 This guide will differ from other guides about GitHub Actions in that it will be focused on how to transfer the build artifacts & outputs across multiple steps. 
 
-If you know what you're doing, you can skip the introduction and go straight to the [Building CI/CD pipelines with GitHub Actions]({filename}99999971-building-cicd-pipelines-with-github-actions.md#using-GitHub-artifacts) guide.
+If you know what you're doing, you can skip the introduction and go straight to the [Building CI/CD pipelines with GitHub Actions]({filename}99999971-building-cicd-pipelines-with-github-actions.md#using-github-artifacts) guide.
 
 
 ## What is a CI/CD pipeline?
@@ -73,7 +73,7 @@ jobs:
 
 The above workflow is execetud `on` the `push` event of the `main` branch. It has only one job that does both build and deployment of the website. However, this will present a problem if we wanted to introduce additional jobs in the pipeline because each job runs on a separate container. So if we wanted to split build and deployment into two jobs, we would need to repeat the build process twice because the first job would  build the website but the second job will not have access to the output. 
 
-So solve this, you need to use a GitHub Actions feature called [GitHub Actions Artifacts]({filename}99999971-building-cicd-pipelines-with-github-actions.md#using-GitHub-artifacts) to transfer the build artifacts from one job to another.
+So solve this, you need to use a GitHub Actions feature called [GitHub Actions Artifacts]({filename}99999971-building-cicd-pipelines-with-github-actions.md#using-github-artifacts) to transfer the build artifacts from one job to another.
 
 ## Using GitHub Artifacts
 GitHub Artifacts can be used to transfer the build outputs and artifacts between two jobs. To do that you need to 
