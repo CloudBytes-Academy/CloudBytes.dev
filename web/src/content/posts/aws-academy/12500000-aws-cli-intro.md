@@ -2,6 +2,7 @@
 title: "How to install and configure AWS CLI on Linux with Autocompletion"
 description: "A guide to how to install and configure AWS CLI on Ubuntu Linux with Autocompletion turned on"
 pubDate: "2023-10-28"
+updatedDate: "2026-12-17"
 category: "AWS Academy"
 categorySlug: "aws-academy"
 slug: "how-to-install-and-configure-aws-cli-on-linux-with-autocompletion"
@@ -40,10 +41,23 @@ AWS CLI can manage all IaaS (Infrastructure as a Service) services that are avai
 sudo apt update && sudo apt upgrade -y && sudo apt install unzip curl -y
 ```
 
-**Step 2)** Then download & unzip AWS CLI.
+**Step 2)** Then download & unzip AWS CLI. AWS publishes a separate package for each CPU architecture, so check yours first:
+
+```bash
+uname -m
+```
+
+If the output is `x86_64`, download the x86_64 package:
 
 ```bash
 curl "https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip" -o "awscliv2.zip" \
+   && unzip awscliv2.zip
+```
+
+If the output is `aarch64` (e.g. an AWS Graviton EC2 instance, or WSL2 on an ARM-based Windows PC), download the ARM package instead:
+
+```bash
+curl "https://awscli.amazonaws.com/awscli-exe-linux-aarch64.zip" -o "awscliv2.zip" \
    && unzip awscliv2.zip
 ```
 
@@ -61,47 +75,162 @@ aws --version
 
 ## Configuring AWS CLI for use
 
-AWS CLI relies on **"Programmatic Access"** credentials to access AWS services.
+AWS CLI needs credentials to make requests to AWS on your behalf. AWS recommends short-term credentials that expire on their own over long-term access keys, which stay valid until someone deletes them. If a long-term key leaks, an attacker can use it to create resources in your account until you notice.
 
-Ideally, you should create an IAM User Account with only programmatic access to use with AWS CLI as shown below.
+Pick the option that matches how you sign in to AWS:
 
-### Create a new IAM User Account with Admin Access
+1. **[Sign in with your console credentials](#sign-in-with-your-console-credentials-recommended)** using `aws login`, if you sign in to the AWS Management Console as an IAM user, as the root user, or through federation. This is the method AWS recommends first.
+2. **[Sign in with IAM Identity Center](#sign-in-with-iam-identity-center)** using `aws configure sso`, if your organization gives you access through an AWS access portal (a URL like `https://my-sso-portal.awsapps.com/start`).
+3. **[Use long-term access keys](#use-long-term-access-keys-not-recommended)**, only if neither of the above works for you. AWS marks this method as not recommended.
 
-1. Login to [AWS Management Console](https://console.aws.amazon.com/) and navigate to [IAM](https://console.aws.amazon.com/iam/home)
-2. On the left navigation pane, click on **Users**
-3. CLick on **Add users**
-4. Choose a username & select only **Programmatic access** under **Select AWS access type**, then click **Next: Permissions**
+### Sign in with your console credentials (recommended)
 
-![Add AWS User](/images/12500000-aws-iam-type.png)
+The `aws login` command signs AWS CLI in with the same credentials you use for the AWS Management Console. AWS CLI then gets short-term credentials and refreshes them automatically for as long as your session lasts, up to 12 hours. After that, you run `aws login` again.
 
-5. Then click on **Attach existing policies** and select **AdministratorAccess** from the list of available policies. Then click **Next: Tags**
-6. You can leave the **Tags** empty and click **Next: Review**
-7. Click **Create user** to create your new IAM User Account
+`aws login` needs AWS CLI 2.32.0 or later. The steps above install the latest version, but if you installed AWS CLI earlier, check your version with `aws --version`. If it's older, download the package again as in **Step 2** and update the existing installation:
 
-Keep this window open for now, and notice the **Access key ID** & **Secret access key**. This will be needed in next step.
+```bash
+sudo ./aws/install --update
+```
 
-> !!! danger "WARNING: Never store this credentials anywhere or share them with anyone. An attacker can user your credentials to create AWS resources in your account. If you need to reconfigure, you can generate a new credentials from IAM screen."
+If you sign in as an IAM user, the user needs the `SignInLocalDevelopmentAccess` AWS managed policy, so ask your administrator to attach it if `aws login` fails with a permissions error. The root user doesn't need any extra permissions, but AWS recommends that you don't use the root user for everyday tasks.
 
-![Add AWS User](/images/12500000-aws-new-iam-user.png)
+Now, run the following command:
 
+```bash
+aws login
+```
 
+If you haven't set a default region yet, AWS CLI asks for one first:
 
-### Configure AWS CLI to use the new IAM User Account
-Open a terminal and run the following command:
+```text
+AWS Region [us-east-1]:
+```
+
+Type the region where you want to work (e.g. `us-east-1`) and press `Enter`. AWS CLI then opens the AWS sign-in page in your browser. Sign in with your console credentials, and once you're done, the terminal shows something similar to:
+
+```text
+Updated profile default to use arn:aws:iam::123456789012:user/<username> credentials.
+```
+
+If you are on a machine without a browser, e.g. a server you connect to over SSH, run `aws login --remote` instead. AWS CLI prints a URL that you open on another device, and you paste the authorization code it shows back into the terminal.
+
+If you configured access keys with an earlier version of this guide, `aws login` stops with `Profile 'default' is already configured with Access Key credentials`. Delete the `aws_access_key_id` and `aws_secret_access_key` lines from the `[default]` section of `~/.aws/credentials`, then run `aws login` again. Also delete the old access key in the IAM console under **Users** > your user > **Security credentials** > **Access keys**, so it can't be used anymore.
+
+Verify that AWS CLI can access your account:
+
+```bash
+aws sts get-caller-identity
+```
+
+You should see your AWS account ID and the ARN of the identity you signed in with.
+
+When you are done for the day, you can clear the cached credentials by running:
+
+```bash
+aws logout
+```
+
+Older versions of the AWS SDKs and other developer tools may not support console credentials yet. If a tool can't find your credentials after `aws login`, update it, or follow the `credential_process` workaround in the AWS guide to [logging in with console credentials](https://docs.aws.amazon.com/cli/latest/userguide/cli-configure-sign-in.html).
+
+### Sign in with IAM Identity Center
+
+If your organization manages access with IAM Identity Center, you sign in through your AWS access portal instead. You need two values: the **SSO start URL** and the **SSO region**. Your administrator can give you these, or you can find them in the AWS access portal by choosing the **Access keys** link next to the role you use.
+
+Run the following command:
+
+```bash
+aws configure sso
+```
+
+Then answer the prompts with your own values:
+
+```text
+SSO session name (Recommended): my-sso
+SSO start URL [None]: https://my-sso-portal.awsapps.com/start
+SSO region [None]: us-east-1
+SSO registration scopes [None]: sso:account:access
+```
+
+AWS CLI opens your browser so you can sign in and allow access. Back in the terminal, it lists the AWS accounts and roles available to you. Choose the account and role you want to use, then answer the remaining prompts:
+
+```text
+Default client Region [None]: us-east-1
+CLI default output format (json if not specified) [None]: json
+Profile name [123456789011_ReadOnly]: my-dev-profile
+```
+
+This creates a named profile, so pass `--profile` to verify it works:
+
+```bash
+aws sts get-caller-identity --profile my-dev-profile
+```
+
+To avoid typing `--profile` on every command, set it for the current shell:
+
+```bash
+export AWS_PROFILE=my-dev-profile
+```
+
+IAM Identity Center credentials don't renew on their own. When they expire, sign in again by running:
+
+```bash
+aws sso login --profile my-dev-profile
+```
+
+### Use long-term access keys (not recommended)
+
+AWS lists IAM user access keys as not recommended because they never expire. Only use them if neither option above works for you, e.g. a tool you depend on supports nothing else. If you do, follow least privilege: give the user only the permissions it needs, and never attach `AdministratorAccess`.
+
+**Step 1)** Create an IAM user with only the permissions it needs.
+
+a) Sign in to the [AWS Management Console](https://console.aws.amazon.com/) and open the [IAM console](https://console.aws.amazon.com/iam/home)
+
+b) In the navigation pane, choose **Users**, then choose **Create user**
+
+c) On the **Specify user details** page, enter a **User name** and choose **Next**
+
+d) Choose **Attach policies directly**, then under **Permissions policies** select only the policies the user needs. E.g. if you only want to try out the S3 commands, select `AmazonS3ReadOnlyAccess`. Then choose **Next**
+
+e) Review the details and choose **Create user**
+
+**Step 2)** Create an access key for the user.
+
+a) Open the user you just created and choose the **Security credentials** tab
+
+b) In the **Access keys** section, choose **Create access key**
+
+c) On the **Access key best practices & alternatives** page, choose **Command Line Interface (CLI)**. The console suggests alternatives to access keys, such as the sign-in options above. If you still need an access key, continue and choose **Next**
+
+d) Optionally add a description tag, then choose **Create access key**
+
+e) On the **Retrieve access keys** page, copy the access key ID and secret access key, or choose **Download .csv file**. You can't view the secret access key again after you leave this page. Then choose **Done**
+
+!!! warning
+    AWS CLI saves these keys as plain text in ~/.aws/credentials, and they stay valid until you delete them. Never commit them to Git or share them with anyone. If they leak, delete the access key from the user's Security credentials tab straight away.
+
+**Step 3)** Configure AWS CLI to use the access key. Open a terminal and run the following command:
 
 ```bash
 aws configure
 ```
 
-This will start an interactive session, copy paste your access keys and secret access keys that was generated in previous step when prompted
+This starts an interactive session. When prompted, paste the access key ID and secret access key from the previous step:
 
-```bash
-aws configure
+```text
 AWS Access Key ID [None]: <your access key id>
 AWS Secret Access Key [None]: <your secret access key>
 Default region name [None]: us-east-1
 Default output format [None]: json
 ```
+
+Then verify that AWS CLI can access your account:
+
+```bash
+aws sts get-caller-identity
+```
+
+When you no longer need the access key, delete it from the user's **Security credentials** tab.
 
 ## Configuring AWS CLI for Autocompletion
 
