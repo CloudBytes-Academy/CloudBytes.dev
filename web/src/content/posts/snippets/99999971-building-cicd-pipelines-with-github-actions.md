@@ -2,6 +2,7 @@
 title: "Build CI/CD pipelines using artifacts with GitHub Actions"
 description: "Create a CI/CD pipeline using GitHub Actions to build, test, and deploy you website"
 pubDate: "2021-10-30"
+updatedDate: "2026-12-17"
 category: "Snippets"
 categorySlug: "snippets"
 slug: "build-ci-cd-pipelines-using-artifacts-with-github-actions"
@@ -58,11 +59,12 @@ jobs:
   build_and_deploy:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v2
-      - uses: rehanhaider/pelican-build-action@v0.1.10
-        env:
-          PELICAN_CONFIG_FILE: app/publishconf.py
-          PELICAN_CONTENT_FOLDER: app/content
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: pip install -r requirements.txt
+      - run: pelican content -s publishconf.py -o output
       - uses: FirebaseExtended/action-hosting-deploy@v0
         with:
           repoToken: "${{ secrets.GITHUB_TOKEN }}"
@@ -71,7 +73,7 @@ jobs:
           projectId: cloudbytes-prod
 ```
 
-The above workflow is execetud `on` the `push` event of the `main` branch. It has only one job that does both build and deployment of the website. However, this will present a problem if we wanted to introduce additional jobs in the pipeline because each job runs on a separate container. So if we wanted to split build and deployment into two jobs, we would need to repeat the build process twice because the first job would  build the website but the second job will not have access to the output. 
+The above workflow is executed `on` the `push` event of the `main` branch. It has only one job that does both build and deployment of the website. The build part sets up Python 3.13 with `actions/setup-python`, installs the dependencies listed in `requirements.txt` (create it with `pip freeze > requirements.txt` in your Pelican environment, so it includes Pelican), and runs `pelican` to generate the website into the `output` folder. However, this will present a problem if we wanted to introduce additional jobs in the pipeline because each job runs on a separate container. So if we wanted to split build and deployment into two jobs, we would need to repeat the build process twice because the first job would  build the website but the second job will not have access to the output. 
 
 So solve this, you need to use a GitHub Actions feature called [GitHub Actions Artifacts]({filename}99999971-building-cicd-pipelines-with-github-actions.md#using-github-artifacts) to transfer the build artifacts from one job to another.
 
@@ -95,14 +97,17 @@ jobs:
     name: Build
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v2
+      - uses: actions/checkout@v7
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - name: Install dependencies
+        run: pip install -r requirements.txt
       - name: Build Pelican Website
-        uses: rehanhaider/pelican-build-action@v0.1.10
-        env:
-          PELICAN_CONFIG_FILE: app/publishconf.py
-          PELICAN_CONTENT_FOLDER: app/content
+        run: pelican content -s publishconf.py -o output
       - name: Upload the build output
-        uses: actions/upload-artifact@v2
+        uses: actions/upload-artifact@v7
         with:
           name: build-output
           path: |
@@ -110,13 +115,14 @@ jobs:
             .firebaserc
             firebase.json
           retention-days: 1
+          include-hidden-files: true
   deploy:
     name: Deploy
     needs: [build]
     runs-on: ubuntu-latest
     steps:
       - name: Download the build output
-        uses: actions/download-artifact@v2
+        uses: actions/download-artifact@v8
         with:
           name: build-output
       - name: Deploy to Firebase
@@ -127,9 +133,11 @@ jobs:
           channelId: live
           projectId: cloudbytes-prod
 ```
-In the above example, we used `upload-artifact@v2` action, named it `build-output` and added the files & directories under `path`. For pelican we needed the output folder, in this case `output`, and the two Firebase configuration files. 
+In the above example, we used `upload-artifact@v7` action, named it `build-output` and added the files & directories under `path`. For pelican we needed the output folder, in this case `output`, and the two Firebase configuration files. 
 
-Then during the deployment step, we used `download-artifact@v2` action to download the `build-output` and subsequently deployed the result to Firebase using `FirebaseExtended/action-hosting-deploy@v0` action.
+`.firebaserc` starts with a dot, which makes it a hidden file, and `upload-artifact` leaves hidden files out of the artifact unless you set `include-hidden-files: true`. Without that line the deploy job wouldn't get `.firebaserc`.
+
+Then during the deployment step, we used `download-artifact@v8` action to download the `build-output` and subsequently deployed the result to Firebase using `FirebaseExtended/action-hosting-deploy@v0` action.
 
 Once the above workflow is defined, any code that is pushed to the `main` branch will trigger a GitHub Action and the workflow will look something like this:
 
