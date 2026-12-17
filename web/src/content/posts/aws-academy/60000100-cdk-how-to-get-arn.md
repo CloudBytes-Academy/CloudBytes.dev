@@ -2,6 +2,7 @@
 title: "How to get the ARN of a resource using AWS CDK"
 description: "A guide on how to get the ARN of a resource using AWS CDK"
 pubDate: "2023-10-29"
+updatedDate: "2026-12-18"
 category: "AWS Academy"
 categorySlug: "aws-academy"
 slug: "how-to-get-the-arn-of-a-resource-using-aws-cdk"
@@ -43,7 +44,7 @@ In the above format, the following placeholders are used:
 There are a few ways to get the ARN of a resource using AWS CDK. Some of them are:
 
 1. [Using `<resource>_arn` property](#using-resource_arn-property)
-2. [Using `attr_arn` method from CFN resource](#using-attr_arn-method-fromm-cfn-resource)
+2. [Using `attr_arn` property from CFN resource](#using-attr_arn-property-from-cfn-resource)
 3. Using GetAtt method from Fn class
 
 ### Using `<resource>_arn` property
@@ -71,12 +72,21 @@ class S3Stack(Stack):
         myBucket = s3.Bucket(self, id=self.BUCKET_ID, removal_policy=RemovalPolicy.DESTROY)
         bucket_arn = myBucket.bucket_arn  # 👈🏽 Get the ARN of the bucket
 
-        # 👇🏽 Print the bucket ARN to console
-        print(f"Bucker ARN: {bucket_arn}")
-
-        # 👇🏽 Output the bucket ARN to use in other stacks
-        CfnOutput(self, "S3BucketARN", value=myBucket.bucket_arn, export_name="MyS3BucketARN")
+        # 👇🏽 Output the bucket ARN to see it after deployment and use it in other stacks
+        CfnOutput(self, "S3BucketARN", value=bucket_arn, export_name="MyS3BucketARN")
 ```
+
+### The ARN is a token until you deploy
+
+You might expect `print(bucket_arn)` to show the ARN in your terminal. It doesn't. When CDK runs your Python code during `cdk synth`, the bucket doesn't exist yet, so CDK can't know its ARN. Instead, `bucket_arn` holds a placeholder called a [token](https://docs.aws.amazon.com/cdk/v2/guide/tokens.html). If you add `print(f"Bucket ARN: {bucket_arn}")` to the stack and run `cdk synth`, you will see something like this:
+
+```text
+Bucket ARN: ${Token[TOKEN.17]}
+```
+
+In the synthesized template, CDK replaces the token with a reference (`Fn::GetAtt`) that CloudFormation resolves when it creates the bucket. So the real ARN only exists after `cdk deploy`.
+
+That's why we use `CfnOutput`. When `cdk deploy` finishes, CDK prints the stack's outputs under `Outputs:`, including the actual bucket ARN. You can also see them on the **Outputs** tab of the stack in the CloudFormation console.
 
 Similarly, to get the ARN of a DynamoDB table, you can use the `table_arn` property as shown below:
 
@@ -86,6 +96,7 @@ from aws_cdk import (
     Stack,
     aws_dynamodb as ddb,
     RemovalPolicy,
+    CfnOutput,
 )
 
 from constructs import Construct
@@ -104,13 +115,13 @@ class DynamoDBStack(Stack):
             removal_policy=RemovalPolicy.DESTROY,
         )
 
-        # 👇🏽 Print the table ARN to console
-        print(f"Table ARN: {myTable.table_arn}")
+        # 👇🏽 Output the table ARN
+        CfnOutput(self, "DynamoDBTableARN", value=myTable.table_arn)
 ```
 
-### Using `attr_arn` method fromm CFN resource
+### Using `attr_arn` property from CFN resource
 
-You can also use the `attr_arn` method from the [L1 CFN]({filename}50000040-cdk-constructs.md) resource to get the ARN of a resource. For example, let's modify our `s3_stack.py` to use the `attr_arn` method as shown below:
+You can also use the `attr_arn` property from the [L1 CFN]({filename}50000040-cdk-constructs.md) resource to get the ARN of a resource. For example, let's modify our `s3_stack.py` to use the `attr_arn` property as shown below:
 
 
 ```python
@@ -143,10 +154,12 @@ class S3Stack(Stack):
         CfnOutput(self, id="S3BucketARN", value=bucket_arn, export_name="MyS3BucketARN")
 ```
 
-In the above code, we are using the `node.default_child` property to get the CFN resource for the S3 bucket. Then we are using the `attr_arn` method to get the ARN of the bucket.
+In the above code, we are using the `node.default_child` property to get the CFN resource for the S3 bucket. Then we are using the `attr_arn` property to get the ARN of the bucket.
 
-!!! note 
-    Notice we hinted the type of the `cfn_bucket` variable as `s3.CfnBucket`. This is because the `node.default_child` property returns a generic `CfnResource` type. We need to hint the type to `s3.CfnBucket` to get access to the `attr_arn` method.
+!!! note
+    Notice we hinted the type of the `cfn_bucket` variable as `s3.CfnBucket`. The `node.default_child` property is declared to return a generic `IConstruct | None`, so without the hint your IDE doesn't know that the object has an `attr_arn` property and can't autocomplete it. The hint is only for tooling: Python ignores type hints when it runs your code. The object is a `CfnBucket` either way, so `cfn_bucket.attr_arn` works with or without the hint.
+
+Strict type checkers such as mypy and Pyright reject this annotation, because an `IConstruct | None` value is not guaranteed to be a `CfnBucket`. If you use one, write the line as `cfn_bucket = cast(s3.CfnBucket, myBucket.node.default_child)` with `from typing import cast`. Like the hint, `cast` does nothing at runtime.
 
 ## Using GetAtt method from Fn class
 
@@ -188,7 +201,7 @@ To use the `Fn.get_att` method, you need to pass the logical ID of the resource 
 
 ## Conclusion
 
-The above methods are common ways of getting the ARN of a resource using AWS CDK. Using the `<resource>_arn` property is the easiest way to get the ARN of a resource. However, if you need to get the ARN of a resource that doesn't have a L2 construct yet and is not supported by AWS CDK, you can use the `attr_arn` method from the CFN resource or the `Fn.get_att` method from the Fn class.
+The above methods are common ways of getting the ARN of a resource using AWS CDK. Using the `<resource>_arn` property is the easiest way to get the ARN of a resource. However, if you need to get the ARN of a resource that doesn't have a L2 construct yet and is not supported by AWS CDK, you can use the `attr_arn` property from the CFN resource or the `Fn.get_att` method from the Fn class.
 
 ```python
         myBucket = s3.Bucket(self, id=self.BUCKET_ID, removal_policy=RemovalPolicy.DESTROY)
