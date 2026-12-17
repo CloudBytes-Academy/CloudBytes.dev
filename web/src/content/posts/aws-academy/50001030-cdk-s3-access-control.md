@@ -2,6 +2,7 @@
 title: "Configure public access control for S3 buckets using CDK"
 description: "How to configure S3 public access control"
 pubDate: "2023-11-04"
+updatedDate: "2026-12-17"
 category: "AWS Academy"
 categorySlug: "aws-academy"
 slug: "configure-public-access-control-for-s3-buckets-using-cdk"
@@ -23,10 +24,10 @@ AWS provider the ability to [control public access to S3 buckets](https://docs.a
 
 There are four properties that can be set to control public access to S3 buckets:
 
-1. `BlockPublicAcls`: Specifies if Amazon S3 should restrict public access control lists (ACLs) for this bucket and its objects
-2. `BlockPublicPolicy`: Specifies if Amazon S3 should restrict public bucket policies for this bucket
-3. `IgnorePublicAcls`: Specifies if Amazon S3 should ignore public ACLs for this bucket and its objects
-4. `RestrictPublicBuckets`: Specifies whether Amazon S3 should restrict public bucket policies for this bucket
+1. `BlockPublicAcls`: Specifies if Amazon S3 should reject requests that set a public access control list (ACL) on this bucket or its objects. Existing ACLs are not changed
+2. `BlockPublicPolicy`: Specifies if Amazon S3 should reject requests that set a bucket policy allowing public access. Existing bucket policies are not changed
+3. `IgnorePublicAcls`: Specifies if Amazon S3 should ignore all public ACLs on this bucket and its objects
+4. `RestrictPublicBuckets`: Specifies if Amazon S3 should restrict access to this bucket, when it has a public bucket policy, to only AWS service principals and authorized users within the bucket owner's account
 
 
 You can either configure them individually, or all together using the `BlockPublicAccess.BLOCK_ALL` configuration.
