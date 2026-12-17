@@ -2,6 +2,7 @@
 title: "Mount Amazon FSX Lustre filesystem and attack to AWS EC2 instance"
 description: "A step-by-step guide to mount Amazon FSX Lustre filesystem and attack to AWS EC2 instance"
 pubDate: "2024-09-02"
+updatedDate: "2026-12-17"
 category: "AWS Academy"
 categorySlug: "aws-academy"
 slug: "mount-amazon-fsx-lustre-filesystem-and-attack-to-aws-ec2-instance"
@@ -39,8 +40,8 @@ The below architecture diagram shows how Amazon FSx for Lustre can be mounted on
 ![Aws fsx lustre architecture diagram](/images/27500000-01-architecture-diagram.png)
 
 1. The VM(s) that will mount the FSx for Lustre filesystem are typically in their own subnets and security groups. In the example above, a webserver is connected to internet using port 80 or 443 and kept in a publicly accessible subnet.
-2. The EFS drive could should ideally be kept in a separate subnet and security group.
-3. The two security groups DMZ SG (which contains the EC2 instance) and the NFS SG (which contains the EFS drive) are connected to allow traffic between them over port 2049
+2. The FSx for Lustre filesystem lives in a single Availability Zone, ideally in a separate subnet, with its own security group, the FSX SG.
+3. Lustre clients talk to the filesystem over TCP port 988 and ports 1018-1023. The FSX SG allows inbound traffic on these ports from the DMZ SG, which contains the EC2 instances, and from the FSX SG itself, because the Lustre file servers also talk to each other.
 
 ## Project Lab Setup
 
@@ -90,41 +91,45 @@ B) In the **Create security group** page:
 
 C) Next, go back to the **Security Groups** page and click on **Create security group** again. In the **Create security group** page:
 
-For the FSX security, we need to create a rule that allows traffic on port 998, 1018-1023 within the security group. This will require us to first create the security group and then edit the inbound rules.
+For the FSX security group, we need rules that allow TCP traffic on port 988 and ports 1018-1023 from the DMZ security group (the Lustre clients) and from within the FSX security group itself (the Lustre file servers). The second set of rules refers to the security group itself, so we need to create the security group first and then edit the inbound rules.
 
 * Enter `FSX` as the name, `Security group for FSX` as the description.
 * Don't add any inbound rule yet, scroll down to the bottom and click on **Create security group**.
 * From the list of security groups, click on the `FSX` security group we just created.
 * Click on the **Edit inbound rules** button.
-* Click on **Add rule**. We need 2 rules:
+* Click on **Add rule**. We need 4 rules:
 
-| Type    | Protocol | Port range | Source | Security group |
-| ------- | -------- | ---------- | ------ | -------------- |
-| All TCP | TCP      | 0 - 65535  | Custom | FSX            |
-| All TCP | TCP      | 0 - 65535  | Custom | DMZ            |
+| Type       | Protocol | Port range | Source | Security group |
+| ---------- | -------- | ---------- | ------ | -------------- |
+| Custom TCP | TCP      | 988        | Custom | FSX            |
+| Custom TCP | TCP      | 988        | Custom | DMZ            |
+| Custom TCP | TCP      | 1018-1023  | Custom | FSX            |
+| Custom TCP | TCP      | 1018-1023  | Custom | DMZ            |
 
 * Click on  **Save rules**.
 
 ![Create FSX security group](/images/27500000-03-create-fsx-security-group.png)
 
+The screenshot above shows how to pick the source security group. It was taken when this post used `All TCP` rules, so set **Type** to `Custom TCP` and the **Port range** as in the table above.
+
 
 #### Step 2: Create the FSx for Lustre filesystem
 
-Logon to AWS Management Console and search for **FSx** in the search bar and click on it. Then click on **Create file system**. In the **Create file system** page, select `Amazon FSx for Lustre` and click on **Next**.
+Logon to AWS Management Console and search for **FSx** in the search bar and click on it. Then click on **Create file system**, select **FSx for Lustre** and click on **Next**.
 
-Now, in the **Specify file system details** page:
+Now, in the **File system details** section of the **Create file system** page:
 
 * Enter a name for the file system.
-* Under **Deployment and storage type**, select `Persistent, SSD`.
+* Under **Deployment and storage class**, select `Persistent, SSD`.
 * Under **Throughput per unit of storage**, select `125 MB/s/TiB`.
 * Under **Storage capacity**, enter `1.2` TiB.
-* Under **Metadata Configuration**, select `Automatic`.
+* For the metadata configuration, select `Automatic`.
 * Under **Data compression type**, select `NONE`.
 
 Next, in the **Network & security** section:
 
 * Select the VPC where you want to create the FSx for Lustre filesystem.
-* Under **VPC security group**, select the `FSX` security group we created earlier.
+* Under **VPC security groups**, remove the default security group and select the `FSX` security group we created earlier.
 * Under **Subnet**, select the subnet where you want to create the FSx for Lustre filesystem, in this case, I selected `us-east-1a`.
 
 Leave the rest of the settings as default and click on **Next**. Then click on **Create file system**.
@@ -136,9 +141,9 @@ Search for EC2, and click on EC2 to go to the EC2 page. In the left hand navigat
 
 In the **Launch an instance** page:
 
-- In **Name and tags** section, enter a name for the instance. I chose `myServer2`.
+- In **Name and tags** section, enter a name for the instance. I chose `myServer1`.
 - In **Application and OS Images** section, click on quick start and select `Amazon Linux`. Make sure you have chose `Amazon Linux 2023 AMI` in the **Amazon Machine Image (AMI)** dropdown.
-- In **Instance type** section, select `t2.micro`.
+- In **Instance type** section, select `t3.micro`.
 - In **Key pair** section, select an existing key pair or create a new one.
 - In **Network settings**, click on **Edit** button, and change the subnet to the same subnet where the FSx for Lustre filesystem is created. E.g. in my case it was `us-east-1a`.
 - In **Firewall (security groups)**, click on **Select exiting security group** and select the `DMZ` security group we created earlier.
@@ -149,10 +154,16 @@ In the **Launch an instance** page:
 
 Once the EC2 instance is running, connect to the instance by going to the EC2 console and click on Instances. Click on the instance you created in the previous step, then on top right, click on Connect.
 
-A) Update the instance:
+A) Check the kernel version. The Lustre client for Amazon Linux 2023 works with any 6.12 or 6.18 kernel, and with the 6.1 kernel from version `6.1.79-99.167.amzn2023` onwards:
 
 ```bash
-sudo yum update -y
+uname -r
+```
+
+If the version is older, update the kernel and reboot, then connect again and run `uname -r` to confirm:
+
+```bash
+sudo dnf -y update kernel && sudo reboot
 ```
 
 B) Install the Lustre client:
@@ -207,7 +218,7 @@ sudo curl -X GET https://cataas.com/cat -o /mnt/fsx/myFile.jpg && ls -al /mnt/fs
 
 B) Now, let's create another EC2 instance and mount the FSx for Lustre filesystem on it:
 
-1. Follow [step 3](#step-3-create-the-ec2-instance) to create an EC2 instance named myServer3.
+1. Follow [step 3](#step-3-create-the-ec2-instance) to create an EC2 instance named `myServer2`.
 2. Follow [step 4](#step-4-mount-the-fsx-for-lustre-filesystem-on-the-ec2-instance) to mount the FSx for Lustre filesystem on the EC2 instance.
 
 C) Now run `ls -al /mnt/fsx` on the new EC2 instance to see the files downloaded on the FSx for Lustre filesystem.
@@ -221,14 +232,14 @@ C) Now run `ls -al /mnt/fsx` on the new EC2 instance to see the files downloaded
 A) We need to create two security groups:
 
 1. DMZ SG: This security group will be attached to the EC2 instance and will allow inbound traffic on port 80 and 443.
-2. FSX SG: This security group will be attached to the FSx for Lustre filesystem. This will contain two inbound rules, one to allow traffic from the DMZ SG and another to allow traffic within the FSX SG.
+2. FSX SG: This security group will be attached to the FSx for Lustre filesystem. Its inbound rules allow TCP port 988 and ports 1018-1023 from the DMZ SG and from within the FSX SG.
 
 ```bash
 DMZ_SG_ID=$(aws ec2 create-security-group --group-name "DMZ" \
   --description "Security group for DMZ" --query "GroupId" --output text) && \
   FSX_SG_ID=$(aws ec2 create-security-group --group-name "FSX" \
   --description "Security group for FSX" --query "GroupId" --output text) && \
-  echo "Created security groups: DMZ: $DMZ_SG_ID and NFS: $FSX_SG_ID"
+  echo "Created security groups: DMZ: $DMZ_SG_ID and FSX: $FSX_SG_ID"
 ```
 
 B) Open the inbound rules for the DMZ security group:
@@ -240,19 +251,26 @@ aws ec2 authorize-security-group-ingress --group-id $DMZ_SG_ID \
     --protocol tcp --port 22 --cidr 0.0.0.0/0
 ```
 
-C) Create the inbound rules for the FSX security group:
+C) Create the inbound rules for the FSX security group. Lustre uses TCP port 988 and ports 1018-1023, and both the DMZ SG (the clients) and the FSX SG itself (the file servers) need access:
 
 ```bash
 aws ec2 authorize-security-group-ingress --group-id $FSX_SG_ID \
-    --protocol tcp --port 0-65535 --source-group $FSX_SG_ID && \
+    --protocol tcp --port 988 --source-group $FSX_SG_ID && \
     aws ec2 authorize-security-group-ingress --group-id $FSX_SG_ID \
-    --protocol tcp --port 0-65535 --source-group $DMZ_SG_ID
+    --protocol tcp --port 988 --source-group $DMZ_SG_ID && \
+    aws ec2 authorize-security-group-ingress --group-id $FSX_SG_ID \
+    --protocol tcp --port 1018-1023 --source-group $FSX_SG_ID && \
+    aws ec2 authorize-security-group-ingress --group-id $FSX_SG_ID \
+    --protocol tcp --port 1018-1023 --source-group $DMZ_SG_ID
 ```
 
 D) Get the default subnet ID from `us-east-1a` availability zone:
 
 ```bash
-SUBNET_ID=$(aws ec2 describe-subnets --query "Subnets[?AvailabilityZone=='us-east-1a'].SubnetId" --output text)
+SUBNET_ID=$(aws ec2 describe-subnets \
+    --filters "Name=availability-zone,Values=us-east-1a" "Name=default-for-az,Values=true" \
+    --query "Subnets[0].SubnetId" --output text) && \
+    echo "Subnet ID for us-east-1a: $SUBNET_ID"
 ```
 
 #### Step 2: Create the FSx for Lustre filesystem
@@ -260,6 +278,7 @@ SUBNET_ID=$(aws ec2 describe-subnets --query "Subnets[?AvailabilityZone=='us-eas
 ```bash
 FSX_ID=$(aws fsx create-file-system \
     --file-system-type LUSTRE \
+    --file-system-type-version 2.15 \
     --storage-capacity 1200 \
     --storage-type SSD \
     --lustre-configuration DeploymentType="PERSISTENT_2",PerUnitStorageThroughput=125 \
@@ -270,6 +289,8 @@ FSX_ID=$(aws fsx create-file-system \
   echo "Created FSx for Lustre filesystem: $FSX_ID"
 ```
 
+`--file-system-type-version 2.15` creates the same Lustre version as the console does. The Lustre client on Amazon Linux 2023 can't mount file systems that use Lustre 2.10, which is what the CLI creates by default for scratch file systems.
+
 #### Step 3: Create the EC2 instance
 
 First, we need to get the latest Amazon Linux 2023 AMI ID. You can go the the AWS Console, go to **EC2 -> Instances -> Launch instances**. In the **Application and OS Images** section, select `Amazon Linux 2023 AMI`. Note the AMI ID at the bottom.
@@ -278,15 +299,20 @@ First, we need to get the latest Amazon Linux 2023 AMI ID. You can go the the AW
 
 Alternatively, you can use the below command to get the latest Amazon Linux 2023 AMI ID:
 
-A) Create the first EC2 instane named `myServer2` in us-east-1a, and store the IP address in a variable. 
+```bash
+aws ssm get-parameter --name /aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64 \
+    --query Parameter.Value --output text
+```
 
-Repalce `<key-pair>` with your key pair name and `<ami-id>` with the Amazon Linux 2023 AMI ID.
+A) Create the first EC2 instance named `myServer1` in us-east-1a, and store the instance ID in a variable. 
+
+Replace `<key-pair>` with your key pair name and `<ami-id>` with the Amazon Linux 2023 AMI ID.
 
 ```bash
 MYSERVER1_ID=$(aws ec2 run-instances \
     --image-id <ami-id> \
     --count 1 \
-    --instance-type t2.micro \
+    --instance-type t3.micro \
     --key-name <key-pair> \
     --security-group-ids $DMZ_SG_ID \
     --subnet-id $SUBNET_ID \
@@ -321,26 +347,38 @@ Make sure you replace `<key-pair>` with your key pair name and that you have dow
 ssh -i <key-pair>.pem ec2-user@$MYSERVER1_IP
 ```
 
-B) Install the Lustre client:
+B) Check the kernel version. The Lustre client for Amazon Linux 2023 works with any 6.12 or 6.18 kernel, and with the 6.1 kernel from version `6.1.79-99.167.amzn2023` onwards:
+
+```bash
+uname -r
+```
+
+If the version is older, update the kernel and reboot, then connect again and run `uname -r` to confirm:
+
+```bash
+sudo dnf -y update kernel && sudo reboot
+```
+
+C) Install the Lustre client:
 
 ```bash
 sudo dnf install -y lustre-client
 ```
 
-C) Create a directory to mount the FSx for Lustre filesystem:
+D) Create a directory to mount the FSx for Lustre filesystem:
 
 ```bash
 sudo mkdir -p /mnt/fsx
 ```
 
-D) Mount the FSx for Lustre filesystem:
+E) Mount the FSx for Lustre filesystem:
 
 ```bash
 sudo mount -t lustre -o relatime,flock <fsx-dns-name>@tcp:/<mount-name> /mnt/fsx
 ```
 
 Replace the `<fsx-dns-name>` with the **DNS name**, and  `<mount-name>` with the **Mount name** of the FSx for Lustre filesystem.
-You can find both in the FSx console, as shown below:
+You can find both in the FSx console, as shown in [step 4 of the console method](#step-4-mount-the-fsx-for-lustre-filesystem-on-the-ec2-instance).
 
 To get these values, you can use the below command on a different terminal:
 
@@ -366,20 +404,20 @@ sudo curl -X GET https://cataas.com/cat -o /mnt/fsx/myFile.jpg && ls -al /mnt/fs
 
 Logout from the EC2 instance by running `exit`.
 
-B) Create another EC2 instance named `myServer3` and mount the FSx for Lustre filesystem on it:
+B) Create another EC2 instance named `myServer2` and mount the FSx for Lustre filesystem on it:
 
 ```bash
 MYSERVER2_ID=$(aws ec2 run-instances \
     --image-id <ami-id> \
     --count 1 \
-    --instance-type t2.micro \
+    --instance-type t3.micro \
     --key-name <key-pair> \
     --security-group-ids $DMZ_SG_ID \
     --subnet-id $SUBNET_ID \
     --associate-public-ip-address \
-    --tag-specifications "ResourceType=instance,Tags=[{Key=Name,Value=myServer1}]" \
+    --tag-specifications "ResourceType=instance,Tags=[{Key=Name,Value=myServer2}]" \
     --query "Instances[0].InstanceId" --output text) && \
-    echo "Created EC2 instance myServer1: $MYSERVER2_ID"
+    echo "Created EC2 instance myServer2: $MYSERVER2_ID"
 ```
 
 C) Get the IP address from the instance metadata:
@@ -388,7 +426,7 @@ C) Get the IP address from the instance metadata:
 MYSERVER2_IP=$(aws ec2 describe-instances \
     --instance-ids $MYSERVER2_ID \
     --query "Reservations[0].Instances[0].PublicIpAddress" --output text) && \
-    echo "EC2 instance myServer1 IP: $MYSERVER2_IP"
+    echo "EC2 instance myServer2 IP: $MYSERVER2_IP"
 ```
 
 D) Check if the instance state is running and status checks are complete:
@@ -419,7 +457,7 @@ aws ec2 terminate-instances --instance-ids $MYSERVER1_ID $MYSERVER2_ID && \
 B) Delete the FSx for Lustre filesystem:
 
 ```bash
-aws fsx delete-file-system --file-system-id $FSX_ID &&
+aws fsx delete-file-system --file-system-id $FSX_ID
 ```
 
 > There is no `wait` command for FSx deletion. Hence you have to run the below command to check the status and wait till the deletion is complete.
@@ -429,6 +467,8 @@ Wait for the FSx for Lustre filesystem to be deleted. Check the status by runnin
 ```bash
 aws fsx describe-file-systems --file-system-ids $FSX_ID
 ```
+
+The `Lifecycle` shows `DELETING` for a few minutes. Once the deletion is complete, the command fails with a `FileSystemNotFound` error. Only then delete the security groups, because the file system's network interfaces use the FSX security group until it is gone.
 
 C) Deleting the security groups:
 
