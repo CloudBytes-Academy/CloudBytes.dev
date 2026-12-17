@@ -2,7 +2,7 @@
 title: "Upgrade Python to latest version (3.15) on Ubuntu Linux or WSL2"
 description: "A complete guide on how to upgrade Python to the latest version (Python 3.15) on Ubuntu Linux and solve associated issues. Also works on WSL2. Can also be used to upgrade to any Python version."
 pubDate: "2026-04-13"
-updatedDate: "2026-10-21"
+updatedDate: "2026-12-17"
 category: "Snippets"
 categorySlug: "snippets"
 slug: "upgrade-python-to-latest-version-on-ubuntu-linux"
@@ -27,7 +27,7 @@ authorSlug: "rehan-haider"
 youtubeId: "nmMBPN7ell0"
 ---
 
-**Last Updated:** 2026-10-21
+**Last Updated:** 2026-12-17
 
 Ubuntu both Desktop & WSL2 Linux systems come with Python installed by default, but, they are usually not the latest. 
 
@@ -40,7 +40,7 @@ This guide covers two options to upgrade Python to the latest version:
 
 If you want to install a different version of Python, this guide will cover that as well. 
 
-> !!! note " This guide is tested on Ubuntu 24.04 on WSL2, but should work on any Ubuntu version."
+> !!! note " This guide is tested on Ubuntu 24.04 on WSL2. Method 1 (uv) works on any Ubuntu version. Method 2 (apt) relies on the deadsnakes PPA, which supports only Ubuntu 22.04, 24.04 and 26.04."
 
 ## Prerequisites
 
@@ -88,11 +88,11 @@ If you want to install python globally, you can do so by running the below comma
 uv python install 3.15
 ```
 
-This will install the latest version of Python 3.15. To view all available versions, you can run the below command:
+This will install the latest version of Python 3.15. To view all installed versions, you can run the below command:
 ```bash
 uv python list --only-installed
 ```
-This displays all installed Python versions, including those that are not installed by UV.
+This displays all installed Python versions, including those that are not installed by UV, such as the system Python. To see the versions available to install as well, run `uv python list` without `--only-installed`.
 
 ![UV Python List](/images/99999980-02-install-python-version.png)
 
@@ -151,12 +151,12 @@ uv pip install <package-name>
 This will install the package in the virtual environment.
 
 ## Method 2: Using apt to install Python 3.15
-Ubuntu's default repositories do not contain the latest version of Python, but an open source repository named `deadsnakes` does.
+Ubuntu's default repositories do not contain the latest version of Python, but an open source repository named `deadsnakes` does. Deadsnakes supports Ubuntu 22.04, 24.04 and 26.04 only, so on any other release use [Method 1](#method-1-using-uv).
 
 
 > !!! danger " If you're on Ubuntu Desktop, changing the system-wide Python will break your Gnome terminal and potentially other system tools that depend on the default python3. Using virtual environments (described above) is the better approach for Desktop users. If you still want to proceed, follow the Desktop-specific steps below carefully."
 
-> !!! note " Since WSL doesn't have a GUI, this is largely safe on WSL, but still discouraged."
+> !!! note " Since WSL doesn't have a GUI, this won't break a terminal on WSL, but it still breaks `command-not-found` and `add-apt-repository` (see the Python3-apt errors section below), so it is discouraged."
 
 ### Step 1: Prepare to install Python 3.15
 
@@ -186,11 +186,13 @@ This will produce the below result, if you see python3.15 it means you can insta
 If you see something similar to the above, it means you can install Python 3.15.
 
 ### Step 3: Install Python 3.15
-Now you can install Python 3.15 by running
+Now you can install Python 3.15, and its `venv` module, by running
 
-```bash 
-sudo apt install python3.15
+```bash
+sudo apt install python3.15 python3.15-venv
 ```
+
+Deadsnakes ships `venv` as a separate `python3.15-venv` package. Without it, `python3.15 -m venv` fails with an `ensurepip` error.
 
 Now though Python 3.15 is installed, if you check the version of your python by running `python3 --version` you will still see an older version. This is because if you are using Ubuntu Desktop, the default Python is needed by the system and changing it will break your system.
 
@@ -239,18 +241,27 @@ After restarting your terminal, you can run your Python apps with `py` or `pytho
 ### Optional: Set Python 3.15 as system default
 > !!! danger " If you're on Ubuntu Desktop, changing the system-wide Python will break your Gnome terminal and potentially other system tools that depend on the default python3. Using virtual environments (described above) is the better approach for Desktop users. If you still want to proceed, follow the Desktop-specific steps below carefully."
 
-Changing the default alternatives for Python will break your Gnome terminal. To avoid this, you need to edit the `gnome-terminal` configuration file.
+Changing the default alternatives for Python will break your Gnome terminal. To avoid this, you need to point `gnome-terminal` at your system Python.
 
-Open the terminal and run:
+First, find out which Python your Ubuntu release ships with. Before you change anything, run
+```bash
+/usr/bin/python3 --version
+```
+
+This prints `Python 3.12.3` on Ubuntu 24.04, so the system Python is `python3.12`. Ubuntu 22.04 ships `python3.10`, and Ubuntu 26.04 ships `python3.14`. The commands below use `python3.12`; if you're not on 24.04, replace it with your release's version.
+
+> We run `/usr/bin/python3` rather than `python3` because, if the virtual environment from Step 4 is still active, `python3` points to Python 3.15.
+
+On Ubuntu 22.04 and 24.04, `gnome-terminal` is a Python script. Open the terminal and run:
 ```bash
 sudo nano /usr/bin/gnome-terminal
 ```
-In first line, change `#!/usr/bin/python3` to `#!/usr/bin/python3.12`. Press `Ctrl +X` followed by `enter` to save and exit.
+In first line, change `#!/usr/bin/python3` to `#!/usr/bin/python3.12` (your system Python). Press `Ctrl +X` followed by `enter` to save and exit.
 
-Then save and close the file.
+On Ubuntu 26.04, `gnome-terminal` is a compiled program rather than a Python script, so skip this step.
 
 
-Next, update the default Python by adding both versions to an alternatives by running the below
+Next, update the default Python by adding both versions to an alternatives by running the below (replace `python3.12` with your system Python if you're not on 24.04)
 ```bash
 sudo update-alternatives --install /usr/bin/python3 python3 /usr/bin/python3.12 1
 sudo update-alternatives --install /usr/bin/python3 python3 /usr/bin/python3.15 2
@@ -266,45 +277,34 @@ Choose the selection corresponding to Python3.15 (if not selected by default).
 
 Now run `python3 --version` again and you should see the latest Python as the output.
 
-#### [Extra] Fix pip errors
+#### [Extra] Python3-apt errors
 
-Installing the new version of Python will break `pip`, because `pip` was installed for the old system Python. The next two steps fix this: repair `python3-apt`, then install `pip` for Python 3.15.
-
-#### [Extra] Fix Python3-apt errors
-Running `pip` in terminal will not work, as the current pip is not compatible with Python 3.15 and python3-apt will be broken, that will generate an error like
+Ubuntu tools written in Python, such as `command-not-found` (which suggests a package when you mistype a command) and `add-apt-repository`, use `python3-apt`. Ubuntu only builds `python3-apt` for the system Python, so once `python3` points to Python 3.15 they fail with an error like
 ```text
-Traceback (most recent call last):   
-    File "/usr/lib/command-not-found", line 28, in <module>     
-        from CommandNotFound import CommandNotFound   
-    File "/usr/lib/python3/dist-packages/CommandNotFound/CommandNotFound.py", line 19, in <module>     
-        from CommandNotFound.db.db import SqliteDatabase   
-    File "/usr/lib/python3/dist-packages/CommandNotFound/db/db.py", line 5, in <module>     
-        import apt_pkg ModuleNotFoundError: No module named 'apt_pkg'
+Traceback (most recent call last):
+  File "/usr/lib/command-not-found", line 28, in <module>
+    from CommandNotFound import CommandNotFound
+  File "/usr/lib/python3/dist-packages/CommandNotFound/CommandNotFound.py", line 19, in <module>
+    from CommandNotFound.db.db import SqliteDatabase
+  File "/usr/lib/python3/dist-packages/CommandNotFound/db/db.py", line 5, in <module>
+    import apt_pkg
+ModuleNotFoundError: No module named 'apt_pkg'. Although a module with this name was found for a different Python version (apt_pkg.cpython-312-x86_64-linux-gnu.so).
 ```
 
-To fix this first remove the current version of python3-apt by running
+Reinstalling `python3-apt` doesn't fix this, as there is no build of it for Python 3.15. Don't remove it either: `sudo apt remove --purge python3-apt` also removes `software-properties-common` (which provides `add-apt-repository`), `command-not-found` and `unattended-upgrades` (automatic security updates), and on Ubuntu 22.04 and 24.04 the removal fails partway because the packages' removal scripts now run on Python 3.15. The system `pip` from the `python3-pip` package breaks the same way on 22.04 and 26.04, as it was installed for the system Python.
+
+The only fix is to switch `python3` back to your system Python by running
 ```bash
-sudo apt remove --purge python3-apt
+sudo update-alternatives --set python3 /usr/bin/python3.12
 ```
 
-Then do some cleanup
-```bash
-sudo apt autoclean
-```
-
-!!! danger "DO NOT RUN `sudo apt autoremove` as it will remove several packages that are required. This may break your system if you're using GUI, if you're on WSL2 you can proceed."
-
-Finally, reinstall `python3-apt` by running
-
-```bash
-sudo apt install python3-apt
-```
+This is why it's better to leave the system default alone, and run Python 3.15 as `python3.15` or from a virtual environment.
 
 #### [Extra] Install pip 
 
-Running `pip`  will still throw an error `pip: command not found`. We need to install the latest version of pip compatible with Python 3.15. 
+Deadsnakes doesn't ship `pip` for Python 3.15. Inside a virtual environment you already have `pip`, so you only need this if you want `pip` for Python 3.15 outside one. If the virtual environment from Step 4 is still active, run `deactivate` first.
 
-Now you can install `pip` by running
+You can install `pip` by running
 
 ```bash
 curl https://bootstrap.pypa.io/get-pip.py -o get-pip.py && \
@@ -313,9 +313,15 @@ sudo python3.15 get-pip.py
 
 > If you get an error like `bash: curl: command not found` then you need to install curl first by running `sudo apt install curl`
 
-Now you can run `pip` and you should see the output of `pip --version`
+Unlike the system Python on Ubuntu 24.04 and 26.04, the deadsnakes Python 3.15 has no `EXTERNALLY-MANAGED` marker, so `get-pip.py` doesn't refuse to run. It installs `pip` into `/usr/local/lib/python3.15/dist-packages` and warns that running pip as root can conflict with the system package manager. Installing packages system-wide with `sudo pip` is discouraged; use a virtual environment instead.
 
-All should be done now. It is complicated, but this is how you update Python to latest version.
+Now you can run `pip --version`, and you should see an output like
+
+```text
+pip 26.3.1 from /usr/local/lib/python3.15/dist-packages/pip (python 3.15)
+```
+
+It is complicated, which is why [Method 1](#method-1-using-uv) is the recommended way to get the latest Python.
 
 ## Bonus: Install a different version of Python
 If you want to install a different version of Python, you can use the below command:
