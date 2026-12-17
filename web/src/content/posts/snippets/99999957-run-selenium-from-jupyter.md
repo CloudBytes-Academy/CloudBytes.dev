@@ -34,13 +34,13 @@ Follow the steps in this [guide to install WSL2]({filename}99999965-install-wsl2
 
 Run the [install script]({filename}99999966-run-selenium-wsl2.md#creating-a-script-to-automate-the-process) from the [selenium-wsl2-ubuntu](https://github.com/rehanhaider/selenium-wsl2-ubuntu) repository. It installs the packages Chrome needs, creates a Python virtual environment in `~/selenium/.venv`, and installs Selenium in it.
 
-If you have already followed the [Selenium on WSL2 guide]({filename}99999966-run-selenium-wsl2.md) and have a `~/selenium` folder with a `.venv` in it, skip the block below: Chrome's packages and Selenium are already installed, and the next step starts from that folder.
-
-If you have a `~/selenium` folder without a `.venv` in it, e.g. from an older version of that guide, rename it first, otherwise `git clone` fails because the folder already exists.
+If you have a `~/selenium` folder without a `.venv` in it, e.g. from an older version of the [Selenium on WSL2 guide]({filename}99999966-run-selenium-wsl2.md), rename it first, otherwise `git clone` fails because the folder already exists.
 
 ```bash
 mv "$HOME/selenium" "$HOME/selenium-old"
 ```
+
+If you have already followed the current Selenium on WSL2 guide and have a `~/selenium` folder with a `.venv` in it, skip the `git clone` block below: Chrome's packages and Selenium are already installed, and the next step starts from that folder.
 
 ```bash
 cd "$HOME"
