@@ -2,6 +2,7 @@
 title: "How to create a Lambda function in a Custom Docker image using AWS CDK in Python"
 description: "This article provides a walkthrough on how to deploy an AWS Lambda function using a Custom Ubuntu Docker image with AWS CDK in Python"
 pubDate: "2024-12-06"
+updatedDate: "2026-12-18"
 category: "AWS Academy"
 categorySlug: "aws-academy"
 slug: "how-to-create-a-lambda-function-in-a-custom-docker-image-using-aws-cdk-in-python"
@@ -57,7 +58,7 @@ Let's create a `lambda` directory in `cdk_app` to store the files for this funct
 ```Dockerfile
 # filename: cdk_app/lambda/Dockerfile
 
-FROM ubuntu:latest
+FROM ubuntu:24.04
 
 ARG FUNCTION_DIR="/function"
 
@@ -74,7 +75,7 @@ COPY . ${FUNCTION_DIR}
 WORKDIR ${FUNCTION_DIR}
 
 # 👇🏽 Install dependencies
-# A target directory is required since latest versions of Ubuntu have implemented PEP 668 
+# A target directory is required since Ubuntu 24.04 implements PEP 668,
 # which prevents pip from installing packages system-wide.
 RUN python3 -m pip install --target ${FUNCTION_DIR} -r requirements.txt
 
@@ -90,7 +91,7 @@ CMD ["index.handler"]
 
 Within this image we have:
 
-1. Used the latest Ubuntu as the base image. This could be changed to a different image if needed.
+1. Used Ubuntu 24.04 LTS as the base image. We pin the release instead of using `ubuntu:latest`, which moves to each new Ubuntu release, so you get the same Python version and packages that this post was tested with. This could be changed to a different image if needed.
 2. We ensure that Python and pip are installed.
 3. Created a directory for the function code.
 4. Copied the function code into function directory.
@@ -100,7 +101,7 @@ Within this image we have:
 
 !!! note
     1. The RIC is required for the Lambda function to communicate with the Lambda runtime.
-    2. The packages are installed in the function directory since the latest versions of Ubuntu have implemented PEP 668 which prevents pip from installing packages system-wide.
+    2. The packages are installed in the function directory since Ubuntu 24.04 implements PEP 668, which prevents pip from installing packages system-wide.
     3. The `ENTRYPOINT` and `CMD` instructions are used to specify the command to be executed when the container starts.
 
 
@@ -150,6 +151,7 @@ class LambdaStack(Stack):
             self,
             "LambdaFunction",
             code=_lambda.DockerImageCode.from_image_asset("cdk_app/lambda"),
+            architecture=_lambda.Architecture.X86_64,
         )
 ```
 
@@ -158,7 +160,10 @@ In the above code we use the `DockerImageFunction` construct to create the Lambd
 1. `self`: The construct itself.
 2. `id`: The unique identifier for the function.
 3. `code`: The Docker image code. In this case we are using the `DockerImageCode.from_image_asset` method to specify the path to the Docker image.
-4. `environment`: The environment variables for the function. This is not required but is useful for testing purposes.
+4. `architecture`: The instruction set the function runs on. Lambda uses `x86_64` by default, but setting it explicitly also tells CDK to build the Docker image for `linux/amd64`, so the image matches the function.
+
+!!! warning
+    Don't leave out `architecture`, even though `x86_64` is the default. Without it, CDK builds the image for the architecture of the machine you run `cdk deploy` on, while the function stays `x86_64`. On a Mac with Apple Silicon (M1 or later) that builds an `arm64` image, and the function fails with `Runtime.InvalidEntrypoint` when invoked. If you want the function to run on Graviton instead, use `_lambda.Architecture.ARM_64`, and CDK will build an `arm64` image.
 
 Compared to previous examples, we don't need to identify the handler function as this is specified in the `Dockerfile`.
 
