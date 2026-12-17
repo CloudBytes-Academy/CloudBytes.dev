@@ -56,7 +56,7 @@ py --version
 
 !!! note "Use `python3`, not `python`, on Linux and macOS. Many distributions, including Ubuntu, only ship the `python3` command, so `python --version` reports `command not found` even though Python is installed. Python 2 is no longer a concern: macOS removed it in macOS 12.3, and current Linux distributions don't ship it."
 
-If `python3 --version` (or `py --version` on Windows) reports `command not found`, Python is not installed. To install Python, follow the instructions below.
+If you don't get a version back, Python is not installed: on Linux you get `command not found`, on Windows PowerShell says it doesn't recognise `py`, and on macOS you get the Xcode Command Line Tools prompt described below. To install Python, follow the instructions below.
 
 ## 2. How to install Python?
 
