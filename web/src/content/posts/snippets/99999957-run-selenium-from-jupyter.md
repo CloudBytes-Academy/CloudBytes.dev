@@ -36,6 +36,12 @@ Run the [install script]({filename}99999966-run-selenium-wsl2.md#creating-a-scri
 
 If you have already followed the [Selenium on WSL2 guide]({filename}99999966-run-selenium-wsl2.md) and have a `~/selenium` folder with a `.venv` in it, skip the block below: Chrome's packages and Selenium are already installed, and the next step starts from that folder.
 
+If you have a `~/selenium` folder without a `.venv` in it, e.g. from an older version of that guide, rename it first, otherwise `git clone` fails because the folder already exists.
+
+```bash
+mv "$HOME/selenium" "$HOME/selenium-old"
+```
+
 ```bash
 cd "$HOME"
 sudo apt update && sudo apt install -y git
