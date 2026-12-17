@@ -145,13 +145,13 @@ jobs:
 
 Instead of listing the steps itself, this workflow calls Pelican's workflow with three inputs. Its `build` job checks out your repository, installs Python 3.13 and the packages in your `requirements.txt`, and runs `pelican` with the `publishconf.py` settings. It also sets `SITEURL` to the URL of your GitHub Pages site, so you don't need to set it yourself. Its `deploy` job then publishes the output to GitHub Pages.
 
-The `permissions` block gives the workflow read access to your code, plus the `pages: write` and `id-token: write` permissions it needs to deploy to GitHub Pages. You need it because new repositories give workflows a read-only token by default.
+The `permissions` block gives the workflow read access to your code, plus the `pages: write` and `id-token: write` permissions it needs to deploy to GitHub Pages. You always need it, because the default token never includes `id-token: write`, and in new repositories it only has read access.
 
 `@main` always runs the latest version of Pelican's workflow. To pin a version, replace `main` with the ID of a commit in the [getpelican/pelican](https://github.com/getpelican/pelican) repository.
 
 > !!! note "Followed an earlier version of this guide?"
 >
-> Earlier versions of this guide used the `justgoodin/pelican-to-github-pages@v1.0.2` action, which no longer builds. Replace your `.github/workflows/pelican.yml` with the workflow above, then change the Pages source to *GitHub Actions* as shown in the next section.
+> Earlier versions of this guide used the `justgoodin/pelican-to-github-pages@v1.0.2` action, which no longer builds. Replace your `.github/workflows/pelican.yml` with the workflow above, then change the Pages source to *GitHub Actions* as shown in [Enabling GitHub Pages](#enabling-github-pages) below.
 
 ### Using a custom domain
 
