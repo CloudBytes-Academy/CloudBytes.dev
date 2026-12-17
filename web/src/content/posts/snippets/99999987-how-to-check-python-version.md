@@ -106,7 +106,7 @@ To get the latest Python, use one of the below:
 2. **[deadsnakes](https://launchpad.net/~deadsnakes/+archive/ubuntu/ppa)** is a PPA that packages newer Python versions for Ubuntu 22.04, 24.04 and 26.04
 3. **[pyenv](https://github.com/pyenv/pyenv)** builds Python from source for your user, and needs build dependencies installed first; follow its README
 
-To install Python 3.15 with uv, run
+To install Python 3.15 with uv, run the below. The uv installer is downloaded with `curl`, which a fresh Ubuntu Desktop doesn't have, so if you get `curl: command not found`, install it first by running `sudo apt install curl`.
 
 ```bash
 curl -LsSf https://astral.sh/uv/install.sh | sh
