@@ -58,7 +58,7 @@ py --version
 
 On Windows, if PowerShell doesn't recognise `py`, try `python --version` before concluding Python is missing. Python installed from the older Microsoft Store package, or with the traditional installer with the `py` launcher unticked, only gives you the `python` command.
 
-If you still don't get a version back, Python is not installed: on Linux you get `command not found`, on Windows PowerShell says it doesn't recognise the command, and on macOS you get the Xcode Command Line Tools prompt described below. To install Python, follow the instructions below.
+If you still don't get a version back, Python is not installed: on Linux you get `command not found`; on Windows, PowerShell doesn't recognise `py`, and `python` prints `Python was not found; run without arguments to install from the Microsoft Store` (a Windows shortcut, not Python); on macOS you get the Xcode Command Line Tools prompt described below. To install Python, follow the instructions below.
 
 ## 2. How to install Python?
 
