@@ -2,7 +2,7 @@
 title: "How to Install and Run WordPress on an EC2 Instance"
 description: "A detailed guide on how to configure, install, and run WordPress on an EC2 instance. This guide will cover installation of NGINX, PHP, MariaDB, and WordPress (LEMP stack) on Amazon Linux 2023"
 pubDate: "2022-08-12"
-updatedDate: "2026-12-17"
+updatedDate: "2026-12-18"
 category: "AWS Academy"
 categorySlug: "aws-academy"
 slug: "how-to-install-and-run-wordpress-on-an-ec2-instance"
@@ -471,9 +471,47 @@ d) Make the following edits to the `wp-config.php` file:
 
 Press `Ctrl+X` and `Y` followed by `Enter` to save and exit.
 
+e) WordPress writes to its own files when you upload media, install or update plugins and themes, and update WordPress itself. It does that as the user PHP-FPM runs as. Check which user that is:
+
+```bash
+grep -E '^(user|group) =' /etc/php-fpm.d/www.conf
+```
+
+You should see:
+
+```text
+user = apache
+group = apache
+```
+
+The PHP-FPM package on Amazon Linux 2023 runs PHP as the `apache` user, even though we use NGINX and not the Apache web server.
+
+The files still belong to `ec2-user`, so WordPress can't write to them, and it would ask you for FTP credentials every time it needs to. To fix this we will make `apache` the owner of the web root.
+
+f) Change the ownership of the web root to the `apache` user and group:
+
+```bash
+sudo chown -R apache:apache /usr/share/nginx/html
+```
+
+g) Set the permissions to `755` for directories and `644` for files. Only `apache` can write to them, while NGINX can still read them to serve images, CSS and JavaScript:
+
+```bash
+sudo find /usr/share/nginx/html -type d -exec chmod 755 {} +
+sudo find /usr/share/nginx/html -type f -exec chmod 644 {} +
+```
+
+h) `wp-config.php` holds the database password, so make it readable only by `apache`:
+
+```bash
+sudo chmod 600 /usr/share/nginx/html/wp-config.php
+```
+
+From now on `ec2-user` can't change the files in the web root directly. If you need to edit `wp-config.php` again, use `sudo nano /usr/share/nginx/html/wp-config.php`.
+
 ### Start WordPress
 
-To start WordPress you will need to open the `<ip-address>/wp-admin/install.php` in your browser. You should see the following:
+To start WordPress you will need to open the `<ip-address>/wp-admin/install.php` in your browser. WordPress first asks you to `Select a default language`. Keep `English (United States)` selected and click `Continue`. You should see the following:
 
 ![Start WordPress](/images/22575000-07-start-wordpress.png)
 
