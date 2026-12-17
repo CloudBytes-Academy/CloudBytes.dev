@@ -2,6 +2,7 @@
 title: "Creating multiple stacks in AWS CDK"
 description: "Guide to the process of creating and managing multiple stacks in a single AWS CDK application"
 pubDate: "2023-10-24"
+updatedDate: "2026-12-17"
 category: "AWS Academy"
 categorySlug: "aws-academy"
 slug: "creating-multiple-stacks-in-aws-cdk"
@@ -84,7 +85,7 @@ class SecondStack(Stack):
 
         _lambda.Function(self, 
             id="MyFirstLambda",
-            runtime=_lambda.Runtime.PYTHON_3_7,
+            runtime=_lambda.Runtime.PYTHON_3_14,
             code=_lambda.Code.from_inline("def main(event, context):\n\tprint('Hello World')"),
             handler="index.main",
         )
