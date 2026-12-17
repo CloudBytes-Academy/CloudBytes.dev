@@ -32,7 +32,7 @@ In CDK, you choose the encryption type with the `encryption` property of the `Bu
 5. `DSSE_MANAGED`: [(DSSE-KMS)](https://docs.aws.amazon.com/AmazonS3/latest/userguide/specifying-dsse-encryption.html) - Dual-layer server-side encryption with the AWS managed KMS key for S3 (`aws/s3`).
 6. `DSSE`: [(DSSE-KMS)](https://docs.aws.amazon.com/AmazonS3/latest/userguide/specifying-dsse-encryption.html) - Dual-layer server-side encryption with a customer managed KMS key. As with `KMS`, CDK uses the key you pass in `encryption_key` or creates one.
 
-Server-side encryption with customer-provided keys [(SSE-C)](https://docs.aws.amazon.com/AmazonS3/latest/userguide/ServerSideEncryptionCustomerKeys.html) is not a bucket setting. With SSE-C, you send your own encryption key with every upload and download request, so you can't configure it using `BucketEncryption`.
+Server-side encryption with customer-provided keys [(SSE-C)](https://docs.aws.amazon.com/AmazonS3/latest/userguide/ServerSideEncryptionCustomerKeys.html) is not one of the `BucketEncryption` values. With SSE-C, you send your own encryption key with every upload and download request. Since April 2026, S3 [blocks SSE-C requests by default](https://docs.aws.amazon.com/AmazonS3/latest/userguide/blocking-unblocking-s3-c-encryption-gpb.html) on new buckets. If you need SSE-C, allow it on the bucket by passing `blocked_encryption_types=[s3.BlockedEncryptionType.NONE]` to the `Bucket` construct.
 
 
 ## Configure S3 encryption using CDK

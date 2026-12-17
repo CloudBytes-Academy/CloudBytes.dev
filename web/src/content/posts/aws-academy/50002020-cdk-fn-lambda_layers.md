@@ -188,7 +188,7 @@ Here, we are creating the `create_dependencies_layer` function. This functions r
 6. It creates the `my_layer` variable which is an instance of the `LayerVersion` construct.
 7. It returns the `my_layer` variable.
 
-The dependencies are installed in the `python` directory inside `output_dir`. Lambda extracts a layer into `/opt`, and for Python runtimes it adds `/opt/python` to the Python path, so the `requests` package must sit at `python/requests` in the layer.
+The dependencies are installed in the `python` directory inside `output_dir`. Lambda extracts a layer into `/opt`, and for Python runtimes it adds `/opt/python` to the Python path, so `requests` ends up at `/opt/python/requests`, where Python can import it.
 
 `pip` runs on your machine, so it downloads packages built for your operating system and CPU, not for Lambda's Amazon Linux. This is fine for `requests`, because it and its dependencies also work as pure Python. Packages with compiled code, e.g. `numpy` or `cryptography`, may fail to import in Lambda. For those, [use `PythonFunction`]({filename}50002030-cdk-fn-lambda-python-deps.md), which installs the dependencies inside a Docker container that matches the Lambda runtime.
 
