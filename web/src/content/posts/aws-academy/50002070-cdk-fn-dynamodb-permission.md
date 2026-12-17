@@ -2,6 +2,7 @@
 title: "Granting Lambda function permission to access DynamoDB using AWS CDK in Python"
 description: "Learn how to grant Lambda permissions to access DynamoDB using AWS CDK in Python"
 pubDate: "2025-01-03"
+updatedDate: "2026-12-17"
 category: "AWS Academy"
 categorySlug: "aws-academy"
 slug: "granting-lambda-function-permission-to-access-dynamodb-using-aws-cdk-in-python"
@@ -29,6 +30,7 @@ Part of the serverless design pattern is to have a Lambda function that interact
 
 1. Ensure that you have [AWS CDK and SAM CLI installed]({filename}00000100-cdk-installing-cdk-sam-cli.md). 
 2. If needed [create a new CDK application]({filename}50000020-cdk-new-app.md).
+3. Install [Docker](https://docs.docker.com/get-started/get-docker/) and keep it running. `PythonFunction` installs the function's dependencies inside a Docker container when you run `cdk synth` or `cdk deploy`.
 
 
 ## Granting Lambda function permissions to access DynamoDB
@@ -71,13 +73,28 @@ class MyStack(Stack):
 
 We can create a simple Lambda function using any of the methods we have discussed in the previous posts. For this example we will use the CDK provided `PythonFunction` feature [that allows us to specify the python dependencies in AWS Lambda with ease]({filename}50002030-cdk-fn-lambda-python-deps.md).
 
-**Step 1**: First we install the `aws-cdk.aws-lambda-python-alpha` module:
+**Step 1**: First we install the `aws-cdk.aws-lambda-python-alpha` module. It is still an alpha module, so its version must match the version of `aws-cdk-lib` used by your CDK app, with an `a0` suffix. Check the `aws-cdk-lib` version:
 
 ```bash
-pip install aws-cdk.aws-lambda-python-alpha
+pip show aws-cdk-lib
 ```
 
-**Step 2**: Then we create a Lambda function. We can also pass the name of the bucket to Lambda through the environment variables.
+E.g. if it shows `Version: 2.279.0`, pin `aws-cdk-lib` to that version in the `requirements.txt` file in the root of the CDK app, and add `aws-cdk.aws-lambda-python-alpha==2.279.0a0`:
+
+```text
+# filename: requirements.txt
+aws-cdk-lib==2.279.0
+constructs>=10.5.0,<11.0.0
+aws-cdk.aws-lambda-python-alpha==2.279.0a0
+```
+
+Then install it:
+
+```bash
+pip install -r requirements.txt
+```
+
+**Step 2**: Then we create a Lambda function. We also pass the name of the table to Lambda through the `TABLE_NAME` environment variable, so the function code knows which table to use.
 
 ```python
 # filename: cdk_app/my_stack.py
@@ -111,6 +128,8 @@ class MyStack(Stack):
             runtime=lambda_.Runtime.PYTHON_3_12,
             index="index.py",
             handler="handler",
+            # 👇🏽 Pass the table name to the function
+            environment={"TABLE_NAME": table.table_name},
         )
 ```
 
@@ -136,7 +155,7 @@ boto3
 ```
 
 
-### 3. Grant the Lambda function permissions to access the S3 bucket
+### 3. Grant the Lambda function permissions to access the DynamoDB table
 
 Finally, we need to grant the Lambda function necessary permissions to access the DynamoDB table.
 
@@ -171,6 +190,8 @@ class MyStack(Stack):
             runtime=lambda_.Runtime.PYTHON_3_12,
             index="index.py",
             handler="handler",
+            # 👇🏽 Pass the table name to the function
+            environment={"TABLE_NAME": table.table_name},
         )
 
         # 👇🏽 Grant the Lambda function access to the DynamoDB table
@@ -190,6 +211,7 @@ Now that we have granted the Lambda function permissions to access the DynamoDB 
 ```python
 # filename: cdk_app/fn/index.py
 
+import json
 import os
 import boto3
 import requests
@@ -203,24 +225,25 @@ def handler(event, context):
 
     response = requests.get("https://jsonplaceholder.typicode.com/todos/1")
 
-    # 👇🏽 write the response to a file in the bucket
-    table.put_item(Key={"pk": "TODO", "sk": "1"}, Item={"data": response.json()})
-    
-    # 👇🏽 read the file and send the contexts as response
+    # 👇🏽 write the response to the table as an item
+    table.put_item(Item={"pk": "TODO", "sk": "1", "data": response.json()})
+
+    # 👇🏽 read the item back from the table
     stored_response = table.get_item(Key={"pk": "TODO", "sk": "1"})
+    item = stored_response["Item"]
 
-
-    return {"statusCode": 200, "body": stored_response}
+    # 👇🏽 send the item as the response
+    return {"statusCode": 200, "body": json.dumps(item, default=str)}
 ```
 
-In the above code, we use the `boto3` library to interact with the DynamoDB table. We first write the response from the API to a file in the bucket and then read the file and send the contents as a response. This method can be modified based on your exact use case.
+In the above code, we use the `boto3` library to interact with the DynamoDB table. We first write the response from the API to the table as an item with the key `pk = TODO` and `sk = 1`. Then we read the item back and send it as the response. This method can be modified based on your exact use case.
+
+`get_item` returns the item under the `Item` key, and DynamoDB returns numbers as Python `Decimal` values, which the `json` module can't serialise. So we pass `default=str` to `json.dumps`, which converts them to strings.
 
 
 ## Testing the Lambda function
 
-To test the Lambda function we need its name. We can get the name of the lambda function from the stack output.
-
-First list the stack outputs:
+To test the Lambda function we need its name. CDK generates the function name from the stack name and the construct ID, so we can find it using the AWS CLI:
 
 ```bash
 function_name=$(aws lambda list-functions --query "Functions[?contains(FunctionName, 'MyDynamoDBFunction')].[FunctionName]" --output text)
@@ -240,6 +263,13 @@ aws lambda invoke \
     The `jq` command is used to format the JSON output. If you don't have it installed, you can install it by running `brew install jq` on macOS or `apt-get install jq` on Linux.
 
 
-This will invoke the Lambda function and print the response in the terminal.
+This will invoke the Lambda function and print the response in the terminal. The `body` contains the item that the function wrote to the table and read back:
 
-![invoke-lambda-function](/images/50002070-01-lambda-response.png)
+```json
+{
+  "statusCode": 200,
+  "body": "{\"sk\": \"1\", \"data\": {\"id\": \"1\", \"completed\": false, \"title\": \"delectus aut autem\", \"userId\": \"1\"}, \"pk\": \"TODO\"}"
+}
+```
+
+Notice that `id` and `userId` are strings in the response. They are stored as numbers in DynamoDB, but `default=str` converted the `Decimal` values to strings.
