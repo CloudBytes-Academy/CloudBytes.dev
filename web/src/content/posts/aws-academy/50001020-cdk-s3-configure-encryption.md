@@ -1,7 +1,8 @@
 ---
 title: "Configure S3 encryption using CDK"
-description: "How to configure S3 encryption for objects using CDK including SSE-S3, SSE-KMS, and SSE-C"
+description: "How to configure S3 encryption for objects using CDK including SSE-S3, SSE-KMS, and DSSE-KMS"
 pubDate: "2023-11-04"
+updatedDate: "2026-12-17"
 category: "AWS Academy"
 categorySlug: "aws-academy"
 slug: "configure-s3-encryption-using-cdk"
@@ -14,7 +15,7 @@ keywords:
     - "encryption"
     - "sse-s3"
     - "sse-kms"
-    - "sse-c"
+    - "dsse-kms"
 author: "Rehan Haider"
 authorSlug: "rehan-haider"
 series: "AWS CDK"
@@ -22,14 +23,16 @@ seriesIndex: 1020
 ---
 AWS S3 encryption is the ability to [encrypt objects stored in S3](https://docs.aws.amazon.com/AmazonS3/latest/userguide/UsingEncryption.html). 
 
-AWS S3 supports the follow encryption states:
+In CDK, you choose the encryption type with the `encryption` property of the `Bucket` construct. It takes one of the following `BucketEncryption` values:
 
-1. `UNENCRYPTED`: - This is deprecated and no longer use for any new buckets. 
-2. `S3_MANAGED`: [(SSE-S3)](https://docs.aws.amazon.com/AmazonS3/latest/userguide/specifying-s3-encryption.html) - S3 will use S3 managed keys for server side encryption. This is the default encryption state for all new buckets and will be used if no encryption state is specified.
-3. `KMS_MANAGED`: [(SSE-KMS)](https://docs.aws.amazon.com/AmazonS3/latest/userguide/specifying-kms-encryption.html) - Server Side encryption with S3 will use KMS managed keys that you have created using AWS KMS service
-4. `KMS`:[(SSE-C)](https://docs.aws.amazon.com/AmazonS3/latest/userguide/ServerSideEncryptionCustomerKeys.html) - S3 will use customer managed keys using an external KMS service
-5. `DSSE_MANAGED`: [(DSSE-KMS)](https://docs.aws.amazon.com/AmazonS3/latest/userguide/specifying-dsse-encryption.html) - S3 uses Dual Layer Server-Side Encryption (DSSE) with AWS KMS managed keys
-5. `DSSE`: [(DSSE-C)](https://docs.aws.amazon.com/AmazonS3/latest/userguide/ServerSideEncryptionCustomerKeys.html) - S3 uses Double Server-Side Encryption (SSE) with customer provided keys from an external KMS service
+1. `UNENCRYPTED`: This is deprecated. S3 now applies server-side encryption with S3 managed keys (SSE-S3) to every bucket that has no default encryption configured, so a bucket can no longer be unencrypted.
+2. `S3_MANAGED`: [(SSE-S3)](https://docs.aws.amazon.com/AmazonS3/latest/userguide/specifying-s3-encryption.html) - S3 will use S3 managed keys for server-side encryption. This is the default encryption for all new buckets and will be used if no encryption is specified.
+3. `KMS_MANAGED`: [(SSE-KMS)](https://docs.aws.amazon.com/AmazonS3/latest/userguide/specifying-kms-encryption.html) - Server-side encryption with the AWS managed KMS key for S3 (`aws/s3`). You don't create or manage this key.
+4. `KMS`: [(SSE-KMS)](https://docs.aws.amazon.com/AmazonS3/latest/userguide/specifying-kms-encryption.html) - Server-side encryption with a customer managed KMS key. If you pass a key using `encryption_key`, S3 uses that key, otherwise CDK creates a new KMS key for the bucket.
+5. `DSSE_MANAGED`: [(DSSE-KMS)](https://docs.aws.amazon.com/AmazonS3/latest/userguide/specifying-dsse-encryption.html) - Dual-layer server-side encryption with the AWS managed KMS key for S3 (`aws/s3`).
+6. `DSSE`: [(DSSE-KMS)](https://docs.aws.amazon.com/AmazonS3/latest/userguide/specifying-dsse-encryption.html) - Dual-layer server-side encryption with a customer managed KMS key. As with `KMS`, CDK uses the key you pass in `encryption_key` or creates one.
+
+Server-side encryption with customer-provided keys [(SSE-C)](https://docs.aws.amazon.com/AmazonS3/latest/userguide/ServerSideEncryptionCustomerKeys.html) is not a bucket setting. With SSE-C, you send your own encryption key with every upload and download request, so you can't configure it using `BucketEncryption`.
 
 
 ## Configure S3 encryption using CDK
@@ -63,7 +66,7 @@ class S3Stack(Stack):
         )
 ```
 
-If you want to use KMS managed keys, you can use the `encryption_key` property of the `Bucket` construct to specify the KMS key to use for encryption. 
+If you want to use a KMS key that you create and manage, set `encryption` to `BucketEncryption.KMS` and use the `encryption_key` property of the `Bucket` construct to specify the KMS key to use for encryption.
 
 ```python
 # filename: cdk_app/s3_stack.py
@@ -71,7 +74,8 @@ If you want to use KMS managed keys, you can use the `encryption_key` property o
 from aws_cdk import (
     Stack,
     aws_s3 as s3,
-    RemovalPolicy, 
+    aws_kms as kms,
+    RemovalPolicy,
 )
 
 from constructs import Construct
@@ -89,10 +93,12 @@ class S3Stack(Stack):
         my_bucket = s3.Bucket(
             self,
             id=self.BUCKET_ID,
-            # 👇🏽 Bucket encryption will use KMS managed keys
-            encryption=s3.BucketEncryption.KMS_MANAGED,
+            # 👇🏽 Bucket encryption will use a customer managed KMS key
+            encryption=s3.BucketEncryption.KMS,
             # 👇🏽 Specify the KMS key to use for encryption
             encryption_key=kms_key,
             removal_policy=RemovalPolicy.DESTROY,
         )
 ```
+
+If you set `encryption_key`, `encryption` must be `BucketEncryption.KMS` or `BucketEncryption.DSSE`. Using it with `KMS_MANAGED` fails at `cdk synth`, because `KMS_MANAGED` always uses the AWS managed key.
