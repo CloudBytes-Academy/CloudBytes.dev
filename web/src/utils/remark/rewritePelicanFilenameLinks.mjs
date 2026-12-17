@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { createMarkdownProcessor, parseFrontmatter as stripFrontmatter } from "@astrojs/markdown-remark";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -141,8 +142,9 @@ function normalizeSlugSegment(value) {
         .replace(/\/+$/, "");
 }
 
-function buildFilenameToUrlIndex() {
-    const map = new Map();
+function buildFilenameIndex() {
+    const urls = new Map();
+    const paths = new Map();
 
     for (const filePath of walkMarkdownFilesSync(POSTS_ROOT)) {
         const text = fs.readFileSync(filePath, "utf8");
@@ -152,7 +154,8 @@ function buildFilenameToUrlIndex() {
 
         if (!categorySlug || !slug) continue;
         const url = `/${categorySlug}/${slug}`;
-        map.set(path.basename(filePath), url);
+        urls.set(path.basename(filePath), url);
+        paths.set(path.basename(filePath), filePath);
     }
 
     for (const filePath of walkMarkdownFilesSync(PAGES_ROOT)) {
@@ -161,16 +164,21 @@ function buildFilenameToUrlIndex() {
         const slug = normalizeSlugSegment(data.slug);
         if (!slug) continue;
         const url = `/${slug}`;
-        map.set(path.basename(filePath), url);
+        urls.set(path.basename(filePath), url);
+        paths.set(path.basename(filePath), filePath);
     }
 
-    return map;
+    return { urls, paths };
 }
 
-const FILENAME_TO_URL = buildFilenameToUrlIndex();
+const { urls: FILENAME_TO_URL, paths: FILENAME_TO_PATH } = buildFilenameIndex();
 const IMAGE_PATHS = new Set(walkImageFiles(IMAGES_ROOT).map(normalizeImagePath));
 
-function rewritePelicanFilenameUrl(url) {
+/**
+ * Resolve a Pelican `{filename}` link to its site URL, the Markdown file it points at, and its `#fragment` ("" when
+ * the link has none).
+ */
+function resolvePelicanFilenameLink(url) {
     const raw = String(url ?? "");
 
     let rest = "";
@@ -191,7 +199,7 @@ function rewritePelicanFilenameUrl(url) {
     let fragment = rawFragment;
     if (fragment.startsWith("##")) fragment = `#${fragment.replace(/^#+/, "")}`;
 
-    return `${mapped}${fragment}`;
+    return { url: `${mapped}${fragment}`, targetPath: FILENAME_TO_PATH.get(targetFile), fragment };
 }
 
 function splitUrlAndSuffix(raw) {
@@ -281,18 +289,105 @@ function walkTree(node, visit) {
     }
 }
 
+// Heading IDs come from Astro's own Markdown renderer (github-slugger, run after GFM and smartypants), so they are the
+// `id` attributes the build emits. Syntax highlighting is off because it cannot change a heading ID.
+let headingRenderer;
+
+async function headingIdsFromMarkdown(markdown) {
+    headingRenderer ??= createMarkdownProcessor({ syntaxHighlight: false });
+    const renderer = await headingRenderer;
+    const { content } = stripFrontmatter(markdown);
+    const { metadata } = await renderer.render(content);
+    return new Set(metadata.headings.map((heading) => heading.slug));
+}
+
+// Keyed by file path; re-read when the file changes, so `astro dev` sees renamed headings.
+const HEADING_IDS_BY_FILE = new Map();
+
+function headingIdsForFile(filePath) {
+    const { mtimeMs } = fs.statSync(filePath);
+    const cached = HEADING_IDS_BY_FILE.get(filePath);
+    if (cached && cached.mtimeMs === mtimeMs) return cached.ids;
+
+    const ids = headingIdsFromMarkdown(fs.readFileSync(filePath, "utf8"));
+    HEADING_IDS_BY_FILE.set(filePath, { mtimeMs, ids });
+    return ids;
+}
+
+// Astro hands the plugin the body with its frontmatter removed and its whitespace trimmed, so node positions start
+// after them. Add those lines back so an error names the line an author sees in the file.
+function frontmatterLineOffset(file, filePath) {
+    try {
+        const raw = fs.readFileSync(filePath, "utf8");
+        const body = String(file);
+        const start = body ? raw.lastIndexOf(body) : -1;
+        if (start < 0) return 0;
+        return raw.slice(0, start).split("\n").length - 1;
+    } catch {
+        return 0;
+    }
+}
+
+function displayPath(filePath) {
+    if (!filePath) return "Markdown file";
+    return path.relative(WEB_ROOT, filePath).replace(/\\/g, "/");
+}
+
+/**
+ * Fail on a link whose `#fragment` matches no heading ID: same-page `#fragment` links against this file's headings,
+ * `{filename}target.md#fragment` links against the target's.
+ */
+async function assertAnchorsExist(anchors, file, filePath) {
+    let ownIds;
+    const failures = [];
+    const lineOffset = frontmatterLineOffset(file, filePath);
+
+    for (const anchor of anchors) {
+        let ids;
+        if (anchor.targetPath) {
+            ids = await headingIdsForFile(anchor.targetPath);
+        } else {
+            ownIds ??= headingIdsFromMarkdown(String(file));
+            ids = await ownIds;
+        }
+
+        const id = safeDecode(anchor.fragment.slice(1));
+        if (ids.has(id)) continue;
+
+        const where = anchor.targetPath ? `in ${displayPath(anchor.targetPath)}` : "on this page";
+        const line = anchor.line ? anchor.line + lineOffset : "?";
+        failures.push(`  line ${line}: (${anchor.url}) has no heading with id "${id}" ${where}`);
+    }
+
+    if (failures.length) {
+        throw new Error(`Broken internal anchor in ${displayPath(filePath)}:\n${failures.join("\n")}`);
+    }
+}
+
 export function remarkRewritePelicanFilenameLinks() {
-    return (tree, file) => {
+    return async (tree, file) => {
         const filePath = String(file?.history?.[0] ?? file?.path ?? "");
+        const anchors = [];
+
         walkTree(tree, (node) => {
             if (!node || typeof node !== "object") return;
             const type = node.type;
             if (type !== "link" && type !== "image") return;
             if (typeof node.url !== "string") return;
 
-            const next = rewritePelicanFilenameUrl(node.url);
-            if (next) {
-                node.url = next;
+            const line = node.position?.start?.line;
+
+            if (type === "link" && node.url.startsWith("#")) {
+                anchors.push({ url: node.url, fragment: node.url, targetPath: null, line });
+                return;
+            }
+
+            const resolved = resolvePelicanFilenameLink(node.url);
+            if (resolved) {
+                if (type === "link" && resolved.fragment) {
+                    anchors.push({ url: node.url, fragment: resolved.fragment, targetPath: resolved.targetPath, line });
+                }
+                node.url = resolved.url;
                 return;
             }
 
@@ -301,6 +396,8 @@ export function remarkRewritePelicanFilenameLinks() {
                 node.url = imageMapped;
             }
         });
+
+        if (anchors.length) await assertAnchorsExist(anchors, file, filePath);
     };
 }
 
