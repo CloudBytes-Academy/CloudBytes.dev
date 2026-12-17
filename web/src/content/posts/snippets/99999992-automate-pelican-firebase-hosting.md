@@ -89,8 +89,9 @@ Answer the prompts as follows:
 - *What do you want to use as your public directory?*: `output`, the folder Pelican builds the website into
 - *Configure as a single-page app (rewrite all urls to /index.html)?*: **No**
 - *Set up automatic builds and deploys with GitHub?*: **No**, we will do that in the next section
+- *File output/index.html already exists. Overwrite?*: if you're asked this because you already built your blog, answer **No**
 
-This creates two files in workspace. It also puts a placeholder `index.html` and `404.html` in `output`, which Pelican replaces when it builds the website.
+This creates two files in workspace. It may also put a placeholder `index.html` and `404.html` in `output`. They never get deployed, because the publish build in the workflow below empties `output` before it generates the website.
 
 `.firebaserc`: Contains the project list and aliases. If you open it you would see something like
 
@@ -150,7 +151,7 @@ To check the secret, open your repository on GitHub and go to `Settings` → `Se
 
 > !!! warning "Projects in a Google Cloud organisation"
 >
-> `firebase init hosting:github` creates a service account key, so it fails if your Firebase project belongs to a Google Cloud organisation that blocks key creation. Google Cloud blocks it by default, with the `iam.managed.disableServiceAccountKeyCreation` constraint, in [organisations created on or after 3 May 2024](https://docs.cloud.google.com/resource-manager/docs/secure-by-default-organizations). Either ask your organisation policy administrator to allow key creation for this project, or set up keyless deploys with Workload Identity Federation as described in the [Firebase documentation](https://firebase.google.com/docs/hosting/github-integration).
+> `firebase init hosting:github` creates a service account key, so it fails if your Firebase project belongs to a Google Cloud organisation that blocks key creation. Google Cloud blocks it by default, with the `iam.managed.disableServiceAccountKeyCreation` constraint, in [organisations created on or after 3 May 2024](https://docs.cloud.google.com/resource-manager/docs/secure-by-default-organizations). Either ask your organisation policy administrator to allow key creation for this project, or, as the [Firebase documentation](https://firebase.google.com/docs/hosting/github-integration) suggests, set up the workflow by hand to deploy without a key using Workload Identity Federation.
 
 ## 4. Create the action to deploy automatically to Firebase Hosting
 
