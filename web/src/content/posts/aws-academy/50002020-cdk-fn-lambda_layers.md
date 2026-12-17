@@ -203,7 +203,7 @@ Another major use case is when you write some code that you want to reuse betwee
 
 Similar to the previous example, we can create a layer by importing the code and then add that layer to our lambda functions.
 
-As with the dependencies layer, the code must be inside a `python` directory, because that is the only directory of the layer that Lambda adds to the Python path. So, let's create a `helpers.py` file in the `cdk_app/layer/python/utils` directory with the following contents:
+As with the dependencies layer, the code must be inside the `python` directory, because Lambda adds only `python` and `python/lib/python3.x/site-packages` of a layer to the Python path. So, let's create a `helpers.py` file in the `cdk_app/layer/python/utils` directory with the following contents:
 
 ```python
 # filename: cdk_app/layer/python/utils/helpers.py

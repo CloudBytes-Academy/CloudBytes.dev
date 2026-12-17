@@ -243,7 +243,7 @@ In the above code, we use the `boto3` library to interact with the DynamoDB tabl
 
 ## Testing the Lambda function
 
-To test the Lambda function we need its name. CDK generates the function name from the stack name and the construct ID, so we can find it using the AWS CLI:
+To test the Lambda function we need its name. We didn't set a function name, so CloudFormation generates one from the stack name and the construct ID. We can find it using the AWS CLI:
 
 ```bash
 function_name=$(aws lambda list-functions --query "Functions[?contains(FunctionName, 'MyDynamoDBFunction')].[FunctionName]" --output text)
@@ -263,7 +263,7 @@ aws lambda invoke \
     The `jq` command is used to format the JSON output. If you don't have it installed, you can install it by running `brew install jq` on macOS or `apt-get install jq` on Linux.
 
 
-This will invoke the Lambda function and print the response in the terminal. The `body` contains the item that the function wrote to the table and read back:
+This will invoke the Lambda function and print its response in the terminal, followed by the status of the invocation (`StatusCode` and `ExecutedVersion`). The response looks like this, and its `body` contains the item that the function wrote to the table and read back:
 
 ```json
 {
