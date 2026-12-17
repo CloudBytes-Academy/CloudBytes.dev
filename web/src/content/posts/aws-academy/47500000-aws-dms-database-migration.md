@@ -2,6 +2,7 @@
 title: "Migrate a DB to RDS using AWS Database Migration Service (DMS)"
 description: "Use AWS Database Migration Service (DMS) to migrate a database to Amazon RDS by configuring a replication instance, source and target endpoints, and a migration task."
 pubDate: "2024-03-03"
+updatedDate: "2026-12-18"
 category: "AWS Academy"
 categorySlug: "aws-academy"
 slug: "migrate-a-db-to-rds-using-aws-database-migration-service-dms"
@@ -20,6 +21,8 @@ AWS Database Migration Service (DMS) is a managed service that enables you to mi
 ## Project Overview
 
 In this project, we will use AWS Database Migration Service (DMS) to migrate a database to Amazon RDS. We will create a simple MySQL database on an EC2 instance and then migrate it to an Amazon RDS MySQL instance using DMS.
+
+> Note: For a MySQL-to-MySQL migration like this one, AWS now recommends [homogeneous data migrations](https://docs.aws.amazon.com/dms/latest/userguide/data-migrations.html), which use native MySQL tools inside a DMS migration project. This tutorial uses a classic DMS migration task, which still works for this setup and shows each moving part.
 
 
 ### Steps to migrate a database to Amazon RDS using DMS
@@ -53,7 +56,7 @@ To begin, go to the EC2 dashboard and click on "Launch Instance".
 **Step 2**: Choose an Amazon Machine Image (AMI). We will choose Ubuntu Server 22.04 LTS (HVM), SSD Volume Type. Ensure that "Architecture" is "64-bit (x86)".
 ![Choose an Amazon Machine Image (AMI)](/images/47500000-02-create-ec2-os.png)
 
-**Step 3**: Choose an Instance Type. We will choose "t2.micro".
+**Step 3**: Choose an Instance Type. We will choose "t3.micro", which is marked "Free tier eligible".
 ![Choose an Instance Type](/images/47500000-03-create-ec2-instance-type.png)
 
 **Step 4**: Create or reuse a Key Pair to login.
@@ -122,7 +125,7 @@ CREATE USER 'source_user'@'%' IDENTIFIED BY 'password';
 GRANT ALL PRIVILEGES ON source_db.* TO 'source_user'@'%';
 FLUSH PRIVILEGES;
 ```
-Replace `password` with a your password. We will use this user to connect to the source database from the DMS service. 
+Replace `password` with your password. We will use this user to connect to the source database from the DMS service. These privileges are enough for the full load migration. Change Data Capture (CDC) needs two more privileges, which we will add in [section H](#h-configure-change-data-capture-cdc).
 
 > Note: The "source_user" is created with the wildcard "%" to allow connections from any IP address. This is not recommended for production environments. In production, you should limit the connections to specific IP addresses.
 
@@ -214,7 +217,7 @@ To begin, go to the RDS dashboard and click on "Create database".
 
 **Step 2**: Select the database engine. Select "MySQL".
 
-**Step 3**: In the "Templates" section, select "Free tier".
+**Step 3**: In the "Templates" section, select "Free tier". Accounts on the AWS Free Tier free plan see "Free tier"; accounts on a paid plan see "Sandbox" instead, so select that.
 
 **Step 4**: In the "Settings" section, set the "DB instance identifier" as "mysql-target-db". Leave the "Master username" as "admin" and set as Master password of your choice.
 
@@ -230,9 +233,7 @@ To begin, go to the RDS dashboard and click on "Create database".
 
 We will create a replication instance which is a managed service that you can use to migrate your data to and from most widely used commercial and open-source databases such as Oracle, PostgreSQL, MySQL, MariaDB, and Amazon Aurora.
 
-To begin, navigate to DMS and on the left panel click on "Replication instances" under "Migrate data" section.
-
-**Step 1**: To begin, navigate to DMS and on the left panel click on "Replication instances" under "Migrate data" section.
+**Step 1**: To begin, navigate to DMS and on the left panel click on "Replication instances".
 
 **Step 2**: Click on "Create replication instance".
 
@@ -249,7 +250,7 @@ To begin, navigate to DMS and on the left panel click on "Replication instances"
 We will create source and target endpoints which are the source and target databases that needs to be identified in DMS for migration.
 
 ### Create a source endpoint
-**Step 1**: To begin, navigate to DMS and on the left panel click on "Endpoints" under "Migrate data" section.
+**Step 1**: To begin, navigate to DMS and on the left panel click on "Endpoints".
 
 **Step 2**: Click on "Create endpoint".
 
@@ -257,15 +258,13 @@ We will create source and target endpoints which are the source and target datab
 
 **Step 4**: In Endpoint identifier, set the "Endpoint identifier" as "mysql-source-endpoint". Choose "Source engine" as "MySQL".
 
-**Step 5**: Now you should see a "Access to endpoint" subsection. Select "Provide access information manually". Set the "Server name" as the public IP of the EC2 instance where the source database is running. Set the "Port" as "3306". Set the "Username" as "source_user" and "Password" as the password you set for the "source_user".
+**Step 5**: Now you should see a "Access to endpoint database" subsection. Select "Provide access information manually". Set the "Server name" as the public IP of the EC2 instance where the source database is running. Set the "Port" as "3306". Set the "User name" as "source_user" and "Password" as the password you set for the "source_user".
 ![Set the "Server name" as the public IP of the EC2 instance where the source database is running](/images/47500000-12-create-source-endpoint.png)
 
 
-**Step 6**: Click on the "Endpoint settings" and check "Use endpoint connection attributes". In "Extra connection attributes" enter `initstms=SET FOREIGN_KEY_CHECKS=0;`, then scroll to bottom and click "Create endpoint".
-![Click on the "Endpoint settings" and check "Use endpoint connection attributes"](/images/47500000-13-create-source-endpoint-config.png)
+**Step 6**: Leave the "Endpoint settings" unchanged, then scroll to bottom and click "Create endpoint".
 
-!!! note 
-    The `initstms=SET FOREIGN_KEY_CHECKS=0;` is used to disable foreign key checks during the migration. This is required as the DMS service will migrate the data in a specific order and foreign key checks can cause issues during the migration.
+> Note: Don't add extra connection attributes to the source endpoint. The attribute that disables foreign key checks, `Initstmt=SET FOREIGN_KEY_CHECKS=0;`, is a target endpoint setting, and DMS rejects it on a MySQL source endpoint. We will set it on the target endpoint below.
 
 **Step 7**: Once the source endpoint is created, you should see the status as "Active". Click on the "mysql-source-endpoint" to see the details. Move to the "Connections" tab and click on "Test connections". In the subsequent page, click on "Run test" to test if the Replication instance can access the source database.
 
@@ -276,23 +275,24 @@ We will create source and target endpoints which are the source and target datab
 
 **Step 1**: Click on "Create endpoint".
 
-**Step 2**: In "Endpoint type", select "Target". Since we are migrating to an RDS instance, select "RDS" as the target engine. Then choose the RDS instance that we created earlier as the target endpoint.
+**Step 2**: In "Endpoint type", select "Target endpoint". Since we are migrating to an RDS instance, check "Select RDS DB instance". Then choose the RDS instance that we created earlier as the target endpoint.
 
 ![Choose the RDS instance that we created earlier as the target endpoint](/images/47500000-15-create-target-endpoint.png)
 
 **Step 3**: In "Endpoint configuration", set the "Endpoint identifier" as "mysql-target-endpoint". Choose the Target engine as "MySQL".
 ![In "Endpoint configuration", set the "Endpoint identifier" as "mysql-target-endpoint"](/images/47500000-16-create-target-endpoint-config.png)
 
-**Step 4**: Change the "Access to endpoint" settings as "Provide access information manually". The "Server name" and port should populate automatically. Set the "Username" as "admin" and "Password" as the password you set for the RDS instance.
+**Step 4**: Change the "Access to endpoint database" settings as "Provide access information manually". The "Server name" and port should populate automatically. Set the "User name" as "admin" and "Password" as the password you set for the RDS instance.
 
-**Step 5**: Leave the "SSL mode" as "None" and click "Create endpoint".
-![Change the "Access to endpoint" settings as "Provide access information manually"](/images/47500000-17-create-target-endpoint-config.png)
+**Step 5**: Leave the "Secure Socket Layer (SSL) mode" as "none".
+![Change the "Access to endpoint database" settings as "Provide access information manually"](/images/47500000-17-create-target-endpoint-config.png)
 
-!!! note
-    If the full load migration fails then try setting the "Extra connection attributes" as `initstms=SET FOREIGN_KEY_CHECKS=0;` as we did for the source endpoint.
+**Step 6**: Click on the "Endpoint settings" and check "Use endpoint connection attributes". In "Extra connection attributes" enter `Initstmt=SET FOREIGN_KEY_CHECKS=0;`, then scroll to bottom and click "Create endpoint".
+
+> Note: `Initstmt=SET FOREIGN_KEY_CHECKS=0;` makes DMS run `SET FOREIGN_KEY_CHECKS=0` on the connections it opens to the target database. DMS loads tables in its own order, so this stops foreign key checks from rejecting rows whose parent table hasn't been loaded yet.
 
 
-**Step 6**: Once the target endpoint is created, you should see the status as "Active". Click on the "mysql-target-endpoint" to see the details. Move to the "Connections" tab and click on "Test connections". In the subsequent page, click on "Run test" to test if the Replication instance can access the source database.
+**Step 7**: Once the target endpoint is created, you should see the status as "Active". Click on the "mysql-target-endpoint" to see the details. Move to the "Connections" tab and click on "Test connections". In the subsequent page, click on "Run test" to test if the Replication instance can access the target database.
 
 ![Click on the "mysql-target-endpoint" to see the details](/images/47500000-18-create-target-endpoint-test-connection.png)
 
@@ -301,7 +301,7 @@ We will create source and target endpoints which are the source and target datab
 
 We will create a migration task to migrate the data from the source to the target database.
 
-**Step 1**: To begin, navigate to DMS and on the left panel click on "Database migration tTasks" under "Migrate data" section.
+**Step 1**: To begin, navigate to DMS and on the left panel click on "Database migration tasks".
 
 **Step 2**: Click on "Create task".
 
@@ -309,8 +309,8 @@ We will create a migration task to migrate the data from the source to the targe
 
 - set the "Task identifier" as "mysql-migration-task". 
 - Choose the "Replication instance" as "mysql-replication-instance".
-- Choose the "Source endpoint" as "mysql-source-endpoint".
-- Choose the "Target endpoint" as "mysql-target-endpoint".
+- Choose the "Source database endpoint" as "mysql-source-endpoint".
+- Choose the "Target database endpoint" as "mysql-target-endpoint".
 - Choose the "Migration type" as "Migrate existing data".
 
 ![In the "Task configuration" section, set the "Task identifier" as "mysql-migration-task"](/images/47500000-19-create-migration-task.png)
@@ -320,13 +320,11 @@ We will create a migration task to migrate the data from the source to the targe
 
 **Step 5**: Under "Table mappings", click on "Add new selection rule". Set the "Schema name" as "source_db" and "Table name" as "pets". Leave the "Action" as "Include".
 
-**Step 6**: Under "Premigration assessment", uncheck "Turn on premigration assessment".
-
-**Step 7**: Leave "Migration task startup configuration" as "Automatically on create" and then click "Create task".
+**Step 6**: Under "Migration task startup configuration", select "Start automatically on create" and then click "Create task".
 
 ## F: Execute the migration task
 
-If you had selected "Migration task startup configuration" as "Automatically start on create", the task will execute automatically. Based on the amount of data, the migration task can take some time to complete. Once the task is started, you should see the status as "Load complete".
+If you had selected "Migration task startup configuration" as "Start automatically on create", the task will execute automatically. Based on the amount of data, the migration task can take some time to complete. Once the task is started, you should see the status as "Load complete".
 
 ![Based on the amount of data, the migration task can take some time to start](/images/47500000-20-create-migration-task-status.png)
 
@@ -365,7 +363,41 @@ The data is successfully migrated from the source database to the target databas
 
 Change Data Capture (CDC) is a feature of DMS that captures changes in the source database and replicates them to the target database. CDC can be used to keep the target database in sync with the source database.
 
-To configure CDC, you need to create a new migration task with CDC enabled. But first, let's login to the target RDS instance and delete the changes made by DMS.
+To configure CDC, you need to create a new migration task with CDC enabled. But first, the source database needs binary logging and two more privileges for the "source_user", and the target RDS instance needs to be reset.
+
+### Prepare the source database for CDC
+
+DMS reads ongoing changes from the MySQL binary log, the same way a MySQL replica does. For that, the source database needs binary logging in row format, and the DMS user needs replication privileges.
+
+**Step 1**: Login to the EC2 instance and then login to the MySQL server as root using the following command:
+```bash
+sudo mysql -u root -p
+```
+When asked for a password, press "Enter".
+
+**Step 2**: Check the binary log settings using the following command:
+```sql
+SHOW VARIABLES WHERE Variable_name IN ('log_bin', 'server_id', 'binlog_format', 'binlog_row_image', 'binlog_expire_logs_seconds');
+```
+
+DMS needs `log_bin` as `ON`, `server_id` as `1` or greater, `binlog_format` as `ROW` and `binlog_row_image` as `FULL`. AWS also recommends keeping the binary logs for at least a day, i.e. `binlog_expire_logs_seconds` of `86400` or more. MySQL 8.0 installed from the Ubuntu 22.04 packages already uses these values (it keeps binary logs for `2592000` seconds, i.e. 30 days), so you shouldn't need to change anything.
+
+If any of them is different on your server, add the following lines under `[mysqld]` in `/etc/mysql/mysql.conf.d/mysqld.cnf` and restart MySQL using `sudo systemctl restart mysql`:
+```ini
+server-id = 1
+log_bin = binlog
+binlog_format = ROW
+binlog_row_image = FULL
+binlog_expire_logs_seconds = 86400
+```
+
+**Step 3**: Grant the replication privileges to the "source_user" using the following commands:
+```sql
+GRANT REPLICATION CLIENT, REPLICATION SLAVE ON *.* TO 'source_user'@'%';
+FLUSH PRIVILEGES;
+```
+
+These are global privileges, so they have to be granted `ON *.*`; MySQL rejects them on `source_db.*`. The full load migration in section E worked without them because it only reads the tables. Without them, the CDC task shows "Running" but the table stays in "Before load", because DMS can't list the binary logs.
 
 ### Reset the target RDS instance
 
@@ -390,26 +422,24 @@ DROP DATABASE source_db;
 
 ### Create a migration task with CDC enabled
 
-**Step 1**: To begin, navigate to DMS and on the left panel click on "Database migration Tasks" under "Migrate data" section.
+**Step 1**: To begin, navigate to DMS and on the left panel click on "Database migration tasks".
 
 **Step 2**: Click on "Create task".
 
 **Step 3**: In the "Task configuration" section,
 - set the "Task identifier" as "mysql-cdc-migration-task".
 - Choose the "Replication instance" as "mysql-replication-instance".
-- Choose the "Source endpoint" as "mysql-source-endpoint".
-- Choose the "Target endpoint" as "mysql-target-endpoint".
+- Choose the "Source database endpoint" as "mysql-source-endpoint".
+- Choose the "Target database endpoint" as "mysql-target-endpoint".
 - Choose the "Migration type" as "Migrate existing data and replicate ongoing changes".
 
 **Step 4**: Leave the "Task settings" as default.
 
 **Step 5**: Under "Table mappings", click on "Add new selection rule". Set the "Schema name" as "source_db" and "Table name" as "pets". Leave the "Action" as "Include".
 
-**Step 6**: Under "Premigration assessment", uncheck "Turn on premigration assessment".
+**Step 6**: Under "Migration task startup configuration", select "Start automatically on create" and then click "Create task".
 
-**Step 7**: Leave "Migration task startup configuration" as "Automatically on create" and then click "Create task".
-
-At this point you the full load migration will start and once it is complete, the CDC will start capturing changes in the source database and replicating them to the target database.
+At this point the full load migration will start and once it is complete, the CDC will start capturing changes in the source database and replicating them to the target database.
 
 You can check if the full load migration is complete by following the steps in the "[Testing the migration](#g-testing-the-migration)" section.
 
@@ -421,6 +451,7 @@ We will test the replication with CDC by making changes to the source database a
 ```bash
 mysql -h <source-endpoint> -u source_user -p
 ```
+Replace `<source-endpoint>` with the public IP of the EC2 instance. Enter the password of the "source_user" when prompted.
 
 **Step 2**: Insert a new record into the "pets" table using the following command:
 ```sql
