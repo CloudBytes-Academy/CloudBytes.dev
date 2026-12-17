@@ -305,11 +305,11 @@ You will be asked for the below confirmations:
 
 ```text
         Are you sure you want to delete the stack selenium in the region us-east-1 ? [y/N]: y
-        Found ECR Companion Stack selenium-6b8acd39-CompanionStack
-        Do you want to delete the ECR companion stack selenium-6b8acd39-CompanionStack in the region us-east-1 ? [y/N]: y
-        ECR repository selenium6b8acd39/helloworldfunction19d43fc4repo may not be empty. Do you want to delete the repository and all the images in it ? [y/N]: y
-        - Deleting ECR repository selenium6b8acd39/helloworldfunction19d43fc4repo
-        - Deleting ECR Companion Stack selenium-6b8acd39-CompanionStack
+        Found ECR Companion Stack selenium-8e00596a-CompanionStack
+        Do you want to delete the ECR companion stack selenium-8e00596a-CompanionStack in the region us-east-1 ? [y/N]: y
+        ECR repository selenium8e00596a/helloworldfunction19d43fc4repo may not be empty. Do you want to delete the repository and all the images in it ? [y/N]: y
+        - Deleting ECR repository selenium8e00596a/helloworldfunction19d43fc4repo
+        - Deleting ECR Companion Stack selenium-8e00596a-CompanionStack
         - Deleting Cloudformation stack selenium
 
 Warning: Cannot resolve s3 bucket information from command options , local config file or cloudformation template. Please use --s3-bucket next time and delete s3 files manually if required.
