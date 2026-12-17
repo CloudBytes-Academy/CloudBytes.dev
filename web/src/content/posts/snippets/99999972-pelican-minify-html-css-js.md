@@ -84,6 +84,6 @@ PLUGIN_PATHS = ["plugins"]
 PLUGINS = ["minify"]
 ```
 
-If `PLUGINS` is already set, add `"minify"` to the existing list.
+If `PLUGINS` is already set, add `"minify"` to the existing list. If it isn't, note that setting `PLUGINS` turns off Pelican's auto-discovery of plugins installed with pip, so list those too (run `pelican-plugins` to see them), e.g. `PLUGINS = ["minify", "sitemap"]`.
 
 On a fresh `pelican-quickstart` site (Pelican 4.12, default theme, six short articles) with minify-html 0.18.1, the plugin cut the total size of the generated HTML from 98.7 KB to 59.5 KB, a 40% reduction. Compressed with gzip, as most hosts serve them, the pages went from 20.3 KB to 16.5 KB, about 19% smaller.
