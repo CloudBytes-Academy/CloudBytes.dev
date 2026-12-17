@@ -2,6 +2,7 @@
 title: "Create S3 bucket using CDK"
 description: "How to create an S3 bucket in CDK using Python"
 pubDate: "2023-11-04"
+updatedDate: "2026-12-17"
 category: "AWS Academy"
 categorySlug: "aws-academy"
 slug: "create-s3-bucket-using-cdk"
@@ -82,8 +83,7 @@ app.synth()
 
 Deploy by running `cdk deploy`.
 
-!!! warning
-    If you destroy the stack by running `cdk destroy`, the S3 bucket will not be deleted. This is because the default removal policy for S3 buckets is `Retain`. You will manually have to delete the S3 bucket from the AWS console.
+L1 constructs don't set a `DeletionPolicy` on the resource, so CloudFormation uses its default, which is `Delete`. If you destroy the stack by running `cdk destroy`, the bucket will be deleted as long as it is empty. If the bucket still contains objects, CloudFormation cannot delete it and the stack deletion will fail.
 
 
 ### Create an S3 bucket using L2 construct (Bucket)
@@ -118,7 +118,8 @@ class S3Stack(Stack):
 
 The above code will create an S3 bucket with a unique name. You can deploy the app by running `cdk deploy`.
 
-As in previous example, if you destroy the stack by running `cdk destroy`, the S3 bucket will not be deleted. This is because the default removal policy for S3 buckets is `Retain`. You will manually have to delete the S3 bucket from the AWS console.
+!!! warning
+    Unlike the L1 `CfnBucket`, if you destroy the stack by running `cdk destroy`, the S3 bucket will not be deleted. This is because the default removal policy for the L2 `Bucket` construct is `Retain`. You will manually have to delete the S3 bucket from the AWS console.
 
 ### Configure Removal Policies
 
