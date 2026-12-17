@@ -2,6 +2,7 @@
 title: "Set the default command in Python Typer CLI"
 description: "A short guide to setting a default command using callback when making multiple commands in Python Typer"
 pubDate: "2021-10-01"
+updatedDate: "2026-12-17"
 category: "Snippets"
 categorySlug: "snippets"
 slug: "set-the-default-command-in-python-typer-cli"
@@ -17,7 +18,10 @@ authorSlug: "rehan-haider"
 
 TL;DR - jump to the [solution](#setting-a-default-command).
 
-As I mentioned previously, [Typer is great]({filename}99999977-disable-python-typer-cli-autocompletion.md), but it's documentation isn't.
+As I mentioned previously, [Typer is great]({filename}99999977-disable-python-typer-cli-autocompletion.md).
+
+The outputs in this post come from Typer 0.29.4 on Python 3.14. Typer draws its help and error messages with
+[Rich](https://github.com/Textualize/rich), so older versions print plainer text.
 
 While building a Typer app that has only one `@app.command()` decorated function that function is treated as the default command.
 
@@ -38,13 +42,13 @@ if __name__ == "__main__":
 E.g. if you run the above program
 
 ```bash
-/usr/bin/python3 main.py --lat 20.5 --long 88.3 --method cartesian
+python main.py --lat 20.5 --long 88.3 --method cartesian
 ```
 
 You will get an output like below
 
 ```text
-20.5 88.3 cartesian
+20.5, 88.3, cartesian
 ```
 
 This is the expected behaviour because Typer has set foo() as the default action if the program is run. But if you create two commands like
@@ -73,7 +77,7 @@ if __name__ == "__main__":
 If you re-run this program
 
 ```bash
-/usr/bin/python3 main.py --lat 20.5 --long 88.3 --method cartesian
+python main.py --lat 20.5 --long 88.3 --method cartesian
 ```
 
 You will rightly get an error as below stating there are no such options
@@ -81,14 +85,15 @@ You will rightly get an error as below stating there are no such options
 ```text
 Usage: main.py [OPTIONS] COMMAND [ARGS]...
 Try 'main.py --help' for help.
-
-Error: No such option: --lat
+╭─ Error ──────────────────────────────────────────────────────────────────────╮
+│ No such option: --lat                                                        │
+╰──────────────────────────────────────────────────────────────────────────────╯
 ```
 
 The reason is, since there are two commands, typer is expecting to see at least one of them.
 
 ```bash
-/usr/bin/python3 main.py --help
+python main.py --help
 ```
 
 Checking using help option
@@ -96,14 +101,15 @@ Checking using help option
 As you can see below, there are no default options and two commands, and Typer doesn't know which one to use as default.
 
 ```text
-Usage: main.py [OPTIONS] COMMAND [ARGS]...
+ Usage: main.py [OPTIONS] COMMAND [ARGS]...
 
-Options:
-  --help  Show this message and exit.
-
-Commands:
-  bar
-  foo
+╭─ Options ────────────────────────────────────────────────────────────────────╮
+│ --help        <bool>  Show this message and exit.                            │
+╰──────────────────────────────────────────────────────────────────────────────╯
+╭─ Commands ───────────────────────────────────────────────────────────────────╮
+│ foo                                                                          │
+│ bar                                                                          │
+╰──────────────────────────────────────────────────────────────────────────────╯
 ```
 
 ## Setting a default command
@@ -145,16 +151,17 @@ both the default output (`None, None, None`) and the `bar` output. The guard ens
 If you check the help again,
 
 ```text
-Usage: main.py [OPTIONS] COMMAND [ARGS]...
+ Usage: main.py [OPTIONS] COMMAND [ARGS]...
 
-Options:
-  --lat FLOAT
-  --long FLOAT
-  --method TEXT
-  --help         Show this message and exit.
-
-Commands:
-  bar
+╭─ Options ────────────────────────────────────────────────────────────────────╮
+│ --lat           <float>                                                      │
+│ --long          <float>                                                      │
+│ --method        <str>                                                        │
+│ --help          <bool>   Show this message and exit.                         │
+╰──────────────────────────────────────────────────────────────────────────────╯
+╭─ Commands ───────────────────────────────────────────────────────────────────╮
+│ bar                                                                          │
+╰──────────────────────────────────────────────────────────────────────────────╯
 ```
 
 You don't see `foo()` since that has become the default action and the `--lat`, `--long`, & `--method` are added as default options.
@@ -162,19 +169,19 @@ You don't see `foo()` since that has become the default action and the `--lat`, 
 If you run the program again
 
 ```bash
-/usr/bin/python3 main.py --lat 20.5 --long 88.3 --method cartesian
+python main.py --lat 20.5 --long 88.3 --method cartesian
 ```
 
 You will get an output like below
 
 ```text
-20.5 88.3 cartesian
+20.5, 88.3, cartesian
 ```
 
 And other commands still work on their own. E.g.
 
 ```bash
-/usr/bin/python3 main.py bar
+python main.py bar
 ```
 
 gives only

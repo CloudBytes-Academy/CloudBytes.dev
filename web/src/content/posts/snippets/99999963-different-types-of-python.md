@@ -2,6 +2,7 @@
 title: "Which Python Implementation you should use (Cpython, PyPy, etc.)?"
 description: "A short introduction to the different Python implementations."
 pubDate: "2021-12-12"
+updatedDate: "2026-12-17"
 category: "Snippets"
 categorySlug: "snippets"
 slug: "which-python-implementation-you-should-use-cpython-pypy-etc"
@@ -28,7 +29,7 @@ If you're starting out with Python, you should definitely start with CPython as 
 ## PyPy
 ![pypy-logo](/images/99999963-pypy-logo.png)
 
-[PyPy](https://www.pypy.org/download.html) is a Python implementation written in Python (specifically RPython) and is a replacement for CPython. PyPy's main utility is that it is **really fast**, in fact, it claims to be [almost 5x faster than CPython](https://speed.pypy.org/).
+[PyPy](https://www.pypy.org/download.html) is a Python implementation written in Python (specifically RPython) and is a replacement for CPython. PyPy's main utility is that it is **really fast**. On average, PyPy 3.12 is [about 3.2 times faster than CPython 3.11](https://speed.pypy.org/) on PyPy's own benchmark suite, though the speed-up depends heavily on the kind of code you run.
 
 However, PyPy can run most Python code except for when the code depends on CPython extensions which results in either inability to run or significant loss of performance.
 
@@ -37,9 +38,13 @@ PyPy is intended for advanced users who want to optimise their code for performa
 ## Jython
 ![jython-logo](/images/99999963-jython-logo.png)
 
-[Jython](https://www.jython.org/download/) is a Python implementation written in Python and Java and is designed to run on Java platforms. The key use case for Jython is its ability to import Java classes and that Jython compiles the Python code into Java bytecode which can be run on Java Virtual Machines (JVM).
+[Jython](https://www.jython.org/download.html) is a Python implementation written in Python and Java and is designed to run on Java platforms. The key use case for Jython is its ability to import Java classes and that Jython compiles the Python code into Java bytecode which can be run on Java Virtual Machines (JVM).
 
-The typical use case of Jython is when Java classes are needed to be imported, e.g. you could build an Android app using a mix of Jython which can import Java Android packages and a toolkit like Kivy. 
+The typical use case of Jython is when Java classes are needed to be imported, e.g. to script or extend an existing Java application in Python.
+
+However, Jython only supports **Python 2.7**; the current release is Jython 2.7.5, and Python 3 support is still a work in progress. Python 2.7 reached its end of life in 2020, so most modern Python code and libraries won't run on Jython.
+
+Jython is also not how Python apps are built for Android. Toolkits like [Kivy](https://kivy.org/doc/stable/guide/android.html) package apps with [python-for-android](https://python-for-android.readthedocs.io/en/latest/), which bundles CPython, and reach Java Android APIs through [Pyjnius](https://pyjnius.readthedocs.io/en/latest/).
 
 ## CircuitPython
 ![circuitpython-logo](/images/99999963-circuitpython-logo.png)
@@ -48,7 +53,7 @@ The typical use case of Jython is when Java classes are needed to be imported, e
 
 ## Other notable Python implementations
 1. [Numba](http://numba.pydata.org/) is a NumPy aware JIT compiler that can compile a subset of Python code into machine code for faster execution
-2. [Pyston](https://www.pyston.org/) is a relatively new alternate Python implementation designed to be a drop-in replacement for CPython and optimised for performance with claimed improvements of 30% in speed
+2. [Pyston](https://github.com/pyston/pyston) was a performance-focused fork of CPython 3.8. It has been **discontinued**: the project is no longer maintained and its GitHub repository is archived
 3. [RPython](https://rpython.readthedocs.io/en/latest/) is a restricted version of Python is a subset of CPython and is designed to be a framework for creating dynamic languages
 
 ## Conclusion
