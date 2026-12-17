@@ -1,7 +1,8 @@
 ---
-title: "Enable Hyper-V on Windows 10/11 Home"
-description: "Step by step guide to enable Hyper-V on Windows 10 Home or Windows 11 Home"
+title: "Enable Hyper-V on Windows 11 Home"
+description: "Step by step guide to enable Hyper-V on Windows 11 Home with an unsupported DISM workaround"
 pubDate: "2022-02-22"
+updatedDate: "2026-12-17"
 category: "Snippets"
 categorySlug: "snippets"
 slug: "enable-hyper-v-on-windows-10-11-home"
@@ -16,35 +17,43 @@ keywords:
 author: "Rehan Haider"
 authorSlug: "rehan-haider"
 ---
-Windows 10/11 Home edition doesn't come with Hyper-V by default, if you try to enable it from "Turn on Windows features" option from control panel you would not find Hyper-V listed.
+Windows 11 Home edition doesn't come with Hyper-V, if you try to enable it from "Turn Windows features on or off" option from control panel you would not find Hyper-V listed.
 
-This is because Hyper-V is a Professional and Enterprise edition feature, but it is [possible to enable it from the command line](https://docs.microsoft.com/en-us/answers/questions/29175/installation-of-hyper-v-on-windows-10-home.html).
+This is because Hyper-V is a Pro and Enterprise edition feature. Microsoft's [Hyper-V installation guide](https://learn.microsoft.com/en-us/virtualization/hyper-v-on-windows/quick-start/enable-hyper-v) states that the Hyper-V role can't be installed on Windows 10 Home or Windows 11 Home. However, a [workaround shared on Microsoft Q&A](https://learn.microsoft.com/en-us/answers/questions/29175/installation-of-hyper-v-on-windows-10-home) enables it from the command line.
+
+> !!! warning "This workaround is unsupported."
+>
+> Microsoft does not support Hyper-V on Windows 11 Home, and doesn't document the workaround below. It adds the Hyper-V packages that are already present in your Windows installation with DISM, and a future Windows update may stop it from working. This post has not been retested on Windows 11 Home 24H2 or 25H2.
+>
+> Back up your PC before you try it. If you only need Linux, [WSL2]({filename}99999965-install-wsl2.md) is supported on Windows 11 Home. If you need Hyper-V itself, the supported option is to upgrade to Windows 11 Pro.
 
 ![windows-features](/images/99999961-windows-features.png)
 
 ## Enable Hyper-V from command line
 
-We're going to use the [Windows Terminal](https://www.microsoft.com/en-us/p/windows-terminal/9n0dx20hk701) so make sure you install it from the [Windows Store](https://www.microsoft.com/en-us/p/windows-terminal/9n0dx20hk701).
+We're going to use the [Windows Terminal](https://apps.microsoft.com/detail/9n0dx20hk701). On Windows 11 22H2 and later it is already installed and is the default terminal. If you don't have it, install it from the [Microsoft Store](https://apps.microsoft.com/detail/9n0dx20hk701).
 
 ### Step 1. Check Minimum System Requirements
 
-Your PC should support Hardware virtualisation for Hyper-V to work. 
+Your PC should support hardware virtualisation for Hyper-V to work.
 
-If you do not have hardware virtualisation, you will need to use an alternative such as [VirtualBox](https://www.virtualbox.org/) or [VMware Workstation Player](https://www.vmware.com/products/workstation-player.html).
+If you do not have hardware virtualisation, you will need to use an alternative such as [VirtualBox](https://www.virtualbox.org/) or [VMware Workstation Pro](https://www.vmware.com/products/desktop-hypervisor/workstation-and-fusion), which is free for personal and commercial use.
 
-!!! note "Note: Many Windows 10 PCs—and all PCs that come preinstalled with Windows 11—already have virtualization enabled, so you may not need to follow these steps."
+> !!! note "Many Windows devices already have virtualization enabled, so you may not need to change anything."
+>
+> If yours doesn't, follow Microsoft's guide to [enable virtualization on Windows](https://support.microsoft.com/en-us/windows/experience/enable-virtualization-on-windows).
 
-For Windows 10, run the followind command in the terminal
+Run the following command in the terminal
 ```powershell
 Get-ComputerInfo -property "HyperV*"
 ```
 You should get the below output
 
-![windows 10 virtualisation](/images/99999961-virtualisation.png)
+![windows virtualisation](/images/99999961-virtualisation.png)
 
 This means that your PC supports hardware virtualisation.
 
-### Step 2. Enable Hyper-V
+### Step 2. Enable Hyper-V (unsupported workaround)
 
 Create a file on your PC called "enable-hyperv.bat" and paste the following code in it.
 
@@ -61,20 +70,20 @@ Now run the batch file as an administrator, as shown below.
 
 This will go through several steps and will take some time to complete. Though it might seem it's repeating the same steps, let it complete without interruption.
 
-Once the process is complete, you should see the following message asking for confirmation to reboot your PC. Press Y to reboot. 
+Once the process is complete, you should see the following message asking for confirmation to reboot your PC. Press Y to reboot.
 
 ![enable-hyperv-complete](/images/99999961-enable-hyperv-complete.png)
 
 ### Step 3. Check if Hyper-V is enabled
 
-Open your teminal and run `optionalfeatures` to see the status of Windows features. You should be able to see a Hyper-V feature listed now. 
+Open your terminal and run `optionalfeatures` to see the status of Windows features. You should be able to see a Hyper-V feature listed now.
 
 ![hyperv-enabled](/images/99999961-hyperv-enabled.png)
 
 
 ## Starting Hyper-V Manager
 
-Go to the start menu and search for Hyper-V, open the Hyper-V Manager. 
+Go to the start menu and search for Hyper-V, open the Hyper-V Manager.
 
 ![open-hyperv-manager](/images/99999961-open-hyperv-manager.png)
 

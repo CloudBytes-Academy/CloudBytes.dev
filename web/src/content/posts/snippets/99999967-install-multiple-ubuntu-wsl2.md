@@ -2,6 +2,7 @@
 title: "How to install multiple instances of Ubuntu in WSL2"
 description: "A guide to installing multiple fresh instances of Ubuntu in WSL2"
 pubDate: "2026-04-13"
+updatedDate: "2026-12-17"
 category: "Snippets"
 categorySlug: "snippets"
 slug: "how-to-install-multiple-instances-of-ubuntu-in-wsl2"
@@ -22,93 +23,123 @@ youtubeId: "okkO1xD4LRU"
 ---
 [TOC]
 
-**Last Updated:** 2026-04-13
+**Last Updated:** 2026-12-17
 
-Windows Subsystem for Linux 2 ([WSL2](https://docs.microsoft.com/en-us/windows/wsl/install)) is in its second iteration that uses an actual Linux Kernel, an upgrade of the previous kernel emulator which was called Windows Subsystem for Linux (WSL).
+Windows Subsystem for Linux 2 ([WSL2](https://learn.microsoft.com/en-us/windows/wsl/install)) is the second iteration of WSL. It runs an actual Linux kernel, an upgrade over the first version (WSL1), which translated Linux system calls instead.
 
-It's a great tool developers who need to Linux for developing and testings their apps. And sometimes, you just want more than one instance of Ubuntu on your machine.
-
+It's a great tool for developers who need Linux to develop and test their apps. And sometimes, you just want more than one instance of Ubuntu on your machine, e.g. a separate one for each project.
 
 ## Installing multiple instances of Ubuntu in WSL2
 
-If you are running windows 10 version 2004 or higher (Build 19041 and above), you can install the latest version of Ubuntu in WSL by running the the below command.
+You need Windows 11, or Windows 10 version 2004 or higher (Build 19041 and above). Windows 10 [reached end of support on October 14, 2025](https://support.microsoft.com/en-us/windows/deployment/updates-lifecycle/windows-10-support-has-ended-on-october-14-2025), so Windows 11 is recommended.
 
 ### Step 1: Install the latest version of Ubuntu in WSL2
+
+If you don't have WSL yet, run the below command in Windows Terminal or PowerShell opened as an administrator:
 
 ```powershell
 wsl --install
 ```
+
 This will take care of all the steps required, i.e.
 
-1. It will enable the optional compoenents required on windows (e.g. Windows Virtualisation Platform, etc.)
-2. Enable Windows Subsystem for Linux 2 (WSL2)
-3. Update the Linux kernel to the latest version
-4. Install the default Linux distribution, i.e. latest Ubuntu
+1. Enable the Windows features that WSL needs
+2. Install WSL, with WSL2 as the default version
+3. Install the default Linux distribution, **Ubuntu**, which is always the latest Ubuntu LTS release (currently Ubuntu 26.04 LTS)
 
 ![Install WSL](/images/99999967-01-install-wsl.gif)
 
-Once installed, just run `wsl` to open the WSL2 shell, on the first login you will be asked to choose username and password. 
+Restart your PC once it finishes. Then run `wsl` to open the WSL2 shell. On the first login you will be asked to choose a username and password.
 
-### Step 2: Download the Ubuntu WSL tarball
-
-You can download the Ubuntu WSL tarball from the [Ubuntu WSL2 Image for 24.04](https://cloud-images.ubuntu.com/wsl/releases/noble/current/ubuntu-noble-wsl-amd64-wsl.rootfs.tar.gz) and save it to your local machine. 
-
-You can use your Windows Terminal / Powershell to do so, first run the following command to remove `curl` alias which the mighty intelligent 🤡 Powershell developers have built in
+If you already had WSL installed, update it to the latest version instead, as the `--name` and `--from-file` options used below need a recent release:
 
 ```powershell
-Remove-Item alias:curl
+wsl --update
 ```
 
-Then, run the following command to download the Ubuntu WSL tarball. Copy paste the **entire code block** below into your Windows Terminal and run it
+### Step 2: Install a second instance of Ubuntu
+
+`wsl --install` can install the same distribution more than once, as long as you give each copy its own name with the `--name` option.
+
+First, list the distributions you can install:
 
 ```powershell
-curl (("https://cloud-images.ubuntu.com",
-"wsl/releases/noble/current",
-"ubuntu-noble-wsl-amd64-wsl.rootfs.tar.gz") -join "/") `
---output ubuntu-24.04-wsl-root-tar.gz
+wsl --list --online
 ```
 
-
-If prompted with a warning, press "Paste anyway" and then press enter to execute. This will download the Ubuntu WSL image tarball to you current directory. 
-
-![curl-wsl-ubuntu](/images/99999967-02-curl-wsl-ubuntu.png)
-
-!!! If you need a specific version of Ubuntu, you can find the list of available versions [here](https://cloud-images.ubuntu.com/wsl/releases/). Just replace the version number in the above command with the version you want to download.
-
-### Step 3: Install the second instance of Ubuntu in WSL2
-
-Just the below command and 
-
-1. Replace the `<Distribution Name>` with the name you want to give, e.g. `ubuntu-2`, 
-2. Replace `<Installation Folder>` with the folder where you want to install the second instance of Ubuntu
-3. and finally replace `<Ubuntu Tarball path>` with the path of the Ubuntu WSL2 image tarball you downloaded earlier.
+Then run the below command to install a second copy of Ubuntu 26.04 LTS named `ubuntu-2`:
 
 ```powershell
-wsl --import <Distribution Name> <Installation Folder> <Ubuntu WSL2 Image Tarball path>
+wsl --install Ubuntu-26.04 --name ubuntu-2
 ```
 
-![wsl-install-2](/images/99999967-03-wsl-install-2.png)
+1. Replace `Ubuntu-26.04` with any distribution from the list, e.g. `Ubuntu-24.04` if you need the previous LTS release.
+2. Replace `ubuntu-2` with the name you want to give to the new instance.
+3. Optionally, add `--location <Installation Folder>` to store the instance in a folder of your choice, e.g. `--location D:\WSL\ubuntu-2`.
 
-After that run, `wsl -l -v` to see the list of distributions installed.
+WSL downloads Ubuntu, registers it as `ubuntu-2` and opens it. On the first launch, Ubuntu asks you to create a default Unix user account with a username and password, just like in Step 1, so there is no need to create a user manually.
 
-### Step 4: Login to the second instance of Ubuntu in WSL2
+### Step 3: Login to the second instance of Ubuntu
 
-To login you need to run: 
+Run `wsl -l -v` to see the list of distributions installed. You should see `ubuntu-2` next to `Ubuntu`.
+
+To login to the second instance, run:
 
 ```powershell
-wsl -d <Distribution Name>
+wsl -d ubuntu-2
 ```
 
-You might see an error, ignore it and continue.
+Repeat Step 2 with a different name, e.g. `ubuntu-3`, for every additional instance you need.
 
-![wsl2-login](/images/99999967-04-wsl2-login.png)
+## Install from a downloaded .wsl image
 
+If you want a specific Ubuntu point release, or you want to keep the image file around for offline installs, you can download the image yourself. Canonical publishes WSL images as `.wsl` files on releases.ubuntu.com:
 
-### Step 5: Setup user accounts
+* Ubuntu 26.04 LTS: [releases.ubuntu.com/26.04](https://releases.ubuntu.com/26.04/), e.g. `ubuntu-26.04.1-wsl-amd64.wsl`
+* Ubuntu 24.04 LTS: [releases.ubuntu.com/noble](https://releases.ubuntu.com/noble/), e.g. `ubuntu-24.04.5-wsl-amd64.wsl`
 
-Notice in the above image that the logged in user is a root account. So let's setup a normal user account.
+These are images for x64 (amd64) PCs. Images for ARM64 PCs are on cdimages.ubuntu.com, e.g. [Ubuntu 26.04.1 for ARM64](https://cdimages.ubuntu.com/releases/26.04.1/release/ubuntu-26.04.1-wsl-arm64.wsl).
 
-First, while logged in to the second instance of Ubuntu in WSL2 as root, run the below command, replace `<USERNAME>` with the username of your choice:
+### Step 1: Download the Ubuntu WSL image
+
+Windows ships with `curl.exe`. Make sure you type `curl.exe` and not just `curl`: in Windows PowerShell 5.1, `curl` is an alias for `Invoke-WebRequest`, which doesn't accept curl's options. Using `curl.exe` works the same way in Windows PowerShell, PowerShell 7 and Command Prompt.
+
+Run the following command to download the Ubuntu 26.04.1 WSL image to the current directory:
+
+```powershell
+curl.exe -L -o ubuntu-26.04.1-wsl-amd64.wsl https://releases.ubuntu.com/26.04.1/ubuntu-26.04.1-wsl-amd64.wsl
+```
+
+The file is about 400 MB. If you need a different version, open the release folders linked above and replace the file name and URL in the above command with the version you want to download.
+
+### Step 2: Install the image as a new instance
+
+Run the below command and
+
+1. Replace `ubuntu-3` with the name you want to give to the new instance,
+2. Optionally add `--location <Installation Folder>` to choose where the instance is stored.
+
+```powershell
+wsl --install --from-file .\ubuntu-26.04.1-wsl-amd64.wsl --name ubuntu-3
+```
+
+As with `wsl --install` in Step 2 above, Ubuntu asks you to create a default Unix user account on the first launch.
+
+After that run `wsl -l -v` to see the list of distributions installed, and `wsl -d ubuntu-3` to login.
+
+### Alternative: Import the image with `wsl --import`
+
+Older guides, including an earlier version of this one, use `wsl --import` instead. It still works with the `.wsl` image:
+
+```powershell
+wsl --import <Distribution Name> <Installation Folder> .\ubuntu-26.04.1-wsl-amd64.wsl
+```
+
+But `wsl --import` skips Ubuntu's first launch setup, so you are logged in as root and have to create your user yourself. Login with `wsl -d <Distribution Name>`, then follow the steps below.
+
+#### Setup user accounts
+
+While logged in to the new instance as root, run the below command, replace `<USERNAME>` with the username of your choice:
 
 ```bash
 NEW_USER=<USERNAME>
@@ -123,35 +154,32 @@ passwd "$NEW_USER"
 
 ![create-user-ubuntu](/images/99999967-05-create-user-ubuntu.png)
 
-### Step 6: Configure default user
+#### Configure default user
 
-Next, we need to configure Ubuntu to log in as your new user by default instead of root. 
+Next, configure the instance to log in as your new user by default instead of root.
 
-To do so, run the below command: paste the entire block of code below into your teminal and press enter.
+Ubuntu's WSL image already has an `/etc/wsl.conf` file that turns on systemd, so append to it with `tee -a` rather than overwriting it. Paste the entire block of code below into your terminal and press enter:
 
 ```bash
-tee /etc/wsl.conf <<_EOF
+tee -a /etc/wsl.conf <<_EOF
+
 [user]
 default=${NEW_USER}
 _EOF
 ```
 
-![set-default-user](/images/99999967-06-set-default-user.png)
+#### Login as the new user
 
-### Step 7: Login as the new user
-
-First, exit the WSL by running `logout`, then shutfown the second Ubuntu by running
+First, exit the WSL by running `logout`, then shut down the instance by running
 
 ```powershell
 wsl --terminate <Distribution Name>
 ```
 
-Finally, login to the second instance of Ubuntu again:
+Finally, login to the instance again:
 
 ```powershell
 wsl -d <Distribution Name>
 ```
-
-![login-wsl-new](/images/99999967-07-login-wsl-new.png)
 
 You should now be logged in as the new user.
