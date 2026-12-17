@@ -33,7 +33,7 @@ But because the file name contains a `:` colon, which actually is not a valid ch
 To do so, just run the following command in the root of the directory where you want to search and delete these files, .e.g. 
 
 ```bash
-cd "~/Downloads && find . -name "*:Zone.Identifier" -type f -delete"
+cd ~/Downloads && find . -name "*:Zone.Identifier" -type f -delete
 ```
 
 ## Microsoft says they have fixed it, but users think otherwise. 
