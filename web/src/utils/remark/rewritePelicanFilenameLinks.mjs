@@ -293,11 +293,11 @@ function walkTree(node, visit) {
 // `id` attributes the build emits. Syntax highlighting is off because it cannot change a heading ID.
 let headingRenderer;
 
-async function headingIdsFromMarkdown(markdown) {
+// Takes a Markdown body without frontmatter: a body may open with a `---` rule that is not frontmatter.
+async function headingIdsFromMarkdown(body) {
     headingRenderer ??= createMarkdownProcessor({ syntaxHighlight: false });
     const renderer = await headingRenderer;
-    const { content } = stripFrontmatter(markdown);
-    const { metadata } = await renderer.render(content);
+    const { metadata } = await renderer.render(body);
     return new Set(metadata.headings.map((heading) => heading.slug));
 }
 
@@ -309,7 +309,7 @@ function headingIdsForFile(filePath) {
     const cached = HEADING_IDS_BY_FILE.get(filePath);
     if (cached && cached.mtimeMs === mtimeMs) return cached.ids;
 
-    const ids = headingIdsFromMarkdown(fs.readFileSync(filePath, "utf8"));
+    const ids = headingIdsFromMarkdown(stripFrontmatter(fs.readFileSync(filePath, "utf8")).content);
     HEADING_IDS_BY_FILE.set(filePath, { mtimeMs, ids });
     return ids;
 }

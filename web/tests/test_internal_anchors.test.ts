@@ -31,6 +31,11 @@ describe("Internal anchor check", () => {
         expect(result.code).toContain('id="configure-aws--aws-cli"');
     });
 
+    it("keeps a body that opens with a --- rule, which Astro has already separated from the frontmatter", async () => {
+        const result = await render(["---", "", "## Heading", "", "---", "", "[a](#heading)"].join("\n"));
+        expect(result.code).toContain('href="#heading"');
+    });
+
     it("rejects a same-page link that matches no heading", async () => {
         await expect(render(["[jump](#configure-aws-aws-cli)", "", "## Configure AWS & AWS CLI"].join("\n"))).rejects.toThrow(
             /line 1: \(#configure-aws-aws-cli\) has no heading with id "configure-aws-aws-cli" on this page/,
