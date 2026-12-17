@@ -2,6 +2,7 @@
 title: "Configure event notifications using EventBridge for S3 buckets using CDK"
 description: "Guide to configure event notifications using EventBridge for S3 buckets using CDK"
 pubDate: "2023-11-04"
+updatedDate: "2026-12-17"
 category: "AWS Academy"
 categorySlug: "aws-academy"
 slug: "configure-event-notifications-using-eventbridge-for-s3-buckets-using-cdk"
@@ -81,9 +82,9 @@ We will create a simple Lambda function that prints "File uploaded" when invoked
 
 ```python
         # 👇🏽 Create the Lambda function
-        _lambda.Function(self, 
+        my_lambda_fn = _lambda.Function(self, 
             id="MyFirstLambda",
-            runtime=_lambda.Runtime.PYTHON_3_7,
+            runtime=_lambda.Runtime.PYTHON_3_14,
             code=_lambda.Code.from_inline("def main(event, context):\n\tprint('File Uploaded')"),
             handler="index.main",
         )
@@ -102,7 +103,7 @@ We will create an EventBridge rule that listens for events from the S3 bucket an
                 source=["aws.s3"], # 👈🏽 Listen for events from S3
                 detail_type=["Object Created"], # 👈🏽 List of event types to listen for
                 detail={
-                    "buckets": {
+                    "bucket": {
                         "name": [my_bucket.bucket_name], # 👈🏽 List of buckets to listen to
                     },
                 },
@@ -143,13 +144,14 @@ class S3Stack(Stack):
             self,
             id=self.BUCKET_ID,
             removal_policy=RemovalPolicy.DESTROY,
+            event_bridge_enabled=True,  # 👈🏽 Enable EventBridge notifications
         )
 
         # 👇🏽 Create the Lambda function
         my_lambda_fn = _lambda.Function(
             self,
             id="MyLambdaFn",
-            runtime=_lambda.Runtime.PYTHON_3_7,
+            runtime=_lambda.Runtime.PYTHON_3_14,
             code=_lambda.Code.from_inline("def main(event, context):\n\tprint('File uploaded!')"),
             handler="index.main",
         )
