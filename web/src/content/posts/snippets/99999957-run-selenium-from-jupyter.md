@@ -34,6 +34,8 @@ Follow the steps in this [guide to install WSL2]({filename}99999965-install-wsl2
 
 Run the [install script]({filename}99999966-run-selenium-wsl2.md#creating-a-script-to-automate-the-process) from the [selenium-wsl2-ubuntu](https://github.com/rehanhaider/selenium-wsl2-ubuntu) repository. It installs the packages Chrome needs, creates a Python virtual environment in `~/selenium/.venv`, and installs Selenium in it.
 
+If you have already followed the [Selenium on WSL2 guide]({filename}99999966-run-selenium-wsl2.md) and have a `~/selenium` folder with a `.venv` in it, skip the block below: Chrome's packages and Selenium are already installed, and the next step starts from that folder.
+
 ```bash
 cd "$HOME"
 sudo apt update && sudo apt install -y git
@@ -49,6 +51,7 @@ You don't need to download Chrome or Chromedriver. Selenium Manager, which comes
 Jupyter must be installed in the same virtual environment as Selenium, otherwise the notebook can't import `selenium`. Activate the virtual environment the script created and install Jupyter Notebook in it, the same way as in the [guide to install & run Jupyter Notebook]({filename}99999958-run-jupyter-from-terminal.md).
 
 ```bash
+cd "$HOME/selenium"
 source .venv/bin/activate
 pip install notebook
 ```
