@@ -48,15 +48,13 @@ class S3Stack(Stack):
         my_bucket = s3.Bucket(
             self,
             id=self.BUCKET_ID,
-            # 👇🏽 Sset the CORS configuration
+            # 👇🏽 Set the CORS configuration
             cors=[
-                {
-                    "allowedMethods": [
-                        s3.HttpMethods.PUT,
-                    ],
-                    "allowedOrigins": ["https://www.example.com"],
-                    "allowedHeaders": ["*"],
-                }
+                s3.CorsRule(
+                    allowed_methods=[s3.HttpMethods.PUT],
+                    allowed_origins=["https://www.example.com"],
+                    allowed_headers=["*"],
+                )
             ],
         )
 ```
@@ -66,7 +64,7 @@ In the above code, we have set the CORS configuration to allow PUT requests from
 
 ## Configure multiple CORS rules
 
-You can configure multiple CORS rules by adding multiple dictionaries to the `cors` property.
+You can configure multiple CORS rules by adding multiple `s3.CorsRule` objects to the `cors` property.
 
 ```python
 # filename: cdk_app/s3_stack.py
@@ -87,21 +85,18 @@ class S3Stack(Stack):
         my_bucket = s3.Bucket(
             self,
             id=self.BUCKET_ID,
-            # 👇🏽 Sset the CORS configuration
+            # 👇🏽 Set the CORS configuration
             cors=[
-                {
-                    "allowedMethods": [
-                        s3.HttpMethods.PUT,
-                    ],
-                    "allowedOrigins": ["https://www.example.com"],
-                    "allowedHeaders": ["*"],
-                },
-                {
-                    "allowedMethods": [
-                        s3.HttpMethods.GET,
-                    ],
-                    "allowedOrigins": ["https://www.example.com"],
-                    "allowedHeaders": ["*"],
-                },
+                s3.CorsRule(
+                    allowed_methods=[s3.HttpMethods.PUT],
+                    allowed_origins=["https://www.example.com"],
+                    allowed_headers=["*"],
+                ),
+                s3.CorsRule(
+                    allowed_methods=[s3.HttpMethods.GET],
+                    allowed_origins=["https://www.example.com"],
+                    allowed_headers=["*"],
+                ),
             ],
         )
+```
