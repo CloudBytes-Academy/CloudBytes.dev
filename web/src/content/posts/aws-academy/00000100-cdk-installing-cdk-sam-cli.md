@@ -34,7 +34,7 @@ The actual CDK project will be written in Python but we will use the CDK CLI to 
 
 ## Install NPM & Node.js
 
-1. [For WSL2 on Windows 10/11 or Linux](#for-wsl2-on-windows-1011)
+1. [For WSL2 on Windows 10/11 or Linux](#for-wsl2-on-windows-1011-or-linux)
 2. [For Windows 10/11](#for-windows-1011)
 3. [For MacOS](#for-macos) 
 

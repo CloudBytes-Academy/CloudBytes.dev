@@ -85,7 +85,7 @@ Next, install the following:
 
 And finally, configure AWS CLI as per below
 
-**Step 6**: [Configure AWS & AWS CLI]({filename}99999984-deploy-serverless-apps-with-aws-sam.md#configuring-aws-aws-cli)
+**Step 6**: [Configure AWS & AWS CLI]({filename}99999984-deploy-serverless-apps-with-aws-sam.md#configuring-aws--aws-cli)
 
 ## Running Chrome Extensions using Selenium in AWS Lambda
 Unlike a [previous guide]({filename}99999983-run-lambda-on-container-sam.md#create-a-new-app) we'll use a manual SAM templates to create a new Lambda app. 

@@ -47,7 +47,7 @@ aws ec2 run-instances \
 
 Hence to create an EC2 instance, we need the following:
 
-1. [Choose AMI ID](#1-choose-ami-id): AMI ID of the image we want to use. In this case, we will use `ami-090fa75af13c156b4`. You can find this in AWS console while launching an instance manually as shown [here](#5-choose-the-ami)
+1. [Choose AMI ID](#1-choose-ami-id): AMI ID of the image we want to use. In this case, we will use `ami-090fa75af13c156b4`. You can find this in AWS console while launching an instance manually as shown [here]({filename}18750100-create-ec2-instance-console.md#5-choose-the-ami)
 2. [Choose Instance Type](#2-choose-instance-type): The instance type that we want to use. In this case, we will use `t2.micro`
 3. [Create Key-Pair](#3-create-key-pair): Create a key pair to use, we will name it `my-key-pair`
 4. [Create Security Group](#4-create-security-group): Create a security group that allows inbound traffic on SSH, HTTP, and HTTPS ports. We will name it `my-web-sg`

@@ -39,7 +39,7 @@ To create an EC2 instance using AWS Management Console, we need to do the follow
 5. [Choose the AMI](#5-choose-the-ami): In this tutorial, we will use the Amazon Linux AMI.
 6. [Choose the instance type](#6-choose-the-instance-type): In this tutorial, we will use t2.micro.
 7. [Choose the key pair](#7-choose-the-key-pair): The key pair that you want to use to log into the instance.
-8. [Choose the Availability Zone / Subnet](#8-choose-the-availability-zone-subnet): In this tutorial, we will use us-east-1a.
+8. [Choose the Availability Zone / Subnet](#8-choose-the-availability-zone--subnet): In this tutorial, we will use us-east-1a.
 9. [Choose the security group](#9-choose-the-security-group): In this tutorial, we will create a new security group that permits SSH access.
 10. [Choose Storage](#10-choose-storage): In this tutorial, we will use an `gp2` volume of 20GB
 11. [Launch the instance](#11-launch-the-instance): Click on the Launch Instance button.

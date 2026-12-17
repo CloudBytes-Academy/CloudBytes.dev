@@ -31,7 +31,7 @@ There are six main steps to migrate a database to Amazon RDS using DMS:
 3. [Create a replication instance](#c-create-a-replication-instance) - This is a managed service that you can use to migrate your data to and from most widely used commercial and open-source databases such as Oracle, PostgreSQL, MySQL, MariaDB, and Amazon Aurora.
 4. [Create source and target endpoints](#d-create-source-and-target-endpoints) - These are the source and target databases that needs to be identified in DMS for migration.
 5. [Create a migration task](#e-create-a-migration-task) - This is the final step where you create a migration task to migrate the data from the source to the target database.
-6. [Execute the migration task](#e-create-a-migration-task) - This is the final step where you execute the migration task to migrate the data from the source to the target database.
+6. [Execute the migration task](#f-execute-the-migration-task) - This is the final step where you execute the migration task to migrate the data from the source to the target database.
 
 Furthermore, we will:
 7. [Test the migration](#g-testing-the-migration) - We will test the migration by connecting to the RDS instance using a MySQL client and check if the data is migrated.

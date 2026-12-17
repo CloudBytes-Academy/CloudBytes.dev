@@ -23,7 +23,7 @@ authorSlug: "rehan-haider"
 
 One of the most vital features Firebase Hosting has is the ability to do **URL Redirects** including 301 redirects. 
 
-If you have a firebase project, you can configure Firebase Hosting following [these steps]({filename}99999992-automate-pelican-firebase-hosting.md#2-create-configure-the-firebase-project).
+If you have a firebase project, you can configure Firebase Hosting following [these steps]({filename}99999992-automate-pelican-firebase-hosting.md#2-create--configure-the-firebase-project).
 
 Then, if you want to redirect a URL `www.example.com/articles/my-brilliant-article` to `www.example.com/post/my-brilliant-post`  you just need to add a directive in `firebase.json` file that was created as part of the above configuration
 
