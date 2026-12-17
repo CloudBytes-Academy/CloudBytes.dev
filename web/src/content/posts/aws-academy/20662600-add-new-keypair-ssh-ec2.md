@@ -31,7 +31,13 @@ Throughout this guide, `<new-username>` is the Linux username you will create fo
 
 The new user runs these steps on their own computer, not on the EC2 instance.
 
-1. Generate a new Ed25519 key pair:
+1. Make sure the `.ssh` folder exists. `ssh-keygen` does not create it when you give it a file name, and someone who has never used SSH may not have it yet:
+
+```bash
+mkdir -p ~/.ssh && chmod 700 ~/.ssh
+```
+
+2. Generate a new Ed25519 key pair:
 
 ```bash
 ssh-keygen -t ed25519 -C "<new-username>" -f ~/.ssh/<new-username>-ec2
@@ -42,7 +48,7 @@ ssh-keygen -t ed25519 -C "<new-username>" -f ~/.ssh/<new-username>-ec2
 - `~/.ssh/<new-username>-ec2` is the private key. It stays on their machine.
 - `~/.ssh/<new-username>-ec2.pub` is the public key. This is the only file they share.
 
-2. Print the public key:
+3. Print the public key:
 
 ```bash
 cat ~/.ssh/<new-username>-ec2.pub
