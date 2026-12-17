@@ -250,7 +250,7 @@ SUBNETS=$(aws ec2 describe-subnets \
 echo $SUBNETS
 ```
 
-You should see a comma-separated list of subnet IDs, e.g. `subnet-e223aebe,subnet-f3fe84fc,subnet-f2129ddc,subnet-0b0a5941,subnet-130e8e74`.
+You should see a comma-separated list of subnet IDs, e.g. `subnet-0123456789abcdef0,subnet-0123456789abcdef1,subnet-0123456789abcdef2`.
 
 Now create the group with a minimum of 1, a maximum of 3, and a desired capacity of 1:
 
@@ -427,25 +427,29 @@ aws cloudwatch get-metric-statistics \
 Change the start and end times to match your own test. `SampleCount` is the number of instances that reported a value for that minute. Here
 is the start of my run, with the times in UTC and the values rounded:
 
-| Minute | Average CPU | Instances reporting | What happened                                                   |
-| ------ | ----------- | ------------------- | --------------------------------------------------------------- |
-| 14:10  | 47%         | 1                   | The script started at 14:09:54, part way through the minute     |
-| 14:11  | 100%        | 1                   |                                                                 |
-| 14:12  | 100%        | 1                   |                                                                 |
-| 14:13  | 100%        | 1                   | Third minute above 50%                                          |
-| 14:14  | 100%        | 1                   | At 14:14:42 AlarmHigh fires, desired capacity goes from 1 to 2  |
-| 14:15  | 98%         | 1                   | The second instance is booting and doesn't report yet           |
-| 14:16  | 50.18%      | 2                   | At 14:16:42 AlarmHigh is still firing, desired goes from 2 to 3 |
-| 14:17  | 33%         | 3                   |                                                                 |
-| 14:18  | 33%         | 3                   | At 14:18:42 AlarmHigh goes back to OK                           |
+| Minute | Average CPU | Instances reporting | What happened                                                  |
+| ------ | ----------- | ------------------- | -------------------------------------------------------------- |
+| 14:10  | 47%         | 1                   | The script started at 14:09:54, part way through the minute    |
+| 14:11  | 100%        | 1                   |                                                                |
+| 14:12  | 100%        | 1                   |                                                                |
+| 14:13  | 100%        | 1                   | Third minute above 50%                                         |
+| 14:14  | 100%        | 1                   | At 14:14:42 AlarmHigh fires, desired capacity goes from 1 to 2 |
+| 14:15  | 98%         | 1                   | The second instance is still booting and doesn't report yet    |
+| 14:16  | 50.18%      | 2                   | At 14:16:42 desired goes from 2 to 3                           |
+| 14:17  | 33%         | 3                   |                                                                |
+| 14:18  | 33%         | 3                   | At 14:18:42 AlarmHigh goes back to OK                          |
 
-Two things stand out:
+Three things stand out:
 
 1. It took about **5 minutes** from the start of the load to the first scale out: CloudWatch needs 3 one-minute values above 50%, and the
    first minute was only partly busy.
-2. With one busy instance out of two, the average should be 50%, which is not above the target. But the first minute with both instances
-   reporting came in at **50.18%**, just over it. Together with the two earlier 100% minutes, that kept AlarmHigh firing, so the policy
-   added a third instance. Only the maximum of 3 stopped it from going further, which is why you should always set a sensible `--max-size`.
+2. The group went to 3 even though, with one busy instance out of two, an average of 50% should have been enough. Notice the lag: the alarm
+   fired at 14:14:42 on the values for 14:11 to 14:13. In the same way, when the policy added the third instance at 14:16:42, the newest
+   value it had was most likely the one for 14:15. In that minute only the first instance reported, at 98%, so to the policy the group of
+   two still looked like it was running at almost 100%. Only the maximum of 3 stopped it from going further, which is why you should always
+   set a sensible `--max-size`.
+3. The first minute with both instances reporting, 14:16, came in at **50.18%**, just over the target. That's why AlarmHigh stayed in
+   `ALARM` until 14:18:42, when the 33% minutes started to count.
 
 You can also check whether the stress script has finished:
 

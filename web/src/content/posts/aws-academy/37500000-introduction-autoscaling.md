@@ -208,7 +208,7 @@ SUBNETS=$(aws ec2 describe-subnets \
 echo $SUBNETS
 ```
 
-You should see a comma-separated list of subnet IDs, e.g. `subnet-e223aebe,subnet-f3fe84fc,subnet-f2129ddc,subnet-0b0a5941,subnet-130e8e74`.
+You should see a comma-separated list of subnet IDs, e.g. `subnet-0123456789abcdef0,subnet-0123456789abcdef1,subnet-0123456789abcdef2`.
 
 #### Step 3: Create the Auto Scaling group
 
