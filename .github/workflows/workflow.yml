@@ -12,6 +12,13 @@ on:
       - ".devcontainer/**"
       - ".vscode/**"
 
+# One Deploy run at a time, in push order. A newer push waits for the run in
+# progress instead of cancelling it, so no run is stopped between its Firebase
+# deploy and its Algolia update. GitHub keeps only the newest waiting run.
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
 jobs:
   build:
     name: Build
@@ -36,12 +43,6 @@ jobs:
       - name: Run tests (Vitest)
         working-directory: web
         run: npm test
-
-      - name: Update Algolia index
-        working-directory: web
-        env:
-          ALGOLIA_ADMIN_API_KEY: "${{ secrets.ALGOLIA_ADMIN_API_KEY }}"
-        run: node scripts/algolia-index.mjs
 
       - name: Upload the Build Files
         uses: actions/upload-artifact@v4
@@ -72,3 +73,27 @@ jobs:
           firebaseServiceAccount: "${{ secrets.FIREBASE_SERVICE_ACCOUNT_CLOUDBYTES_PROD }}"
           channelId: live
           projectId: cloudbytes-prod
+  index:
+    name: Update search index
+    # Runs only after the Firebase deploy succeeds. Checks out the same commit
+    # (github.sha) as the build job, so search matches the deployed site.
+    needs: [deploy]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: web/package-lock.json
+
+      - name: Install dependencies
+        working-directory: web
+        run: npm ci
+
+      - name: Update Algolia index
+        working-directory: web
+        env:
+          ALGOLIA_ADMIN_API_KEY: "${{ secrets.ALGOLIA_ADMIN_API_KEY }}"
+        run: node scripts/algolia-index.mjs
