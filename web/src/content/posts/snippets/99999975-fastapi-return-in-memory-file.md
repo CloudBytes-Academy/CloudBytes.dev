@@ -93,8 +93,8 @@ def image_filter(img: UploadFile = File(...)):
     return StreamingResponse(filtered_image, media_type="image/jpeg")
 ```
 
-The `convert("RGB")` call matters when someone uploads a PNG or a GIF. Without it, PIL raises an error for palette images and for images
-with transparency, because JPEG supports neither.
+The `convert("RGB")` call matters when someone uploads a PNG or a GIF. Without it, PIL can't apply the blur filter to palette images, and
+can't save images with transparency as JPEG.
 
 As the whole image is already in memory, you could also return it in one go with a plain `Response` instead of streaming it. Import
 `Response` from `fastapi.responses` and change the last line to
