@@ -2,6 +2,7 @@
 title: "How to Import Stack Output from another stack"
 description: "A guide to importing Stack Outputs and using them as Cross Stack references"
 pubDate: "2023-10-27"
+updatedDate: "2026-12-17"
 category: "AWS Academy"
 categorySlug: "aws-academy"
 slug: "how-to-import-stack-output-from-another-stack"
@@ -19,19 +20,22 @@ authorSlug: "rehan-haider"
 series: "AWS CDK"
 seriesIndex: 80
 ---
-In the previous article, I explained how to export data from a stack using Outputs. Outputs are a way to export specific values from a stack. These values can be anything: an S3 bucket name, a database connection string, or even a computed value. 
+
+In the previous article, I explained how to export data from a stack using Outputs. Outputs are a way to export specific values from a
+stack. These values can be anything: an S3 bucket name, a database connection string, or even a computed value.
 
 Output can be imported by another stack as a reference helping you access resources created in another stack.
 
 ## How to import an Output in CDK?
 
-While printing the outputs is useful, the real power of Outputs is when you use them in other stacks. 
+While printing the outputs is useful, the real power of Outputs is when you use them in other stacks.
 
 We need to use the `Fn.import_value` function to import the value of an Output. This function is available in the `aws_cdk` module.
 
-
 ### Export the Output
-Let's first create the S3 bucket stack from the previous article. Create a new file called `cdk_app/s3_stack.py` and add the following code to it:
+
+Let's first create the S3 bucket stack from the previous article. Create a new file called `cdk_app/s3_stack.py` and add the following code
+to it:
 
 ```python
 # filename: cdk_app/s3_stack.py
@@ -59,10 +63,10 @@ class S3Stack(Stack):
 
 In the above example, we are creating an S3 bucket and then exporting its ARN as an Output.
 
-
 ### Import the Output
 
-Now, let's create a new stack that will import the S3 bucket ARN. Create a new file called `cdk_app/lambda_stack.py` and add the following code to it:
+Now, let's create a new stack that will import the S3 bucket ARN. Create a new file called `cdk_app/lambda_stack.py` and add the following
+code to it:
 
 ```python
 # cdk_app/lambda_stack.py
@@ -84,22 +88,24 @@ class LambdaStack(Stack):
 
         bucket_arn = Fn.import_value("MyS3BucketARN")
 
-        myBucket = s3.Bucket.from_bucket_arn(self, id="MyImportedBucket", bucket_arn)
+        myBucket = s3.Bucket.from_bucket_arn(self, "MyImportedBucket", bucket_arn)
 
         _lambda.Function(
             self,
             id="MyLambdaFn",
             # 👇🏽 Pass the bucket name as an environment variable
-            environment={"BUCKET_NAME": myBucket.bucket_name}, 
-            runtime=_lambda.Runtime.PYTHON_3_10,
-            code=_lambda.Code.from_asset("./"), # 👈🏽 Use the current directory as the source
+            environment={"BUCKET_NAME": myBucket.bucket_name},
+            runtime=_lambda.Runtime.PYTHON_3_14,
+            code=_lambda.Code.from_asset("cdk_app/lambda"), # 👈🏽 The directory that contains index.py
             handler="index.main", # 👈🏽 Filename is index.py and the function is called main
         )
 ```
 
-In the above example, we imported the S3 bucket ARN using the `Fn.import_value` method. We then used the `from_bucket_arn` method to create a reference to the S3 bucket.
+In the above example, we imported the S3 bucket ARN using the `Fn.import_value` method. We then used the `from_bucket_arn` method to create
+a reference to the S3 bucket.
 
-We then created a Lambda function and passed the bucket name as an environment variable.
+We then created a Lambda function and passed the bucket name as an environment variable. `Code.from_asset` points at the `cdk_app/lambda`
+directory, so only the function code is packaged. The path is relative to the project root, where you run `cdk deploy`.
 
 Now we create the Lambda function in the `cdk_app/lambda/index.py` file:
 
@@ -118,7 +124,6 @@ def main(event, context):
         "body": bucket_name,
     }
 ```
-
 
 ### Deploy the stacks
 
@@ -140,17 +145,19 @@ s3_stack = S3Stack(app, "S3Stack")
 lambda_stack = LambdaStack(app, "LambdaStack")
 
 # 👇🏽 Add the dependency to ensure S3Stack is deployed first
-lambda_stack.add_dependency(s3_stack)
+lambda_stack.add_stack_dependency(s3_stack)
 
 app.synth()
 ```
 
-Note that we have added a dependency between the two stacks. This is because the Lambda function depends on the S3 bucket so we need to ensure that the S3 bucket is deployed first.
+Note that we have added a dependency between the two stacks with `add_stack_dependency`. This is because the Lambda function depends on the
+S3 bucket so we need to ensure that the S3 bucket is deployed first. `add_stack_dependency` needs `aws-cdk-lib` 2.262.0 or later. On older
+versions, use `add_dependency`, which it replaces.
 
 Now, run `cdk deploy --all` to deploy the stacks.
 
-
 ### Testing the stacks
+
 Go to the AWS Console and run the Lambda function. You will see the following output:
 
 ![Lambda function output](/images/50000080-01-lambda-read-output.png)
