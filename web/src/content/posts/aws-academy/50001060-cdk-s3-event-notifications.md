@@ -2,6 +2,7 @@
 title: "Configure event notifications using S3 buckets notifications"
 description: "Guide to configure bucket notifications for S3 buckets using CDK"
 pubDate: "2023-11-04"
+updatedDate: "2026-12-17"
 category: "AWS Academy"
 categorySlug: "aws-academy"
 slug: "configure-event-notifications-using-s3-buckets-notifications"
@@ -72,7 +73,7 @@ We will create a simple Lambda function that will be triggered when an object is
         my_lambda_fn = _lambda.Function(
             self,
             id="MyLambda",
-            runtime=_lambda.Runtime.PYTHON_3_7,
+            runtime=_lambda.Runtime.PYTHON_3_14,
             code=_lambda.Code.from_inline("def main(event, context):\n\tprint('File Uploaded')"),
             handler="index.main",
         )
@@ -80,11 +81,11 @@ We will create a simple Lambda function that will be triggered when an object is
 
 ### Create the S3 bucket notification
 
-We use the `add_event_notifications` method of the `Bucket` construct to create the notification. This method takes three parameters:
+We use the `add_event_notification` method of the `Bucket` construct to create the notification. This method takes two arguments, followed by any number of optional filters:
 
 1. `event`: The type of event that will trigger the notification. We will use `s3.EventType.OBJECT_CREATED` to trigger the notification when an object is created in the bucket.
-2. `destination`: The destination of the notification. We will use the Lambda function we created earlier as the destination.
-3. `filters`: The filters to apply to the notification. We can use this to specify the `prefix` and `suffix` of the object key that will trigger the notification. E.g. if all objects are being stored in a folder named `images` we can use `prefix="images/"` to trigger the notification.
+2. `dest`: The destination of the notification. We will use the Lambda function we created earlier as the destination.
+3. `*filters`: Zero or more `s3.NotificationKeyFilter` objects, passed as extra positional arguments. Each filter specifies the `prefix` and/or `suffix` of the object key that will trigger the notification. E.g. if all objects are being stored in a folder named `images` we can pass `s3.NotificationKeyFilter(prefix="images/")` to trigger the notification.
 
 ```python
         # 👇🏽 Create the S3 bucket notification
@@ -130,7 +131,7 @@ class S3Stack(Stack):
         my_lambda_fn = _lambda.Function(
             self,
             id="MyLambda",
-            runtime=_lambda.Runtime.PYTHON_3_7,
+            runtime=_lambda.Runtime.PYTHON_3_14,
             code=_lambda.Code.from_inline("def main(event, context):\n\tprint('File Uploaded')"),
             handler="index.main",
         )
@@ -169,8 +170,7 @@ Let's say we wanted to configure a filter wheere if a new object is created in `
             s3.EventType.OBJECT_CREATED, # 👈🏽 Trigger the notification when an object is created
             s3n.LambdaDestination(my_lambda_fn), # 👈🏽 Use the Lambda function as the destination
             # 👇🏽 Add a prefix and suffix to the notification
-            prefix="uploads/",
-            suffix=".png",
+            s3.NotificationKeyFilter(prefix="uploads/", suffix=".png"),
         )
 ```
 
@@ -178,4 +178,4 @@ Let's say we wanted to configure a filter wheere if a new object is created in `
 
 While both are acceptable ways to configure notifications for S3 buckets, I personally prefer using EventBridge as it provides more flexibility.
 
-Also, Bucket Notification are configured as a workaround and you would notice in the AWS console that the notification is configured using a Lambda to configure the S3. This is because S3 bucket notifications are not natively supported by CDK. CDK uses a Lambda function to configure the S3 bucket notification.
+Also, you would notice in the AWS console that the bucket notification is configured by an extra Lambda function in your stack. CDK sets up bucket notifications through a custom resource (`Custom::S3BucketNotifications`) backed by a Lambda function called `BucketNotificationsHandler`. This is a design choice rather than a missing feature: using a custom resource lets CDK configure notifications on buckets it imports as well as on buckets it creates.
