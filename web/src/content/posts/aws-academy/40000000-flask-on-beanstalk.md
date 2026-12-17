@@ -212,7 +212,7 @@ a) First you need to create an options file. Create a new file named `options.tx
 ]
 ```
 
-This tells Elastic Beanstalk to launch the instances with the instance profile you created in step 5.
+This tells Elastic Beanstalk to launch the instances with the `aws-elasticbeanstalk-ec2-role` instance profile from step 5.
 
 b) Next, pick the platform (solution stack) to run on. List the Amazon Linux 2023 Python platforms available in your region.
 
@@ -342,7 +342,7 @@ To check if there are any applications left, run the following command.
 aws elasticbeanstalk describe-applications
 ```
 
-Until the environment has terminated, `flask-app` is still listed. Once it's gone, you will see an empty list:
+Until the environment has terminated, `flask-app` is still listed. Once it's gone, `flask-app` no longer appears. If you have no other Elastic Beanstalk applications in the region, you will see an empty list:
 
 ```
 {
