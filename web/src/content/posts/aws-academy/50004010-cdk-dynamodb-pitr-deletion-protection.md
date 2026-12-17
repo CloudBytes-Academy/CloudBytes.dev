@@ -245,8 +245,8 @@ This time CloudFormation deletes the table along with the stack.
 ### Option 2: You already destroyed the stack
 
 If you already ran `cdk destroy` while the table had `RemovalPolicy.RETAIN`, the table is now orphaned. Do not try to clean it up by running
-`cdk deploy` and `cdk destroy` again. That creates a new table with a different generated name and deletes the new one, while the orphaned
-table stays behind and keeps billing.
+`cdk deploy` and `cdk destroy` again. The deploy creates a new table with a different generated name, and destroying the stack only acts
+on that new table. The orphaned table stays behind and keeps billing.
 
 Delete the orphaned table with the AWS CLI instead. The stack outputs are gone with the stack, so find the table name first:
 
