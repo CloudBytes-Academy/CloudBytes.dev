@@ -2,6 +2,7 @@
 title: "Running Lambda Functions in a VPC with AWS CDK in Python"
 description: "Running Lambda Functions in a VPC with AWS CDK in Python"
 pubDate: "2025-03-24"
+updatedDate: "2026-12-17"
 category: "AWS Academy"
 categorySlug: "aws-academy"
 slug: "running-lambda-functions-in-a-vpc-with-aws-cdk-in-python"
@@ -34,6 +35,15 @@ This article will show you how to create a lambda function that is running in a 
 1. Ensure that you have [AWS CDK and SAM CLI installed]({filename}00000100-cdk-installing-cdk-sam-cli.md). 
 2. If needed [create a new CDK application]({filename}50000020-cdk-new-app.md).
 3. We need a VPC with private subnet. You can follow this [article]({filename}50003000-cdk-vpc-3-tier.md) to create a VPC with private subnet.
+4. Install [Docker](https://docs.docker.com/get-started/get-docker/) and keep it running. `PythonFunction` installs the function's dependencies inside a Docker container when you run `cdk synth` or `cdk deploy`.
+5. Install the `aws-cdk.aws-lambda-python-alpha` module. It is still an alpha module, so its version must match the version of `aws-cdk-lib` used by your CDK app, with an `a0` suffix. Check the `aws-cdk-lib` version using `pip show aws-cdk-lib`. E.g. if it shows `Version: 2.279.0`, pin `aws-cdk-lib` to that version in the `requirements.txt` file in the root of the CDK app, add `aws-cdk.aws-lambda-python-alpha==2.279.0a0`, and install them using `pip install -r requirements.txt`:
+
+```text
+# filename: requirements.txt
+aws-cdk-lib==2.279.0
+constructs>=10.5.0,<11.0.0
+aws-cdk.aws-lambda-python-alpha==2.279.0a0
+```
 
 
 
@@ -41,7 +51,16 @@ This article will show you how to create a lambda function that is running in a 
 
 Before we create a Lambda function, we need appropriate VPC and subnets. If you need to create a VPC, you can follow this [article]({filename}50003000-cdk-vpc-3-tier.md) to create a VPC with private subnet.
 
-We will create the lambda function in the private subnet of the VPC. The following code creates a Lambda function in a VPC. 
+We will create the lambda function in the private subnet of the VPC. If you don't have the function code yet, create a simple handler in the `cdk_app/fn/index.py` file:
+
+```python
+# filename: cdk_app/fn/index.py
+
+def handler(event, context):
+    return {"statusCode": 200, "body": "Hello from a VPC!"}
+```
+
+The following code creates a Lambda function in a VPC.
 
 ```python
 # filename: cdk_app/my_stack.py
@@ -88,13 +107,46 @@ class MyStack(Stack):
 
 
 ### Explanation
-- **VPC**: We are using the `from_lookup` method to get the VPC by its ID. This allows us to reference an existing VPC in your AWS account.
+- **VPC**: We are using the `from_lookup` method to get the VPC by its ID. This allows us to reference an existing VPC in your AWS account. CDK looks up the VPC in your AWS account when you run `cdk synth`, so the stack needs an explicit environment, as shown in the next section.
 - **Subnet**: We are using the `from_subnet_id` method to get the subnet by its ID. This allows us to reference an existing subnet in your AWS account.
 - **Lambda Function**: We are using the `PythonFunction` construct to create a Lambda function. The `vpc` parameter specifies the VPC in which the Lambda function will run, and the `vpc_subnets` parameter specifies the subnets in which the Lambda function will run.
 - **Entry**: The `entry` parameter specifies the directory where the Lambda function code is located. In this case, it is in the `cdk_app/fn` directory.
 - **Runtime**: The `runtime` parameter specifies the runtime environment for the Lambda function. In this case, it is Python 3.12.
 - **Index**: The `index` parameter specifies the name of the file that contains the Lambda function code. In this case, it is `index.py`.
 - **Handler**: The `handler` parameter specifies the name of the function that will be called when the Lambda function is invoked. In this case, it is `handler`.
+
+## Set the stack environment
+
+`Vpc.from_lookup` needs to know which AWS account and region to search for the VPC. If the stack does not have an `env`, `cdk synth` fails with an error like:
+
+```text
+Cannot retrieve value from context provider vpc-provider since account/region are not specified at the stack level.
+```
+
+So, set the `env` of the stack in the `app.py` file to the account and region where your VPC exists:
+
+```python
+# filename: app.py
+import aws_cdk as cdk
+
+from cdk_app.my_stack import MyStack
+
+app = cdk.App()
+my_stack = MyStack(
+    app,
+    "MyStack",
+    # 👇🏽 Enter the account and region where the VPC exists
+    env=cdk.Environment(account="123456789012", region="us-east-1"),
+)
+
+app.synth()
+```
+
+You can read more about environments in [using multiple environments with CDK]({filename}50000100-cdk-using-different-profiles.md).
+
+CDK saves the result of the lookup in the `cdk.context.json` file, so later runs of `cdk synth` don't need to query your account again.
+
+## Deploy the stack
 
 You can deploy the stack using the following command:
 
