@@ -55,6 +55,17 @@ export async function resolvePostAuthor(opts: {
     };
 }
 
+/**
+ * True when content is by anyone other than the site owner. Content is the
+ * owner's only when `authorSlug` is the owner's slug, or when there is no
+ * `authorSlug` and the author name is missing or is the owner's name, so a
+ * guest post that forgets `authorSlug` still counts as a guest post.
+ */
+export function isGuestAuthor(opts: { authorName?: string; authorSlug?: string }): boolean {
+    if (opts.authorSlug) return opts.authorSlug !== DEFAULT_AUTHOR.slug;
+    return Boolean(opts.authorName) && opts.authorName !== DEFAULT_AUTHOR.name;
+}
+
 export function entryToArticleAuthor(entry: AuthorEntry): ArticleAuthor {
     return {
         name: entry.data.name,

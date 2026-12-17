@@ -15,7 +15,7 @@ import {
     buildGraph,
     buildHowTo,
 } from "../lib/seo";
-import { resolvePostAuthor } from "../lib/authors";
+import { isGuestAuthor, resolvePostAuthor } from "../lib/authors";
 import { pathToSlug } from "../lib/og/manifest";
 
 type NavLink = { title: string; href: string };
@@ -129,6 +129,10 @@ const jsonLd = [buildGraph(articleNodes)];
 
 const layoutImage = heroImage ?? undefined;
 const layoutImageAlt = heroImageAlt ?? title;
+
+// Marks a guest post's article so the guest-links-nofollow integration makes
+// its external links nofollow after the build.
+const isGuest = isGuestAuthor({ authorName: author, authorSlug });
 ---
 
 <Layout
@@ -147,7 +151,7 @@ const layoutImageAlt = heroImageAlt ?? title;
     articleTags={tags}
     jsonLd={jsonLd}
 >
-    <article class="content-article">
+    <article class="content-article" data-guest-content={isGuest ? "" : undefined}>
         {breadcrumbs.length ? <Breadcrumbs items={breadcrumbs} class="mb-4" /> : null}
         <h1 class="article-title" data-speakable>{title}</h1>
 

@@ -3,14 +3,14 @@ import { render } from "astro:content";
 import ArticleCard from "../../../components/ArticleCard.astro";
 import Pagination from "../../../components/Pagination.astro";
 import Page from "../../../layouts/Page.astro";
-import { DEFAULT_AUTHOR, SITE_TITLE } from "../../../consts";
+import { SITE_TITLE } from "../../../consts";
 import {
     buildGraph,
     buildItemList,
     buildPerson,
     buildProfilePage,
 } from "../../../lib/seo";
-import { entryToArticleAuthor, findAuthorBySlug } from "../../../lib/authors";
+import { entryToArticleAuthor, findAuthorBySlug, isGuestAuthor } from "../../../lib/authors";
 import { getAllPosts, getPostHref, getUniqueAuthors, paginate } from "../../../utils/posts";
 
 export async function getStaticPaths() {
@@ -50,8 +50,9 @@ const jsonLd = [
 
 const Bio = authorEntry ? (await render(authorEntry)).Content : null;
 
-// Guest authors' profile links must not pass search ranking.
-const profileLinkRel = author.slug === DEFAULT_AUTHOR.slug ? "noopener me" : "noopener me nofollow";
+// Marks a guest author's bio and profile links so the guest-links-nofollow
+// integration makes their external links nofollow after the build.
+const isGuest = isGuestAuthor({ authorName: author.name, authorSlug: author.slug });
 ---
 
 <Page
@@ -63,7 +64,7 @@ const profileLinkRel = author.slug === DEFAULT_AUTHOR.slug ? "noopener me" : "no
     jsonLd={jsonLd}
 >
     {authorEntry && (
-        <section class="box mb-2">
+        <section class="box mb-2" data-guest-content={isGuest ? "" : undefined}>
             <div class="box-content">
                 {authorEntry.data.bio && (
                     <p class="text-base-content/80 leading-relaxed">{authorEntry.data.bio}</p>
@@ -79,7 +80,7 @@ const profileLinkRel = author.slug === DEFAULT_AUTHOR.slug ? "noopener me" : "no
                         {authorEntry.data.sameAs.map((url) => {
                             const host = new URL(url).hostname.replace(/^www\./, "");
                             return (
-                                <a class="badge badge-outline border-base-300 text-base-content/80 no-underline hover:border-primary/60 hover:text-primary" href={url} target="_blank" rel={profileLinkRel}>
+                                <a class="badge badge-outline border-base-300 text-base-content/80 no-underline hover:border-primary/60 hover:text-primary" href={url} target="_blank" rel="noopener me">
                                     {host}
                                 </a>
                             );

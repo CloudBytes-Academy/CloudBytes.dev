@@ -8,8 +8,7 @@ import { remarkCodeBlockMeta } from "./src/utils/remark/codeBlockMeta.mjs";
 import { remarkStripPelicanToc } from "./src/utils/remark/stripPelicanToc.mjs";
 import { remarkRewritePelicanFilenameLinks } from "./src/utils/remark/rewritePelicanFilenameLinks.mjs";
 import { rehypePelicanAdmonitions } from "./src/utils/rehype/pelicanAdmonitions.mjs";
-import { rehypeGuestLinksNofollow } from "./src/utils/rehype/guestLinksNofollow.mjs";
-import { DEFAULT_AUTHOR } from "./src/consts";
+import { guestLinksNofollow } from "./src/integrations/guestLinksNofollow.mjs";
 import { buildLastModMap, sitemapFilter, sitemapSerialize } from "./src/utils/sitemap.mjs";
 
 import tailwindcss from "@tailwindcss/vite";
@@ -44,6 +43,9 @@ export default defineConfig({
                 forward: ["dataLayer.push"],
             },
         }),
+        // Runs on the final HTML after the build: external links in guest
+        // content become nofollow however they were written.
+        guestLinksNofollow(),
     ],
 
     markdown: {
@@ -52,7 +54,7 @@ export default defineConfig({
         // compatibility plugins below still apply.
         processor: unified({
             remarkPlugins: [remarkStripPelicanToc, remarkCodeBlockMeta, remarkRewritePelicanFilenameLinks],
-            rehypePlugins: [rehypePelicanAdmonitions, [rehypeGuestLinksNofollow, { owner: DEFAULT_AUTHOR }]],
+            rehypePlugins: [rehypePelicanAdmonitions],
         }),
     },
 
