@@ -2,6 +2,7 @@
 title: "Create a Python virtual environment using venv"
 description: "A quick guide to why you need a virtual environment, how to create, activate and manage"
 pubDate: "2021-07-04"
+updatedDate: "2026-12-17"
 category: "Snippets"
 categorySlug: "snippets"
 slug: "create-a-python-virtual-environment-using-venv"
@@ -20,11 +21,11 @@ Python is the most popular programming language in the world. It Developers love
 
 ![XKCD - Python](https://imgs.xkcd.com/comics/python.png)
 
-These packages or libraries can also depend on other packages, e.g. a very popular library used by data science professionals, [Pandas](https://pandas.pydata.org/), uses and builds on top of 3 other packages, Numpy, python-dateutil, and pytz. 
+These packages or libraries can also depend on other packages, e.g. a very popular library used by data science professionals, [Pandas](https://pandas.pydata.org/), uses and builds on top of 2 other packages, NumPy and python-dateutil (plus tzdata on Windows).
 
 ## The problem
 
-But this diversity could also create problems for developers due to conflicts in the dependencies of multiple libraries, e.g. installing Pandas ends up installing 10+ other packages due. This could also cause conflicts between versions of dependencies. 
+But this diversity could also create problems for developers due to conflicts in the dependencies of multiple libraries, e.g. on Linux, `pip install pandas` installs pandas plus numpy, python-dateutil and tzdata, which python-dateutil needs. Each of these has its own version requirements, so two libraries that need different versions of the same dependency can conflict.
 
 ## Python Virtual Environment
 
@@ -40,7 +41,9 @@ Navigate to the folder that you want to place the virtual environment in and run
 python3 -m venv new-env
 ```
 
-> `venv` is the recommended module for managing virtual environments now and `virtualenv` has been deprecated by Python 
+> On Debian and Ubuntu, `venv` needs the `python3-venv` package. If the command above fails with `ensurepip is not available`, install it by running `sudo apt install python3-venv` and run the command again.
+
+> `venv` is part of the Python standard library and is the recommended way to create virtual environments. [`virtualenv`](https://virtualenv.pypa.io/) is a separate, actively maintained tool from the Python Packaging Authority that offers a few extra features. What Python deprecated was the old `pyvenv` script, which was removed in Python 3.8.
 
 This will create folder named `new-env` and place the virtual environment inside it including the Python interpreter, the standard library along with other supporting files. 
 
