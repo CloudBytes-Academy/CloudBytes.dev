@@ -101,6 +101,12 @@ sudo chmod 700 /home/<new-username>/.ssh
 sudo chmod 600 /home/<new-username>/.ssh/authorized_keys
 ```
 
+## Allow the new user's IP address
+
+If the instance's security group only allows SSH from your own IP address, e.g. because you chose `My IP` as the source as in the [console guide]({filename}18750100-create-ec2-instance-console.md#9-choose-the-security-group), the new user's connection will time out. If it allows SSH from anywhere (`0.0.0.0/0`), you can skip this step.
+
+Ask the new user for their public IP address. They can see it by opening [https://checkip.amazonaws.com](https://checkip.amazonaws.com) in their browser. Then, in the EC2 console, open the instance's security group and edit its inbound rules. Choose **Add rule**, set the type to `SSH` and the source to their IP address followed by `/32` (e.g. `203.0.113.25/32`), and choose **Save rules**.
+
 ## Login as the new user
 
 The new user can now login from their own machine using their private key:
