@@ -321,10 +321,16 @@ Deleted successfully
 
 Your app is deleted, but `sam delete` leaves two things behind:
 
-1. The templates that SAM uploaded to its managed S3 bucket, which is what the warning is about. There are two: one under `selenium/` for your app and one at the top of the bucket for the ECR companion stack. To find them, run the below command with the bucket name shown as **Managed S3 bucket** during the deploy, then delete them with `aws s3 rm s3://<bucket-name>/<key>`.
+1. The templates that SAM uploaded to its managed S3 bucket, which is what the warning is about. There are two: one under `selenium/` for your app and one at the top of the bucket for the ECR companion stack. The bucket has versioning turned on, so list the object versions, using the bucket name shown as **Managed S3 bucket** during the deploy:
 
     ```bash
-    aws s3 ls s3://<bucket-name> --recursive
+    aws s3api list-object-versions --bucket <bucket-name> --query 'Versions[].[Key,VersionId]' --output text
+    ```
+
+    Then delete each of your app's templates by its key and version ID:
+
+    ```bash
+    aws s3api delete-object --bucket <bucket-name> --key <key> --version-id <version-id>
     ```
 
 2. The CloudWatch log group of the function, `/aws/lambda/selenium-HelloWorldFunction-<random-suffix>`. You can delete it from the CloudWatch console or with `aws logs delete-log-group --log-group-name <log-group-name>`.
