@@ -2,6 +2,7 @@
 title: "Add a Table of Contents using Markdown in Pelican"
 description: "A guide to customising Markdown to add table of contents in Python Pelican"
 pubDate: "2021-07-18"
+updatedDate: "2026-12-17"
 category: "Snippets"
 categorySlug: "snippets"
 slug: "add-a-table-of-contents-using-markdown-in-pelican"
@@ -60,23 +61,22 @@ After adding `[TOC]` in your markdown document, it is replaced by the nested lis
 # 1 Main header
 Content under main header
 ## 1.1 Secondary header
-COntent under secondary header
+Content under secondary header
 ```
 
 will be replaced by 
 
 ```html
-<div class="toc">
-  <ul>
-    <li><a href="#1-main-header">1 Main header</a></li>
-      <ul>
-        <li><a href="#11-secondary-header">1.1 Secondary header</a></li>
-      </ul>
-  </ul>
+<div class="toc"><span class="toctitle">Table of Contents</span><ul>
+<li><a href="#1-main-header">1 Main header</a><ul>
+<li><a href="#11-secondary-header">1.1 Secondary header</a></li>
+</ul>
+</li>
+</ul>
 </div>
-<h1 id="1-main-header">Header 1</h1>
+<h1 id="1-main-header">1 Main header</h1>
 <p>Content under main header</p>
-<h2 id="11-secondary-header">Header 2</h2>
+<h2 id="11-secondary-header">1.1 Secondary header</h2>
 <p>Content under secondary header</p>
 ```
 

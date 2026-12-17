@@ -2,6 +2,7 @@
 title: "Beginner's guide to installing Pelican in a Container"
 description: "Step by step guide on how to install and configure Pelican in a Docker Container for development for developement os static websites following Jamstack architecture"
 pubDate: "2021-07-13"
+updatedDate: "2026-12-17"
 category: "Snippets"
 categorySlug: "snippets"
 slug: "beginners-guide-to-installing-pelican-in-a-container"
@@ -28,29 +29,36 @@ e. It is actively maintained by close to 400 contributors
 First create your GitHub repository that will host the codebase. Then
 
 1. Fire up VSCode and press `Shift+Ctrl+P` to bring up the command palette. <br>
-2. Search for *"Clone Repository in Container Volume"*, then follow the steps to select the repository you want to clone. <br>
-3. When asked to choose a container configuration, select *"Show all definition"* and search for Python 3, <br>
-4. then select Python 3.9 from the dropdown. <br>
-5. `[OPTIONAL]` Also, choose to install NodeJS as well by selecting the checkbox when promtpted. 
+2. Run *"Dev Containers: Clone Repository in Container Volume..."*, then follow the steps to select the repository you want to clone. <br>
+3. When asked to pick a starting point, search the list of Dev Container Templates for *"Python 3"*, <br>
+4. then choose `3.13-trixie` as the Python version. Any 3.13 or later version works; Pelican 4.12 needs Python 3.11 or later. <br>
+5. `[OPTIONAL]` Add Node.js through the *"Node.js (via nvm), yarn and pnpm"* Dev Container Feature. Run *"Dev Containers: Configure Container Features"* and select it, or add it to `devcontainer.json` yourself and run *"Dev Containers: Rebuild Container"*:
 
-> While we don't need NodeJS for Pelican, you will need NPM (which gets installed together as a bundle) in future to work directly with Firebase. However, this is an optional step and not required for this tutorial. 
+```json
+"features": {
+    "ghcr.io/devcontainers/features/node:2": {}
+}
+```
 
-If the container was created you would see a folder named `.devcontainer` created in VSCode explorer pane. This folder contains two files, a `Dockerfile` that contains the configuration of your docker and a `.devcontainer.json` that stores the preferences for the VSCode workspace you're in currently. 
+> While we don't need Node.js for Pelican, you will need NPM (which gets installed together as a bundle) in future to work directly with Firebase. However, this is an optional step and not required for this tutorial. 
+
+Once the container is created you will see a folder named `.devcontainer` in the VSCode explorer pane. It contains a single file, `devcontainer.json`, which tells VSCode which container image to use (its tag carries the Python version you picked) and holds any Features you add, plus commented-out examples of other settings such as forwarded ports. There is no `Dockerfile`, because the Python 3 template uses a prebuilt image (`mcr.microsoft.com/devcontainers/python`). 
 
 You should now have a devcontainer configured. 
 
 Open the VSCode terminal, you will notice you're inside a Linux machine. To verify, run
 ```bash
-cat /etc/*-release
+cat /etc/os-release
 ```
 
 This will display something similar to the below
 ```bash
-PRETTY_NAME="Debian GNU/Linux 10 (buster)"
+PRETTY_NAME="Debian GNU/Linux 13 (trixie)"
 NAME="Debian GNU/Linux"
-VERSION_ID="10"
-VERSION="10 (buster)"
-VERSION_CODENAME=buster
+VERSION_ID="13"
+VERSION="13 (trixie)"
+VERSION_CODENAME=trixie
+DEBIAN_VERSION_FULL=13.7
 ID=debian
 HOME_URL="https://www.debian.org/"
 SUPPORT_URL="https://www.debian.org/support"
