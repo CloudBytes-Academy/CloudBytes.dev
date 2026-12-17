@@ -3,7 +3,7 @@ import { render } from "astro:content";
 import ArticleCard from "../../../components/ArticleCard.astro";
 import Pagination from "../../../components/Pagination.astro";
 import Page from "../../../layouts/Page.astro";
-import { SITE_TITLE } from "../../../consts";
+import { DEFAULT_AUTHOR, SITE_TITLE } from "../../../consts";
 import {
     buildGraph,
     buildItemList,
@@ -49,6 +49,9 @@ const jsonLd = [
 ];
 
 const Bio = authorEntry ? (await render(authorEntry)).Content : null;
+
+// Guest authors' profile links must not pass search ranking.
+const profileLinkRel = author.slug === DEFAULT_AUTHOR.slug ? "noopener me" : "noopener me nofollow";
 ---
 
 <Page
@@ -76,7 +79,7 @@ const Bio = authorEntry ? (await render(authorEntry)).Content : null;
                         {authorEntry.data.sameAs.map((url) => {
                             const host = new URL(url).hostname.replace(/^www\./, "");
                             return (
-                                <a class="badge badge-outline border-base-300 text-base-content/80 no-underline hover:border-primary/60 hover:text-primary" href={url} target="_blank" rel="noopener me">
+                                <a class="badge badge-outline border-base-300 text-base-content/80 no-underline hover:border-primary/60 hover:text-primary" href={url} target="_blank" rel={profileLinkRel}>
                                     {host}
                                 </a>
                             );
