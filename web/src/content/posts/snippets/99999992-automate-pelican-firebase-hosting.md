@@ -51,10 +51,7 @@ We will use the following setup & automation to automate the deployment process.
 ![pelican ci cd](/images/99999992-pelican-ci-cd.png)
 
 ## 1. Setting up Pelican 
-Use the instructions in [this guide on how to install Pelican in a VSCode devcontainer]({filename}99999993-install-pelican-in-devcontainer.md) and create a small blog. Two changes to that guide:
-
-- When it asks you to pick a Python version, choose Python 3.13 instead of 3.9. Current Pelican needs Python 3.11 or later, and the workflow in this guide builds with Python 3.13.
-- Add Node.js to the container, which that guide marks as optional. The Firebase CLI needs Node.js 22 or later.
+Use the instructions in [this guide on how to install Pelican in a VSCode devcontainer]({filename}99999993-install-pelican-in-devcontainer.md) and create a small blog. Pick Python 3.13 for the container, as that guide does, because the workflow in this guide builds with Python 3.13. Also add Node.js, which that guide marks as optional: the Firebase CLI needs Node.js 22 or later.
 
 Then capture your dependencies by running
 

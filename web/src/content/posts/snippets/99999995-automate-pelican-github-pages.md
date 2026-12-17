@@ -44,11 +44,11 @@ Here's what we will do, we will setup a VSCode *devcontainer*, install Pelican, 
 
 To begin, create a new repository on GitHub. 
 
-Then fire up VSCode, press `Shift + Ctrl + P` to bring up the command pallette, then type *"Clone repository in Container Volume"* to clone your repository in a container. 
+Then fire up VSCode, press `Shift + Ctrl + P` to bring up the command pallette, then run *"Dev Containers: Clone Repository in Container Volume..."* to clone your repository in a container. 
 
 This will ask if you want to clone a repository from GitHub, select the option, followed by the repository you have created. After that, choose the main as the branch you want to clone. 
 
-After that you will be asked to choose a container configuration, select "Show all definitions", search for Python 3, and choose a Python 3.13 image (e.g. `3.13-trixie`) from the dropdowns. Current Pelican needs Python 3.11 or later, and the workflow below builds with Python 3.13. 
+After that you will be asked to pick a starting point. Search the list of Dev Container Templates for *"Python 3"*, then choose `3.13-trixie` as the Python version. Current Pelican needs Python 3.11 or later, and the workflow below builds with Python 3.13. 
 
 We now have a [devcontainer]({filename}99999997-replace-python-venv-with-vscode-devcontainers.md).
 
