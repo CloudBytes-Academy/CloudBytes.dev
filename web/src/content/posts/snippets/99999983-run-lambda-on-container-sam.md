@@ -144,7 +144,10 @@ CMD ["app.lambda_handler"]
 
 The first thing you notice is, this image is building on top of an image from [AWS's public container registry](https://gallery.ecr.aws/lambda/python).
 
-> !!! tip "NOTE: You can also use non-AWS images such as those based on Alpine or Debian, however, the container image must include a runtime interface client that talks to the [Lambda Runtime API](https://docs.aws.amazon.com/lambda/latest/dg/runtimes-api.html), e.g. [awslambdaric](https://pypi.org/project/awslambdaric/) for Python. AWS base images already include it, so if you use a non-AWS image, you will need to add it yourself otherwise your app will not work. See [this guide]({filename}../aws-academy/50002050-cdk-fn-lambda-custom-docker.md) for an example that uses Ubuntu."
+!!! tip
+    You can also use non-AWS images such as those based on Alpine or Debian. However, the container image must then include a runtime interface client, e.g. awslambdaric for Python, that talks to the Lambda Runtime API. AWS base images already include it, so if you use a non-AWS image, you will need to add it yourself otherwise your app will not work.
+
+You can read more about runtime interface clients in the [AWS documentation](https://docs.aws.amazon.com/lambda/latest/dg/images-create.html), and see [this guide]({filename}../aws-academy/50002050-cdk-fn-lambda-custom-docker.md) for an example that adds [awslambdaric](https://pypi.org/project/awslambdaric/) to an Ubuntu image.
 
 And the final line sets the handler to the `lambda_handler()` function that is defined in `selenium/hello_world/app.py`.
 
