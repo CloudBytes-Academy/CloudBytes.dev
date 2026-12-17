@@ -24,6 +24,7 @@ author: "Rehan Haider"
 authorSlug: "rehan-haider"
 series: "AWS CDK"
 seriesIndex: 3100
+draft: true
 ---
 The traditional way to run applications in Data Centres were to create a 3-tier architecture with:
 
