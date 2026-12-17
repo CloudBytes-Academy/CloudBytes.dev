@@ -434,7 +434,7 @@ E) After the above command wait is complete, login to the EC2 instance `myServer
 ssh -i ~/.ssh/myKeyPair.pem ubuntu@$MYSERVER2_IP
 ```
 
-F) Follow the [mount instructions in Step 5](#step-5-mount-the-efs-file-system) above to mount the EFS drive.
+F) Install the NFS Utilities as in [Step 4](#step-4-login-to-the-ec2-instance), because a fresh Ubuntu 24.04 instance doesn't have `nfs-common`, and then follow the [mount instructions in Step 5](#step-5-mount-the-efs-file-system) above to mount the EFS drive.
 
 
 Finally, run `ls -al efs` to see the files in the EFS drive that was downloaded from `myServer1`.
