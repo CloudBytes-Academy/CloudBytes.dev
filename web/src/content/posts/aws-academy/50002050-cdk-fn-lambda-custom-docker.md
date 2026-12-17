@@ -91,7 +91,7 @@ CMD ["index.handler"]
 
 Within this image we have:
 
-1. Used Ubuntu 24.04 LTS as the base image. We pin the release instead of using `ubuntu:latest`, which moves to each new Ubuntu release, so you get the same Ubuntu release and Python version (3.12) that this post was tested with. This could be changed to a different image if needed.
+1. Used Ubuntu 24.04 LTS as the base image. We pin the release instead of using `ubuntu:latest`, which moves to each new Ubuntu LTS release, so you get the same Ubuntu release and Python version (3.12) that this post was tested with. This could be changed to a different image if needed.
 2. We ensure that Python and pip are installed.
 3. Created a directory for the function code.
 4. Copied the function code into function directory.
