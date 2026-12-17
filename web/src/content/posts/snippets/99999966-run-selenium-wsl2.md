@@ -26,9 +26,9 @@ authorSlug: "rehan-haider"
 [TOC]
 
 
-[Selenium](https://www.selenium.dev/) combined with headless [Chrome](https://developer.chrome.com/docs/chromium/headless) is a great tool for creating automated UI tests for web applications. With the Selenium libraries, Python can be used to create and run automated browser-based tests & tasks.
+[Selenium](https://www.selenium.dev/) combined with headless [Chrome](https://developer.chrome.com/docs/automation-and-testing/headless) is a great tool for creating automated UI tests for web applications. With the Selenium libraries, Python can be used to create and run automated browser-based tests & tasks.
 
-Google publishes [Chrome for Testing](https://developer.chrome.com/blog/chrome-for-testing/), a version of Chrome built for automated testing, with a matching Chromedriver for every release. Since Selenium 4.11, [Selenium Manager](https://www.selenium.dev/documentation/selenium_manager/) downloads a matching Chrome for Testing and Chromedriver the first time you run a script, and caches them under `~/.cache/selenium`. So you no longer need to download Chrome or Chromedriver yourself, or hard-code their paths in your Python code.
+Google publishes [Chrome for Testing](https://developer.chrome.com/docs/automation-and-testing/chrome-for-testing), a version of Chrome built for automated testing, with a matching Chromedriver for every release. Since Selenium 4.11, [Selenium Manager](https://www.selenium.dev/documentation/selenium_manager/) downloads a matching Chrome for Testing and Chromedriver the first time you run a script, and caches them under `~/.cache/selenium`. So you no longer need to download Chrome or Chromedriver yourself, or hard-code their paths in your Python code.
 
 This guide will show you how to install, configure and run Selenium and Chrome on WSL2 using Python and Selenium webdriver. The script and the Python program used below are also available in the [selenium-wsl2-ubuntu](https://github.com/rehanhaider/selenium-wsl2-ubuntu) repository on GitHub.
 
@@ -270,7 +270,7 @@ source .venv/bin/activate
 python run_selenium.py
 ```
 
-For reference, this is the script. It reads `requirements.txt` from its own folder, so if you copy the script instead of cloning the repository, save a `requirements.txt` containing `selenium>=4.11,<5` next to it.
+For reference, this is the script.
 
 ```bash
 #!/usr/bin/env bash
@@ -434,3 +434,13 @@ EOF
 
 main "$@"
 ```
+
+The script reads `requirements.txt` from its own folder. So if you copy the script instead of cloning the repository, save it as `install-selenium.sh` in a new folder, then create `requirements.txt` next to it, make the script executable and run it from that folder.
+
+```bash
+echo "selenium>=4.11,<5" > requirements.txt
+chmod +x install-selenium.sh
+./install-selenium.sh
+```
+
+Then activate the virtual environment and run the program from Step 4, as above.
