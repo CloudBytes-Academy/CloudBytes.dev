@@ -46,7 +46,7 @@ b) After that, follow the below instructions to install and configure WSL2 on Wi
 
 1. Install **WSL2 (Windows Subsystem for Linux 2)** on you PC by following
    **[these instructions]({filename}/articles/99999965-install-wsl2.md)**
-2. Open **_Windows Terminal_** and run `wsl` to login to your **WSL2 environment**
+2. Open _**Windows Terminal**_ and run `wsl` to login to your **WSL2 environment**
 
 c) Once you're logged into your WSL2 environment, follow the below instructions to install and configure AWS CLI.
 

@@ -53,13 +53,14 @@ construct.
 You can enable encryption on the S3 bucket by setting the `encryption` property of the `Bucket` construct to `BucketEncryption.S3_MANAGED`
 which is the default way of encrypting data in S3.
 
+<!-- prettier-ignore -->
 ```python
 # filename: cdk_app/s3_stack.py
 
 from aws_cdk import (
     Stack,
     aws_s3 as s3,
-    RemovalPolicy,
+    RemovalPolicy, 
 )
 
 from constructs import Construct

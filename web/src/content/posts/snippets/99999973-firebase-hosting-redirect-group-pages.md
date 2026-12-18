@@ -32,19 +32,24 @@ If you have a firebase project, you can configure Firebase Hosting following
 Then, if you want to redirect a URL `www.example.com/articles/my-brilliant-article` to `www.example.com/posts/my-brilliant-post` you just
 need to add a directive in `firebase.json` file that was created as part of the above configuration
 
+<!-- prettier-ignore -->
 ```json
 {
-    "hosting": {
-        "public": "output",
-        "ignore": ["firebase.json", "**/.*", "**/node_modules/**"],
-        "redirects": [
-            {
-                "source": "/articles/my-brilliant-article",
-                "destination": "/posts/my-brilliant-post",
-                "type": 301
-            }
-        ]
-    }
+  "hosting": {
+    "public": "output",
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      "**/node_modules/**"
+    ],
+    "redirects": [
+      {
+        "source": "/articles/my-brilliant-article",
+        "destination": "/posts/my-brilliant-post",
+        "type": 301
+      }
+    ]
+  }
 }
 ```
 
@@ -66,19 +71,24 @@ URL segment, so `/articles/:path` matches `/articles/a` but not `/articles/a/b`.
 
 So the above example would become,
 
+<!-- prettier-ignore -->
 ```json
 {
-    "hosting": {
-        "public": "output",
-        "ignore": ["firebase.json", "**/.*", "**/node_modules/**"],
-        "redirects": [
-            {
-                "source": "/articles/:path*",
-                "destination": "/posts/:path",
-                "type": 301
-            }
-        ]
-    }
+  "hosting": {
+    "public": "output",
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      "**/node_modules/**"
+    ],
+    "redirects": [
+      {
+        "source": "/articles/:path*",
+        "destination": "/posts/:path",
+        "type": 301
+      }
+    ]
+  }
 }
 ```
 

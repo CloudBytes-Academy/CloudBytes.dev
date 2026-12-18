@@ -73,6 +73,7 @@ This is the same code that we used in the [previous post]({filename}50000030-cdk
 
 Create a new file called `second_stack.py` under the `cdk_app` folder and modify the code as follows:
 
+<!-- prettier-ignore -->
 ```python
 from aws_cdk import (
     Stack,
@@ -82,11 +83,11 @@ from aws_cdk import (
 from constructs import Construct
 
 class SecondStack(Stack):
-
+    
     def __init__(self, scope: Construct, construct_id: str, **kwargs) -> None:
         super().__init__(scope, construct_id, **kwargs)
 
-        _lambda.Function(self,
+        _lambda.Function(self, 
             id="MyFirstLambda",
             runtime=_lambda.Runtime.PYTHON_3_14,
             code=_lambda.Code.from_inline("def main(event, context):\n\tprint('Hello World')"),

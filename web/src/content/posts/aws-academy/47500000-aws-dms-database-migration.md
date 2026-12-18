@@ -27,9 +27,9 @@ Amazon Aurora. DMS can also be used to migrate data between on-premises and clou
 In this project, we will use AWS Database Migration Service (DMS) to migrate a database to Amazon RDS. We will create a simple MySQL
 database on an EC2 instance and then migrate it to an Amazon RDS MySQL instance using DMS.
 
-!!! note For a MySQL-to-MySQL migration like this one, AWS now recommends
-[homogeneous data migrations](https://docs.aws.amazon.com/dms/latest/userguide/data-migrations.html), which use native MySQL tools inside a
-DMS migration project. This tutorial uses a classic DMS migration task, which still works for this setup and shows each moving part.
+<!-- prettier-ignore -->
+!!! note
+    For a MySQL-to-MySQL migration like this one, AWS now recommends [homogeneous data migrations](https://docs.aws.amazon.com/dms/latest/userguide/data-migrations.html), which use native MySQL tools inside a DMS migration project. This tutorial uses a classic DMS migration task, which still works for this setup and shows each moving part.
 
 ### Steps to migrate a database to Amazon RDS using DMS
 
@@ -152,11 +152,13 @@ Replace `password` with your password. We will use this user to connect to the s
 enough for the full load migration. Change Data Capture (CDC) needs two more privileges, which we will add in
 [section H](#h-configure-change-data-capture-cdc).
 
-!!! warning The `source_user` is created with the wildcard `%` to allow connections from any IP address. This is not recommended for
-production environments. In production, you should limit the connections to specific IP addresses.
+<!-- prettier-ignore -->
+!!! warning
+    The `source_user` is created with the wildcard `%` to allow connections from any IP address. This is not recommended for production environments. In production, you should limit the connections to specific IP addresses.
 
-!!! tip We disabled connecting with the root user remotely in Step 5 hence we have to create a new user to connect remotely the source
-database. This is a security best practice.
+<!-- prettier-ignore -->
+!!! tip
+    We disabled connecting with the root user remotely in Step 5 hence we have to create a new user to connect remotely the source database. This is a security best practice.
 
 **Step 8**: Allow remote connection to the MySQL server by editing the MySQL configuration file using the following command:
 
@@ -169,8 +171,9 @@ localhost. Change this to "0.0.0.0" to allow connections from any IP address. Sa
 
 This change is required to allow the DMS service to connect to the MySQL server.
 
-!!! warning It is not recommended to allow connections from any IP address in a production environment. Ideally, you should configure the
-"bind-address" to the IP address of the DMS replication instance.
+<!-- prettier-ignore -->
+!!! warning
+    It is not recommended to allow connections from any IP address in a production environment. Ideally, you should configure the "bind-address" to the IP address of the DMS replication instance.
 
 **Step 9**: Restart the MySQL service using the following command:
 
@@ -308,9 +311,9 @@ name" as the public IP of the EC2 instance where the source database is running.
 
 **Step 6**: Leave the "Endpoint settings" unchanged, then scroll to bottom and click "Create endpoint".
 
-!!! warning Don't add extra connection attributes to the source endpoint. The attribute that disables foreign key checks,
-`Initstmt=SET FOREIGN_KEY_CHECKS=0;`, is a target endpoint setting, and DMS rejects it on a MySQL source endpoint. We will set it on the
-target endpoint below.
+<!-- prettier-ignore -->
+!!! warning
+    Don't add extra connection attributes to the source endpoint. The attribute that disables foreign key checks, `Initstmt=SET FOREIGN_KEY_CHECKS=0;`, is a target endpoint setting, and DMS rejects it on a MySQL source endpoint. We will set it on the target endpoint below.
 
 **Step 7**: Once the source endpoint is created, you should see the status as "Active". Click on the "mysql-source-endpoint" to see the
 details. Move to the "Connections" tab and click on "Test connections". In the subsequent page, click on "Run test" to test if the
@@ -339,8 +342,9 @@ populate automatically. Set the "User name" as "admin" and "Password" as the pas
 **Step 6**: Click on the "Endpoint settings" and check "Use endpoint connection attributes". In "Extra connection attributes" enter
 `Initstmt=SET FOREIGN_KEY_CHECKS=0;`, then scroll to bottom and click "Create endpoint".
 
-!!! note `Initstmt=SET FOREIGN_KEY_CHECKS=0;` makes DMS run `SET FOREIGN_KEY_CHECKS=0` on the connections it opens to the target database.
-DMS loads tables in its own order, so this stops foreign key checks from rejecting rows whose parent table hasn't been loaded yet.
+<!-- prettier-ignore -->
+!!! note
+    `Initstmt=SET FOREIGN_KEY_CHECKS=0;` makes DMS run `SET FOREIGN_KEY_CHECKS=0` on the connections it opens to the target database. DMS loads tables in its own order, so this stops foreign key checks from rejecting rows whose parent table hasn't been loaded yet.
 
 **Step 7**: Once the target endpoint is created, you should see the status as "Active". Click on the "mysql-target-endpoint" to see the
 details. Move to the "Connections" tab and click on "Test connections". In the subsequent page, click on "Run test" to test if the

@@ -75,8 +75,9 @@ sam deploy
 Then call it by following the [instructions here]({filename}99999984-deploy-serverless-apps-with-aws-sam.md##test-the-app). This time,
 instead of `hello world`, the response has today's date, e.g.
 
+<!-- prettier-ignore -->
 ```json
-{ "message": "Hello, today is 2026-12-17!" }
+{"message": "Hello, today is 2026-12-17!"}
 ```
 
 Now you can go to the Lambda function's CloudWatch log stream and see the message being printed every time you execute the function.

@@ -122,8 +122,9 @@ class S3Stack(Stack):
 
 The above code will create an S3 bucket with a unique name. You can deploy the app by running `cdk deploy`.
 
-!!! warning Unlike the L1 `CfnBucket`, if you destroy the stack by running `cdk destroy`, the S3 bucket will not be deleted. This is because
-the default removal policy for the L2 `Bucket` construct is `Retain`. You will manually have to delete the S3 bucket from the AWS console.
+<!-- prettier-ignore -->
+!!! warning
+    Unlike the L1 `CfnBucket`, if you destroy the stack by running `cdk destroy`, the S3 bucket will not be deleted. This is because the default removal policy for the L2 `Bucket` construct is `Retain`. You will manually have to delete the S3 bucket from the AWS console.
 
 ### Configure Removal Policies
 

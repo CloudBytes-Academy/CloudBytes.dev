@@ -153,9 +153,9 @@ CMD ["app.lambda_handler"]
 The first thing you notice is, this image is building on top of an image from
 [AWS's public container registry](https://gallery.ecr.aws/lambda/python).
 
-!!! tip You can also use non-AWS images such as those based on Alpine or Debian. However, the container image must then include a runtime
-interface client, e.g. awslambdaric for Python, that talks to the Lambda Runtime API. AWS base images already include it, so if you use a
-non-AWS image, you will need to add it yourself otherwise your app will not work.
+<!-- prettier-ignore -->
+!!! tip
+    You can also use non-AWS images such as those based on Alpine or Debian. However, the container image must then include a runtime interface client, e.g. awslambdaric for Python, that talks to the Lambda Runtime API. AWS base images already include it, so if you use a non-AWS image, you will need to add it yourself otherwise your app will not work.
 
 You can read more about runtime interface clients in the
 [AWS documentation](https://docs.aws.amazon.com/lambda/latest/dg/images-create.html), and see
@@ -307,8 +307,9 @@ curl -X GET <API URL>
 
 In response, you should see:
 
+<!-- prettier-ignore -->
 ```json
-{ "message": "hello world" }
+{"message": "hello world"}
 ```
 
 If you get `{"message":"Forbidden"}` instead, the API was created only a few seconds ago. Wait a minute and try again.

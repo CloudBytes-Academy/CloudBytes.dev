@@ -27,13 +27,14 @@ By default, versioning is disabled, however, if you enable it you cannot disable
 
 You can enable versioning on the S3 bucket by setting the `versioned` property of the `Bucket` construct to `True`.
 
+<!-- prettier-ignore -->
 ```python
 # filename: cdk_app/s3_stack.py
 
 from aws_cdk import (
     Stack,
     aws_s3 as s3,
-    RemovalPolicy,
+    RemovalPolicy, 
 )
 
 from constructs import Construct

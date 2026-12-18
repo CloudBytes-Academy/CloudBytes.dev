@@ -106,8 +106,9 @@ In the above code:
 AWS CDK also has an older `point_in_time_recovery=True` option, but that property is now deprecated. Use `PointInTimeRecoverySpecification`
 for new code.
 
-!!! warning Do not use `RemovalPolicy.DESTROY` casually for a DynamoDB table that stores real data. If the table is important, use
-`RemovalPolicy.RETAIN` and make data deletion a deliberate manual step.
+<!-- prettier-ignore -->
+!!! warning
+    Do not use `RemovalPolicy.DESTROY` casually for a DynamoDB table that stores real data. If the table is important, use `RemovalPolicy.RETAIN` and make data deletion a deliberate manual step.
 
 ## Why not switch to TableV2 here?
 
@@ -194,18 +195,18 @@ true
 Because the table uses `RemovalPolicy.RETAIN`, CloudFormation will not delete the table when you destroy the stack. This is intentional: it
 protects the data if someone deletes the stack by mistake.
 
-!!! warning Do not run `cdk destroy` with this configuration unless you want to keep the table. CloudFormation removes the table from the
-stack but leaves it in your AWS account as an orphaned table. You will keep paying for its storage and point-in-time recovery, and because
-deletion protection is still enabled, it can't be deleted until you turn deletion protection off. To remove everything, follow the steps in
-the next section instead.
+<!-- prettier-ignore -->
+!!! warning
+    Do not run `cdk destroy` with this configuration unless you want to keep the table. CloudFormation removes the table from the stack but leaves it in your AWS account as an orphaned table. You will keep paying for its storage and point-in-time recovery, and because deletion protection is still enabled, it can't be deleted until you turn deletion protection off. To remove everything, follow the steps in the next section instead.
 
 ## Clean up
 
 If this is only a tutorial table and you want to delete it completely, make deletion explicit. How you do that depends on whether the stack
 still exists.
 
-!!! warning Both options below delete the DynamoDB table and the data inside it. Only do this for a tutorial table or after you have
-exported, backed up, or migrated the data.
+<!-- prettier-ignore -->
+!!! warning
+    Both options below delete the DynamoDB table and the data inside it. Only do this for a tutorial table or after you have exported, backed up, or migrated the data.
 
 ### Option 1: The stack still exists
 

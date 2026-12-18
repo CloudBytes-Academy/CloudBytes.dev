@@ -289,8 +289,9 @@ aws lambda invoke \
 
 ![invoke-lambda-function](/images/50002060-01-lambda-response.png)
 
-!!! note The `jq` command is used to format the JSON output. If you don't have it installed, you can install it by running `brew install jq`
-on macOS or `apt-get install jq` on Linux.
+<!-- prettier-ignore -->
+!!! note
+    The `jq` command is used to format the JSON output. If you don't have it installed, you can install it by running `brew install jq` on macOS or `apt-get install jq` on Linux.
 
 ## Clean up
 

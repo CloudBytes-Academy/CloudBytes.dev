@@ -52,8 +52,8 @@ SAM CLI builds your Lambda function using the Python installed on your machine, 
 runtime. We will use the `python3.15` runtime, so download and install Python 3.15 for your OS from the
 [Python Website](https://www.python.org/downloads/).
 
-> !!! tip "If you can't install Python 3.15, install Docker instead. SAM CLI can then build the function inside a container that already has
-> the matching Python version, as shown in the Building the app section below."
+<!-- prettier-ignore -->
+> !!! tip "If you can't install Python 3.15, install Docker instead. SAM CLI can then build the function inside a container that already has the matching Python version, as shown in the Building the app section below."
 
 You can refer to [this tutorial]({filename}99999987-how-to-check-python-version.md#2-how-to-install-python) if you need help in installing
 python correctly.
@@ -125,8 +125,8 @@ Or install it from the terminal, e.g. on Apple silicon
 sudo installer -pkg ./aws-sam-cli-macos-arm64.pkg -target /
 ```
 
-> !!! note "AWS stopped maintaining its Homebrew installer for SAM CLI in September 2023, so use the official package above instead of
-> Homebrew."
+<!-- prettier-ignore -->
+> !!! note "AWS stopped maintaining its Homebrew installer for SAM CLI in September 2023, so use the official package above instead of Homebrew."
 
 Verify the installation by running a version check
 
@@ -167,8 +167,8 @@ You should see your AWS account ID and the ARN of the identity you signed in wit
 `aws configure sso`, it created a named profile, so set `AWS_PROFILE` to that profile name (as shown in the guide above) or pass `--profile`
 to the `sam` commands.
 
-> !!! warning "The identity you sign in with needs permissions to create the resources in this tutorial: CloudFormation stacks, IAM roles,
-> Lambda functions, API Gateway APIs and S3 buckets."
+<!-- prettier-ignore -->
+> !!! warning "The identity you sign in with needs permissions to create the resources in this tutorial: CloudFormation stacks, IAM roles, Lambda functions, API Gateway APIs and S3 buckets."
 
 ## Create a new app
 
@@ -185,6 +185,7 @@ When asked whether to use the most popular runtime and package type, answer `y`.
 type. Answer `N` to the X-Ray tracing, CloudWatch Application Insights, and JSON structured logging questions, as we don't need them here.
 Finally, leave the name as default (sam-app).
 
+<!-- prettier-ignore -->
 ```text
 Which template source would you like to use?
         1 - AWS Quick Start Templates
@@ -221,7 +222,7 @@ For more info, please view https://docs.aws.amazon.com/AmazonCloudWatch/latest/m
 
 Would you like to set Structured Logging in JSON format on your Lambda functions?  [y/N]: N
 
-Project name [sam-app]:
+Project name [sam-app]: 
 
 Cloning from https://github.com/aws/aws-sam-cli-app-templates (process may take a moment)
 
@@ -235,7 +236,7 @@ Cloning from https://github.com/aws/aws-sam-cli-app-templates (process may take 
     Application Template: hello-world
     Output Directory: .
     Configuration file: sam-app/samconfig.toml
-
+    
     Next steps can be found in the README file at sam-app/README.md
 ```
 
@@ -315,6 +316,7 @@ sam deploy --guided
 
 SAM CLI first reads the `samconfig.toml` that `sam init` created, then asks you a few questions. Choose as per below
 
+<!-- prettier-ignore -->
 ```text
 Configuring SAM deploy
 ======================
@@ -324,8 +326,8 @@ Configuring SAM deploy
 
         Setting default arguments for 'sam deploy'
         =========================================
-        Stack Name [sam-app]:
-        AWS Region [us-east-1]:
+        Stack Name [sam-app]: 
+        AWS Region [us-east-1]: 
         #Shows you resources changes to be deployed and require a 'Y' to initiate deploy
         Confirm changes before deploy [Y/n]: y
         #SAM needs permission to be able to create roles to connect to the resources in your template
@@ -334,8 +336,8 @@ Configuring SAM deploy
         Disable rollback [y/N]: n
         HelloWorldFunction has no authentication. Is this okay? [y/N]: y
         Save arguments to configuration file [Y/n]: y
-        SAM configuration file [samconfig.toml]:
-        SAM configuration environment [default]:
+        SAM configuration file [samconfig.toml]: 
+        SAM configuration environment [default]: 
 ```
 
 The `has no authentication` question is a reminder that anyone with the URL can call your API. Answer `y` for this tutorial.
@@ -385,8 +387,9 @@ curl https://<api-id>.execute-api.us-east-1.amazonaws.com/Prod/hello/
 
 This should produce the output
 
+<!-- prettier-ignore -->
 ```json
-{ "message": "hello world" }
+{"message": "hello world"}
 ```
 
 Congratulations, you just deployed your Serverless app using SAM-CLI. Go to AWS Console and navigate to Lambda and see the app

@@ -85,8 +85,9 @@ Assuming you already have some projects created you will see a list similar to b
 
 **Step 1**: Then let's setup your projects locally, to begin that run
 
+<!-- prettier-ignore -->
 ```bash
-firebase init
+firebase init 
 ```
 
 **Step 2**: This will bring up a list of options to initialise, use the arrow keys to navigate to Emulators and press Space to select it,
@@ -114,11 +115,12 @@ The above configuration would have created two files
 
 `.firebaserc`: Contains the project list and aliases. If you open it you would see something like
 
+<!-- prettier-ignore -->
 ```json
 {
-    "projects": {
-        "default": "cloudbytes-prod"
-    }
+  "projects": {
+    "default": "cloudbytes-prod"
+  }
 }
 ```
 
@@ -126,20 +128,25 @@ Instead of "cloudbytes-prod" you should see the project you chose during the con
 
 `firebase.json`: Contains the configuration of your services,
 
+<!-- prettier-ignore -->
 ```json
 {
+  "hosting": {
+    "public": "output",
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      "**/node_modules/**"
+    ]
+  },
+  "emulators": {
     "hosting": {
-        "public": "output",
-        "ignore": ["firebase.json", "**/.*", "**/node_modules/**"]
+      "port": 8080
     },
-    "emulators": {
-        "hosting": {
-            "port": 8080
-        },
-        "ui": {
-            "enabled": true
-        }
+    "ui": {
+      "enabled": true
     }
+  }
 }
 ```
 

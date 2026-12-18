@@ -195,38 +195,40 @@ We will use a basic event structure that will trigger our lambda. The contents s
 
 ### c) template.yaml
 
+<!-- prettier-ignore -->
 ```yaml
 AWSTemplateFormatVersion: "2010-09-09"
 Transform: AWS::Serverless-2016-10-31
 Description: >
-    python3.8 Selenium on Lambda
+  python3.8
+  Selenium on Lambda
 Globals:
-    Function:
-        Timeout: 120
+  Function:
+    Timeout: 120
 
 Resources:
-    SeleniumFunction:
-        Type: AWS::Serverless::Function
-        Properties:
-            PackageType: Image
-            Events:
-                Selenium:
-                    Type: Api
-                    Properties:
-                        Path: /twitter
-                        Method: get
-        Metadata:
-            Dockerfile: Dockerfile
-            DockerContext: ./src
-            DockerTag: python3.9-Selenium
+  SeleniumFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      PackageType: Image
+      Events:
+        Selenium:
+          Type: Api 
+          Properties:
+            Path: /twitter
+            Method: get
+    Metadata:
+      Dockerfile: Dockerfile
+      DockerContext: ./src
+      DockerTag: python3.9-Selenium
 
 Outputs:
-    SeleniumApi:
-        Description: "API Gateway endpoint URL for Prod stage for Selenium function"
-        Value: !Sub "https://${ServerlessRestApi}.execute-api.${AWS::Region}.amazonaws.com/Prod/selenium/"
-    SeleniumFunction:
-        Description: "Selenium Lambda Function ARN"
-        Value: !GetAtt Selenium.Arn
+  SeleniumApi:
+    Description: "API Gateway endpoint URL for Prod stage for Selenium function"
+    Value: !Sub "https://${ServerlessRestApi}.execute-api.${AWS::Region}.amazonaws.com/Prod/selenium/"
+  SeleniumFunction:
+    Description: "Selenium Lambda Function ARN"
+    Value: !GetAtt Selenium.Arn
 ```
 
 ### d) src/Dockerfile
@@ -244,6 +246,7 @@ Our Dockerfile needs to do the following
 9. Install Xvfb and dependencies
 10. Configure Lambda Runtime API to execute the Lambda function
 
+<!-- prettier-ignore -->
 ```Dockerfile
 # Define function directory
 ARG FUNCTION_DIR="/function"
@@ -254,7 +257,7 @@ FROM ubuntu:latest as base-image
 
 RUN apt-get update && DEBIAN_FRONTEND=noninteractive TZ=Etc/UTC
 RUN apt-get install -y g++ make cmake unzip libcurl4-openssl-dev
-RUN apt-get install -y python3 python3-pip
+RUN apt-get install -y python3 python3-pip 
 RUN apt-get install xvfb python3-tk python3-dev -y
 RUN apt-get install curl wget -y
 
@@ -450,6 +453,7 @@ The app.py file needs model the following user behavior
 
 We achive this by the following code.
 
+<!-- prettier-ignore -->
 ```python
 # src/app.py
 import time
@@ -466,15 +470,15 @@ from pyvirtualdisplay import Display
 
 
 def handler(event=None, context=None):
-    display = Display(visible=False, extra_args=[':25'], size=(2560, 1440), backend="xvfb")
+    display = Display(visible=False, extra_args=[':25'], size=(2560, 1440), backend="xvfb") 
     display.start()
     print('Started Display')
-    #Pyautogui requires os.environ["Display"] variable to be set.
+    #Pyautogui requires os.environ["Display"] variable to be set. 
     import pyautogui
 
     chrome_options = Options()
     # Headless environment starts without browser UI so no extensions
-    #chrome_options.add_argument("--headless")
+    #chrome_options.add_argument("--headless") 
     chrome_options.binary_location = "/opt/chrome/stable/chrome"
     chrome_options.add_argument("--no-sandbox")
     chrome_options.add_argument("--disable-dev-shm-usage")
@@ -532,7 +536,7 @@ def handler(event=None, context=None):
     s3 = boto3.client("s3")
     BUCKET_NAME = "cloudbytes.dev" # replace with your bucket name
 
-    for image in glob.iglob("/tmp/*.png"):
+    for image in glob.iglob("/tmp/*.png"): 
         s3.upload_file(image, BUCKET_NAME, os.path.basename(image))
 
     return {"status":"success"}
@@ -595,6 +599,7 @@ sam deploy --guided
 
 This will launch a guided deployment process, you can use the following:
 
+<!-- prettier-ignore -->
 ```text
 Configuring SAM deploy
 ======================
@@ -604,18 +609,18 @@ Configuring SAM deploy
 
         Setting default arguments for 'sam deploy'
         =========================================
-        Stack Name [selaws]:
-        AWS Region [us-east-1]:
+        Stack Name [selaws]: 
+        AWS Region [us-east-1]: 
         #Shows you resources changes to be deployed and require a 'Y' to initiate deploy
-        Confirm changes before deploy [y/N]:
+        Confirm changes before deploy [y/N]: 
         #SAM needs permission to be able to create roles to connect to the resources in your template
-        Allow SAM CLI IAM role creation [Y/n]:
+        Allow SAM CLI IAM role creation [Y/n]: 
         #Preserves the state of previously provisioned resources when an operation fails
-        Disable rollback [y/N]:
+        Disable rollback [y/N]: 
         SeleniumFunction may not have authorization defined, Is this okay? [y/N]: y
-        Save arguments to configuration file [Y/n]:
-        SAM configuration file [samconfig.toml]:
-        SAM configuration environment [default]:
+        Save arguments to configuration file [Y/n]: 
+        SAM configuration file [samconfig.toml]: 
+        SAM configuration environment [default]: 
 ```
 
 Now you can run the Lambda app from the AWS console. Alternatively, you can also run the Lambda function by calling the API we created by

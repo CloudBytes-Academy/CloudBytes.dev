@@ -103,6 +103,6 @@ cdk bootstrap
 cdk bootstrap --profile <profile-name>
 ```
 
-!!! note Outside a CDK app directory, `cdk bootstrap` without an `aws://ACCOUNT-NUMBER/REGION` argument fails with
-`Specify an environment name like 'aws://123456789012/us-east-1', or run in a directory with 'cdk.json'.` This also applies to
-`cdk bootstrap --profile <profile-name>`.
+<!-- prettier-ignore -->
+!!! note
+    Outside a CDK app directory, `cdk bootstrap` without an `aws://ACCOUNT-NUMBER/REGION` argument fails with `Specify an environment name like 'aws://123456789012/us-east-1', or run in a directory with 'cdk.json'.` This also applies to `cdk bootstrap --profile <profile-name>`.

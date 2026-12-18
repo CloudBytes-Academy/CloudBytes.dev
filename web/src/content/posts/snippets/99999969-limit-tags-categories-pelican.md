@@ -20,9 +20,13 @@ Pelican makes it easy to create tags for your articles, where you can simply def
 
 E.g., this posts has two tags: "python" and "pelican" which are defined in the posts's markdown metadata.
 
+<!-- prettier-ignore -->
 ```markdown
-Title: Limit tags and categories to allowed list in Pelican SSG Date: 2021-11-04 Category: Snippets Tags: python, pelican Author: Rehan
-Haider
+Title: Limit tags and categories to allowed list in Pelican SSG
+Date: 2021-11-04
+Category: Snippets
+Tags: python, pelican
+Author: Rehan Haider
 ```
 
 But this also means you can end up with too many tags they can get out of control.
@@ -42,11 +46,14 @@ ALLOWED_TAGS = ('python', 'pelican','firebase','aws')
 Once these are defined, they can be called be used directly in your SSG theme templates for the Pelican website, e.g. in the `article.html`
 template to limit the categories to only the ones from the list above, we can create a small JINJA snippet to do this:
 
+<!-- prettier-ignore -->
 ```html
 <div class="article-tags">
-    {% for tag in article.tags %} {% if tag in ALLOWED_TAGS %}
+    {% for tag in article.tags %}
+    {% if tag in ALLOWED_TAGS %}
     <a href="{{ SITEURL }}/{{ tag.url }}">{{ tag }}</a>
-    {% endif %} {% endfor %}
+    {% endif %}
+    {% endfor %}
 </div>
 ```
 

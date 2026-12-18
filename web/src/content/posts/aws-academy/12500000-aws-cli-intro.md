@@ -235,8 +235,9 @@ d) Optionally add a description tag, then choose **Create access key**
 e) On the **Retrieve access keys** page, copy the access key ID and secret access key, or choose **Download .csv file**. You can't view the
 secret access key again after you leave this page. Then choose **Done**
 
-!!! warning AWS CLI saves these keys as plain text in ~/.aws/credentials, and they stay valid until you delete them. Never commit them to
-Git or share them with anyone. If they leak, delete the access key from the user's Security credentials tab straight away.
+<!-- prettier-ignore -->
+!!! warning
+    AWS CLI saves these keys as plain text in ~/.aws/credentials, and they stay valid until you delete them. Never commit them to Git or share them with anyone. If they leak, delete the access key from the user's Security credentials tab straight away.
 
 **Step 3)** Configure AWS CLI to use the access key. Open a terminal and run the following command:
 

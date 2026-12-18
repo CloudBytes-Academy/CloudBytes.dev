@@ -60,9 +60,8 @@ py --version
 `py` is the command installed by the [Python install manager](#install-the-latest-python-on-windows). It passes `--version` to your default
 Python, so it prints that runtime's version. To see every Python version installed and which one is the default, run `py list`.
 
-!!! note "Use `python3`, not `python`, on Linux and macOS. Many distributions, including Ubuntu, only ship the `python3` command, so
-`python --version` reports `command not found` even though Python is installed. Python 2 is no longer a concern: macOS removed it in macOS
-12.3, and current Linux distributions don't ship it."
+<!-- prettier-ignore -->
+!!! note "Use `python3`, not `python`, on Linux and macOS. Many distributions, including Ubuntu, only ship the `python3` command, so `python --version` reports `command not found` even though Python is installed. Python 2 is no longer a concern: macOS removed it in macOS 12.3, and current Linux distributions don't ship it."
 
 On Windows, if PowerShell doesn't recognise `py`, try `python --version` before concluding Python is missing. Python installed from the
 older Microsoft Store package, or with the traditional installer with the `py` launcher unticked, only gives you the `python` command.

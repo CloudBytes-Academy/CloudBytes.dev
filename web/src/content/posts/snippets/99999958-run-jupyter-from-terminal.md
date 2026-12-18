@@ -107,5 +107,5 @@ You should see a message similar to below:
 
 Copy one of the two URLs shown and open it in a browser window. This should start the Jupyter Notebook.
 
-> !!! tip "The `jupyter` command is only available while the virtual environment is active. In a new terminal, run
-> `cd ~/notebooks && source .venv/bin/activate` before `jupyter notebook`."
+<!-- prettier-ignore -->
+>!!! tip "The `jupyter` command is only available while the virtual environment is active. In a new terminal, run `cd ~/notebooks && source .venv/bin/activate` before `jupyter notebook`."

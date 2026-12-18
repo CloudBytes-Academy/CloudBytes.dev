@@ -43,8 +43,8 @@ guide covers two options to upgrade Python to the latest version:
 
 If you want to install a different version of Python, this guide will cover that as well.
 
-> !!! note " This guide is tested on Ubuntu 24.04 on WSL2. Method 1 (uv) works on any Ubuntu version. Method 2 (apt) relies on the
-> deadsnakes PPA, which supports only Ubuntu 22.04, 24.04 and 26.04."
+<!-- prettier-ignore -->
+> !!! note " This guide is tested on Ubuntu 24.04 on WSL2. Method 1 (uv) works on any Ubuntu version. Method 2 (apt) relies on the deadsnakes PPA, which supports only Ubuntu 22.04, 24.04 and 26.04."
 
 ## Prerequisites
 
@@ -173,12 +173,11 @@ This will install the package in the virtual environment.
 Ubuntu's default repositories do not contain the latest version of Python, but an open source repository named `deadsnakes` does. Deadsnakes
 supports Ubuntu 22.04, 24.04 and 26.04 only, so on any other release use [Method 1](#method-1-using-uv).
 
-> !!! danger " If you're on Ubuntu Desktop, changing the system-wide Python will break your Gnome terminal and potentially other system
-> tools that depend on the default python3. Using virtual environments (described above) is the better approach for Desktop users. If you
-> still want to proceed, follow the Desktop-specific steps below carefully."
+<!-- prettier-ignore -->
+> !!! danger " If you're on Ubuntu Desktop, changing the system-wide Python will break your Gnome terminal and potentially other system tools that depend on the default python3. Using virtual environments (described above) is the better approach for Desktop users. If you still want to proceed, follow the Desktop-specific steps below carefully."
 
-> !!! note " Since WSL doesn't have a GUI, this won't break a terminal on WSL, but it still breaks `command-not-found` and
-> `add-apt-repository` (see the Python3-apt errors section below), so it is discouraged."
+<!-- prettier-ignore -->
+> !!! note " Since WSL doesn't have a GUI, this won't break a terminal on WSL, but it still breaks `command-not-found` and `add-apt-repository` (see the Python3-apt errors section below), so it is discouraged."
 
 ### Step 1: Prepare to install Python 3.15
 
@@ -266,9 +265,8 @@ After restarting your terminal, you can run your Python apps with `py` or `pytho
 
 ### Optional: Set Python 3.15 as system default
 
-> !!! danger " If you're on Ubuntu Desktop, changing the system-wide Python will break your Gnome terminal and potentially other system
-> tools that depend on the default python3. Using virtual environments (described above) is the better approach for Desktop users. If you
-> still want to proceed, follow the Desktop-specific steps below carefully."
+<!-- prettier-ignore -->
+> !!! danger " If you're on Ubuntu Desktop, changing the system-wide Python will break your Gnome terminal and potentially other system tools that depend on the default python3. Using virtual environments (described above) is the better approach for Desktop users. If you still want to proceed, follow the Desktop-specific steps below carefully."
 
 Changing the default alternatives for Python will break your Gnome terminal. To avoid this, you need to point `gnome-terminal` at your
 system Python.

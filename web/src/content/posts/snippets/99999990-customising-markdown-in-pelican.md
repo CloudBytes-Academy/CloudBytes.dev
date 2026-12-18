@@ -59,31 +59,26 @@ This will do two things
 
 After adding `[TOC]` in your markdown document, it is replaced by the nested list of headers in you documents, e.g.,
 
+<!-- prettier-ignore -->
 ```md
 [TOC]
 
 # 1 Main header
-
 Content under main header
-
 ## 1.1 Secondary header
-
 Content under secondary header
 ```
 
 will be replaced by
 
+<!-- prettier-ignore -->
 ```html
-<div class="toc">
-    <span class="toctitle">Table of Contents</span>
-    <ul>
-        <li>
-            <a href="#1-main-header">1 Main header</a>
-            <ul>
-                <li><a href="#11-secondary-header">1.1 Secondary header</a></li>
-            </ul>
-        </li>
-    </ul>
+<div class="toc"><span class="toctitle">Table of Contents</span><ul>
+<li><a href="#1-main-header">1 Main header</a><ul>
+<li><a href="#11-secondary-header">1.1 Secondary header</a></li>
+</ul>
+</li>
+</ul>
 </div>
 <h1 id="1-main-header">1 Main header</h1>
 <p>Content under main header</p>
@@ -93,12 +88,13 @@ will be replaced by
 
 You can use a bit of CSS to format your TOC by adding the below to your CSS stylesheets
 
+<!-- prettier-ignore -->
 ```css
 .toc {
     border-radius: 0.5em;
     margin-bottom: 1em;
     background: #222831;
-    padding: 0.5em;
+    padding: .5em;
     margin-top: 1em;
     top: 30px;
     box-shadow: rgba(0, 0, 0, 0.7) 0px 10px 20px 0px;
@@ -111,25 +107,25 @@ You can use a bit of CSS to format your TOC by adding the below to your CSS styl
 }
 
 .toc ul li {
-    padding: 0.25em;
+    padding: .25em;
 }
 
 .toc ul li a {
     color: #498afb;
     font-weight: 500;
-    transition: color 0.4s;
+    transition: color .4s;
 }
 
 .toc ul li a:hover {
     color: #9166cc;
-    transition: color 0.4s;
+    transition: color .4s;
     border-bottom: 1px solid #9166cc;
 }
 
 .toc ul li ul {
-    font-size: 0.75em;
+    font-size: .75em;
     font-weight: 500;
-    margin-left: 5px;
+    margin-left: 5px;;;;;
 }
 
 .toc ul li ul a {

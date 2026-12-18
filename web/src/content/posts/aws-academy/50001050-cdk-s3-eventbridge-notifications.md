@@ -84,9 +84,10 @@ class S3Stack(Stack):
 
 We will create a simple Lambda function that prints "File uploaded" when invoked.
 
+<!-- prettier-ignore -->
 ```python
         # 👇🏽 Create the Lambda function
-        my_lambda_fn = _lambda.Function(self,
+        my_lambda_fn = _lambda.Function(self, 
             id="MyFirstLambda",
             runtime=_lambda.Runtime.PYTHON_3_14,
             code=_lambda.Code.from_inline("def main(event, context):\n\tprint('File Uploaded')"),

@@ -73,8 +73,9 @@ In Command Prompt (cmd):
 
 Once the virtual environment is active, your prompt starts with `(.venv)`.
 
-!!! note If PowerShell refuses to run `Activate.ps1` because running scripts is disabled on your system, allow scripts for your user account
-once with `Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser`, then run the activation command again.
+<!-- prettier-ignore -->
+!!! note
+    If PowerShell refuses to run `Activate.ps1` because running scripts is disabled on your system, allow scripts for your user account once with `Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser`, then run the activation command again.
 
 d) `cdk init` has already installed the packages in `requirements.txt`. Install the development dependencies as well:
 

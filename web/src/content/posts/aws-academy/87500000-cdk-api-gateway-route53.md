@@ -174,9 +174,10 @@ First we fetch the hosted zone for the domain we want to use.
 
 Next, let's create the certificate and validate it using DNS validation method.
 
+<!-- prettier-ignore -->
 ```python
 # api_route53/api_route53_stack.py :: Step 3
-
+    
         certificate = acm.Certificate(
             self,
             "ApiCertificate",
@@ -314,6 +315,7 @@ Hello from Lambda!
 The overall code for the API Stack is below. You can also find the code sample in this
 [Github Repo](https://github.com/rehanhaider/aws-cdk-code-samples/tree/main/apigw_route53)
 
+<!-- prettier-ignore -->
 ```python
 # api_route53/api_route53_stack.py
 
@@ -354,7 +356,7 @@ class ApiRoute53Stack(Stack):
             handler="lambda_function.lambda_handler",
             code=_lambda.Code.from_asset("api_route53"),
         )
-
+            
         # Create an API Gateway
         api = apigateway.LambdaRestApi(
             self,

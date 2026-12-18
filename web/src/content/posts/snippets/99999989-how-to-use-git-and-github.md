@@ -118,8 +118,9 @@ git checkout -b <branch-name>
 
 Save your changes in the staging area by running the below command
 
+<!-- prettier-ignore -->
 ```bash
-git add .
+git add . 
 ```
 
 This will start tracking any new file that you may have created and save all the changes you have made.

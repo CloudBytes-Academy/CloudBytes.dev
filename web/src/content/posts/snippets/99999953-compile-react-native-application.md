@@ -141,6 +141,6 @@ To build a release you can upload to Google Play, follow Expo's
 [Create a release build locally](https://docs.expo.dev/guides/local-app-production/) guide. It creates an upload key with `keytool`, adds a
 `release` signing config to `android/app/build.gradle`, and builds an `.aab` with `./gradlew app:bundleRelease`.
 
-!!! warning Expo generates the `android` directory. If you later run `npx expo prebuild --clean`, it deletes and regenerates the directory,
-so you lose your signing changes and any upload keystore you moved into `android/app`. Keep a copy of the keystore outside the `android`
-directory.
+<!-- prettier-ignore -->
+!!! warning
+    Expo generates the `android` directory. If you later run `npx expo prebuild --clean`, it deletes and regenerates the directory, so you lose your signing changes and any upload keystore you moved into `android/app`. Keep a copy of the keystore outside the `android` directory.

@@ -87,8 +87,9 @@ a) First, download the `nvm-windows` installer from the [latest release page](ht
 time of writing the latest release is v2.0.1. Pick `nvm-2.0.1-x64-setup.exe` for an Intel or AMD PC, or `nvm-2.0.1-arm64-setup.exe` for an
 ARM PC, and run it.
 
-!!! warning Run the installer as your normal user, not as Administrator. Version 2 installs into your own user profile and doesn't need
-administrator rights.
+<!-- prettier-ignore -->
+!!! warning
+    Run the installer as your normal user, not as Administrator. Version 2 installs into your own user profile and doesn't need administrator rights.
 
 b) Open a new PowerShell window and confirm the installation by running the following command.
 

@@ -203,8 +203,9 @@ sudo mount -t lustre -o relatime,flock <fsx-dns-name>@tcp:/<mount-name> /mnt/fsx
 Replace the `<fsx-dns-name>` with the **DNS name**, and `<mount-name>` with the **Mount name** of the FSx for Lustre filesystem. You can
 find both in the FSx console, as shown below:
 
-!!! warning AWS documentation doesn't clarify this correctly but the `<mount-name>` is specific to the instance of FSx Lustre and needs to
-be specified correctly.
+<!-- prettier-ignore -->
+!!! warning 
+    AWS documentation doesn't clarify this correctly but the `<mount-name>` is specific to the instance of FSx Lustre and needs to be specified correctly.
 
 ![FSx DNS name](/images/27500000-04-fsx-dns-name.png)
 

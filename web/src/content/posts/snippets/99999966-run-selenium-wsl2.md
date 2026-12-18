@@ -61,8 +61,8 @@ This will take care of all the steps required, i.e.
 
 Then type `wsl` in your terminal and press enter to login to WSL2.
 
-> !!! warning " NOTE: All codeblocks below are formatted as multi-line commands so the entire block needs to be copy pasted and not line by
-> line."
+<!-- prettier-ignore -->
+> !!! warning " NOTE: All codeblocks below are formatted as multi-line commands so the entire block needs to be copy pasted and not line by line."
 
 Ensure you go to your home directory, update the repository and any packages
 
@@ -126,8 +126,8 @@ pip install "selenium>=4.11,<5"
 
 Selenium 4.11 is the first version where Selenium Manager downloads Chrome for Testing for you, hence the minimum version.
 
-> !!! tip "It is necessary to activate the Python virtual environment by running `source .venv/bin/activate` before running `pip` or
-> `python` in a new terminal."
+<!-- prettier-ignore -->
+>!!! tip "It is necessary to activate the Python virtual environment by running `source .venv/bin/activate` before running `pip` or `python` in a new terminal."
 
 ## Step 4: Run Selenium
 

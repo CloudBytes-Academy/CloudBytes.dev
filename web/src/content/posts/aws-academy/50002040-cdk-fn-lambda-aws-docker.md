@@ -54,6 +54,7 @@ We will need to do the following:
 
 Let's create a `lambda` directory in `cdk_app` to store the files for this function.
 
+<!-- prettier-ignore -->
 ```Dockerfile
 # filename: cdk_app/lambda/Dockerfile
 
@@ -69,7 +70,7 @@ RUN pip install -r requirements.txt
 COPY index.py ${LAMBDA_TASK_ROOT}
 
 # Set the CMD to your handler
-CMD [ "index.handler" ]
+CMD [ "index.handler" ] 
 ```
 
 Within this image we have:
@@ -140,10 +141,9 @@ In the above code we use the `DockerImageFunction` construct to create the Lambd
 4. `architecture`: The instruction set the function runs on. Lambda uses `x86_64` by default, but setting it explicitly also tells CDK to
    build the Docker image for `linux/amd64`, so the image matches the function.
 
-!!! warning Don't leave out `architecture`, even though `x86_64` is the default. Without it, CDK builds the image for the architecture of
-the machine you run `cdk deploy` on, while the function stays `x86_64`. On a Mac with Apple Silicon (M1 or later) that builds an `arm64`
-image, and the function fails with `Runtime.InvalidEntrypoint` when invoked. If you want the function to run on Graviton instead, use
-`_lambda.Architecture.ARM_64`, and CDK will build an `arm64` image.
+<!-- prettier-ignore -->
+!!! warning
+    Don't leave out `architecture`, even though `x86_64` is the default. Without it, CDK builds the image for the architecture of the machine you run `cdk deploy` on, while the function stays `x86_64`. On a Mac with Apple Silicon (M1 or later) that builds an `arm64` image, and the function fails with `Runtime.InvalidEntrypoint` when invoked. If you want the function to run on Graviton instead, use `_lambda.Architecture.ARM_64`, and CDK will build an `arm64` image.
 
 Compared to previous examples, we don't need to identify the handler function as this is specified in the `Dockerfile`.
 

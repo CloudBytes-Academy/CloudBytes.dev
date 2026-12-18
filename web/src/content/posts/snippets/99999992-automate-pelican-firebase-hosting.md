@@ -109,11 +109,12 @@ the publish build in the workflow below empties `output` before it generates the
 
 `.firebaserc`: Contains the project list and aliases. If you open it you would see something like
 
+<!-- prettier-ignore -->
 ```json
 {
-    "projects": {
-        "default": "my-pelican-site"
-    }
+  "projects": {
+    "default": "my-pelican-site"
+  }
 }
 ```
 
@@ -121,12 +122,17 @@ Instead of `my-pelican-site` you should see the ID of the project you chose duri
 
 `firebase.json`: Contains the configuration of your services,
 
+<!-- prettier-ignore -->
 ```json
 {
-    "hosting": {
-        "public": "output",
-        "ignore": ["firebase.json", "**/.*", "**/node_modules/**"]
-    }
+  "hosting": {
+    "public": "output",
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      "**/node_modules/**"
+    ]
+  }
 }
 ```
 
@@ -182,30 +188,31 @@ Now we have all the building blocks ready, except the build steps in the GitHub 
 
 Replace its contents with the following
 
+<!-- prettier-ignore -->
 ```yaml
 name: Deploy
 
 on:
-    push:
-        branches:
-            - main
+  push:
+    branches:
+      - main
 
 jobs:
-    build_and_deploy:
-        runs-on: ubuntu-latest
-        steps:
-            - uses: actions/checkout@v7
-            - uses: actions/setup-python@v7
-              with:
-                  python-version: "3.13"
-            - run: pip install -r requirements.txt
-            - run: pelican content -s publishconf.py -o output
-            - uses: FirebaseExtended/action-hosting-deploy@v0
-              with:
-                  repoToken: "${{ secrets.GITHUB_TOKEN }}"
-                  firebaseServiceAccount: "${{ secrets.FIREBASE_SERVICE_ACCOUNT_MY_PELICAN_SITE }}"
-                  channelId: live
-                  projectId: my-pelican-site
+  build_and_deploy:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v7
+    - uses: actions/setup-python@v7
+      with:
+        python-version: "3.13"
+    - run: pip install -r requirements.txt
+    - run: pelican content -s publishconf.py -o output
+    - uses: FirebaseExtended/action-hosting-deploy@v0
+      with:
+        repoToken: '${{ secrets.GITHUB_TOKEN }}'
+        firebaseServiceAccount: '${{ secrets.FIREBASE_SERVICE_ACCOUNT_MY_PELICAN_SITE }}'
+        channelId: live
+        projectId: my-pelican-site
 ```
 
 YAML is a declarative syntax where it is easy to understand what is going on. In the first part above, we define that the action will work

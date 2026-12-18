@@ -267,16 +267,18 @@ aws lambda invoke \
     /dev/stdout | jq
 ```
 
-!!! note The `jq` command is used to format the JSON output. If you don't have it installed, you can install it by running `brew install jq`
-on macOS or `apt-get install jq` on Linux.
+<!-- prettier-ignore -->
+!!! note
+    The `jq` command is used to format the JSON output. If you don't have it installed, you can install it by running `brew install jq` on macOS or `apt-get install jq` on Linux.
 
 This will invoke the Lambda function and print its response in the terminal, followed by the status of the invocation (`StatusCode` and
 `ExecutedVersion`). The response looks like this, and its `body` contains the item that the function wrote to the table and read back:
 
+<!-- prettier-ignore -->
 ```json
 {
-    "statusCode": 200,
-    "body": "{\"sk\": \"1\", \"data\": {\"id\": \"1\", \"completed\": false, \"title\": \"delectus aut autem\", \"userId\": \"1\"}, \"pk\": \"TODO\"}"
+  "statusCode": 200,
+  "body": "{\"sk\": \"1\", \"data\": {\"id\": \"1\", \"completed\": false, \"title\": \"delectus aut autem\", \"userId\": \"1\"}, \"pk\": \"TODO\"}"
 }
 ```
 

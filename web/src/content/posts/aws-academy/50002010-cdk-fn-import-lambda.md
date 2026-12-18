@@ -208,6 +208,6 @@ attaches that policy to the function's existing execution role. It also adds the
 policy. The function itself is not modified: its code, configuration and execution role stay exactly as they were. When you run
 `cdk destroy`, CDK removes the policy and the bucket, but not the function or its role, because the stack never owned them.
 
-!!! note If you import the function with `from_function_arn` or `from_function_name` instead, CDK doesn't know its role, and `grant_read`
-fails during `cdk synth` with `Cannot get policy fragment of LambdaStack/MyLambda, resource imported without a role`. Use
-`from_function_attributes` with `role` whenever you want to grant an imported function permissions.
+<!-- prettier-ignore -->
+!!! note
+    If you import the function with `from_function_arn` or `from_function_name` instead, CDK doesn't know its role, and `grant_read` fails during `cdk synth` with `Cannot get policy fragment of LambdaStack/MyLambda, resource imported without a role`. Use `from_function_attributes` with `role` whenever you want to grant an imported function permissions.
