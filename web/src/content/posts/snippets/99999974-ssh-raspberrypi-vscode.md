@@ -77,7 +77,7 @@ If PowerShell doesn't recognise `ssh`, install a [supported SSH client](https://
 
 Fire up your VSCode and first search and install the Microsoft provided official [Remote - SSH extension](https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-ssh). 
 
-Then open the command Palette by pressing `Ctrl + Shift + P`, search for `Remote-SSH: Connect to Host...` then click on *"+ Add New SSH Host..."*.
+Then open the command Palette by pressing `Ctrl + Shift + P`, search for `Remote-SSH: Connect to Host...` then click on `+ Add New SSH Host...`.
 
 Then in the prompt type `ssh <username>@raspberrypi.local`, e.g. `ssh rehan@raspberrypi.local`. If you changed the hostname in Imager, use it in place of `raspberrypi`. Then press Enter.
 

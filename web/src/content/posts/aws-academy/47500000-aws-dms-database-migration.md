@@ -129,7 +129,7 @@ FLUSH PRIVILEGES;
 Replace `password` with your password. We will use this user to connect to the source database from the DMS service. These privileges are enough for the full load migration. Change Data Capture (CDC) needs two more privileges, which we will add in [section H](#h-configure-change-data-capture-cdc).
 
 !!! warning
-    The "source_user" is created with the wildcard "%" to allow connections from any IP address. This is not recommended for production environments. In production, you should limit the connections to specific IP addresses.
+    The `source_user` is created with the wildcard `%` to allow connections from any IP address. This is not recommended for production environments. In production, you should limit the connections to specific IP addresses.
 
 !!! tip
     We disabled connecting with the root user remotely in Step 5 hence we have to create a new user to connect remotely the source database. This is a security best practice.
