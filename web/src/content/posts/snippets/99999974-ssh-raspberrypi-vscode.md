@@ -57,7 +57,7 @@ If your Pi is already running, your username is the one you entered in Imager or
 - On the Pi's desktop, open **Preferences > Control Centre**, go to the **Interfaces** tab, turn on **SSH**, then reboot.
 - In a terminal on the Pi, run `sudo raspi-config`, select **3 Interface Options > I1 SSH**, answer **Yes**, then select **OK** and **Finish**.
 
-In the rest of this guide, replace `<username>` with your username.
+In the rest of this guide, replace `<username>` with your username. If you changed the hostname, use it in place of `raspberrypi`.
 
 ### Check that you can reach the Pi
 
