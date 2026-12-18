@@ -22,7 +22,8 @@ AWS Database Migration Service (DMS) is a managed service that enables you to mi
 
 In this project, we will use AWS Database Migration Service (DMS) to migrate a database to Amazon RDS. We will create a simple MySQL database on an EC2 instance and then migrate it to an Amazon RDS MySQL instance using DMS.
 
-> Note: For a MySQL-to-MySQL migration like this one, AWS now recommends [homogeneous data migrations](https://docs.aws.amazon.com/dms/latest/userguide/data-migrations.html), which use native MySQL tools inside a DMS migration project. This tutorial uses a classic DMS migration task, which still works for this setup and shows each moving part.
+!!! note
+    For a MySQL-to-MySQL migration like this one, AWS now recommends [homogeneous data migrations](https://docs.aws.amazon.com/dms/latest/userguide/data-migrations.html), which use native MySQL tools inside a DMS migration project. This tutorial uses a classic DMS migration task, which still works for this setup and shows each moving part.
 
 
 ### Steps to migrate a database to Amazon RDS using DMS
@@ -127,7 +128,8 @@ FLUSH PRIVILEGES;
 ```
 Replace `password` with your password. We will use this user to connect to the source database from the DMS service. These privileges are enough for the full load migration. Change Data Capture (CDC) needs two more privileges, which we will add in [section H](#h-configure-change-data-capture-cdc).
 
-> Note: The "source_user" is created with the wildcard "%" to allow connections from any IP address. This is not recommended for production environments. In production, you should limit the connections to specific IP addresses.
+!!! warning
+    The "source_user" is created with the wildcard "%" to allow connections from any IP address. This is not recommended for production environments. In production, you should limit the connections to specific IP addresses.
 
 !!! tip
     We disabled connecting with the root user remotely in Step 5 hence we have to create a new user to connect remotely the source database. This is a security best practice.
@@ -264,7 +266,8 @@ We will create source and target endpoints which are the source and target datab
 
 **Step 6**: Leave the "Endpoint settings" unchanged, then scroll to bottom and click "Create endpoint".
 
-> Note: Don't add extra connection attributes to the source endpoint. The attribute that disables foreign key checks, `Initstmt=SET FOREIGN_KEY_CHECKS=0;`, is a target endpoint setting, and DMS rejects it on a MySQL source endpoint. We will set it on the target endpoint below.
+!!! warning
+    Don't add extra connection attributes to the source endpoint. The attribute that disables foreign key checks, `Initstmt=SET FOREIGN_KEY_CHECKS=0;`, is a target endpoint setting, and DMS rejects it on a MySQL source endpoint. We will set it on the target endpoint below.
 
 **Step 7**: Once the source endpoint is created, you should see the status as "Active". Click on the "mysql-source-endpoint" to see the details. Move to the "Connections" tab and click on "Test connections". In the subsequent page, click on "Run test" to test if the Replication instance can access the source database.
 
@@ -289,7 +292,8 @@ We will create source and target endpoints which are the source and target datab
 
 **Step 6**: Click on the "Endpoint settings" and check "Use endpoint connection attributes". In "Extra connection attributes" enter `Initstmt=SET FOREIGN_KEY_CHECKS=0;`, then scroll to bottom and click "Create endpoint".
 
-> Note: `Initstmt=SET FOREIGN_KEY_CHECKS=0;` makes DMS run `SET FOREIGN_KEY_CHECKS=0` on the connections it opens to the target database. DMS loads tables in its own order, so this stops foreign key checks from rejecting rows whose parent table hasn't been loaded yet.
+!!! note
+    `Initstmt=SET FOREIGN_KEY_CHECKS=0;` makes DMS run `SET FOREIGN_KEY_CHECKS=0` on the connections it opens to the target database. DMS loads tables in its own order, so this stops foreign key checks from rejecting rows whose parent table hasn't been loaded yet.
 
 
 **Step 7**: Once the target endpoint is created, you should see the status as "Active". Click on the "mysql-target-endpoint" to see the details. Move to the "Connections" tab and click on "Test connections". In the subsequent page, click on "Run test" to test if the Replication instance can access the target database.
