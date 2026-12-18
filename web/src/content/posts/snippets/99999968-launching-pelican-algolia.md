@@ -29,6 +29,8 @@ The GitHub repository is available here: [pelican-algolia](https://github.com/re
 
 The PyPI project is available here: [pelican-algolia](https://pypi.org/project/pelican-algolia/)
 
+> !!! note
+>
 > **Updated December 2026:** this post now covers
 > [pelican-algolia 3.0.0](https://github.com/rehanhaider/pelican-algolia/releases/tag/3.0.0). Version 2.2.0 no longer works on a fresh
 > install: pip pulls in `algoliasearch` 4.x, which 2.2.0 cannot import, and Pelican fails with
