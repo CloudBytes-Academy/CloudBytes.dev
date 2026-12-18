@@ -1,21 +1,8 @@
-function collectText(node) {
-    if (!node) return "";
-    if (node.type === "text") return String(node.value ?? "");
-    if (!Array.isArray(node.children)) return "";
-    return node.children.map(collectText).join("");
-}
+/** `!!! kind` at the start of a paragraph's first text. */
+export const ADMONITION_START = /^!!![ \t]*([a-zA-Z0-9_-]+)/;
 
-function stripWrappingQuotes(input) {
-    const s = String(input ?? "").trim();
-    if (!s) return "";
-
-    // Handle straight + curly quotes (common after Pelican conversions)
-    const quoteChars = ['"', "“", "”", "‘", "’", "'"];
-    let out = s;
-    while (out && quoteChars.includes(out[0])) out = out.slice(1).trimStart();
-    while (out && quoteChars.includes(out[out.length - 1])) out = out.slice(0, -1).trimEnd();
-    return out;
-}
+// Straight and curly quotes: smartypants has already curled the straight ones.
+const QUOTE_CHARS = ['"', "“", "”", "‘", "’", "'"];
 
 function titleForKind(kind) {
     const k = String(kind || "note").toLowerCase();
@@ -37,16 +24,6 @@ function classForKind(kind) {
     return "note";
 }
 
-function parseAdmonition(text) {
-    const raw = String(text ?? "").trim();
-    const match = raw.match(/^\s*!!!\s*([a-zA-Z0-9_-]+)\s*(.*)$/);
-    if (!match) return null;
-    return {
-        kindRaw: match[1],
-        rest: stripWrappingQuotes(match[2]),
-    };
-}
-
 function makeElement(tagName, classNames, children = []) {
     return {
         type: "element",
@@ -60,24 +37,103 @@ function makeText(value) {
     return { type: "text", value: String(value ?? "") };
 }
 
-function makeAdmonition(kindRaw, rest, extraChildren = []) {
-    const kindClass = classForKind(kindRaw);
-    const title = titleForKind(kindRaw);
+function isBlankText(node) {
+    return node?.type === "text" && !String(node.value ?? "").trim();
+}
 
-    const bodyChildren = [];
-    if (rest) bodyChildren.push(makeElement("p", [], [makeText(rest)]));
-    bodyChildren.push(...extraChildren);
-
-    return makeElement("div", ["cb-admonition", `cb-admonition-${kindClass}`], [
-        makeElement("div", ["cb-admonition-title"], [makeText(title)]),
-        makeElement("div", ["cb-admonition-content"], bodyChildren),
-    ]);
+/** Drops whitespace-only text nodes from both ends of a list of nodes. */
+function trimBlankEnds(nodes) {
+    let start = 0;
+    let end = nodes.length;
+    while (start < end && isBlankText(nodes[start])) start++;
+    while (end > start && isBlankText(nodes[end - 1])) end--;
+    return nodes.slice(start, end);
 }
 
 /**
- * Rehype transform for admonitions that slipped through as:
- * - <blockquote><p>!!! warning "..."</p></blockquote>
+ * Trims the outer whitespace of inline nodes, and removes one pair of
+ * wrapping quotes, as in `!!! note "text"`. Returns [] when nothing is left.
+ */
+function unquoteInline(nodes) {
+    const out = [...nodes];
+    const first = out[0];
+    if (first?.type !== "text") return trimBlankEnds(out);
+
+    let head = first.value.trimStart();
+    const quoted = QUOTE_CHARS.includes(head[0]);
+    if (quoted) head = head.slice(1).trimStart();
+    out[0] = { ...first, value: head };
+
+    const lastIndex = out.length - 1;
+    const last = out[lastIndex];
+    if (last.type === "text") {
+        let tail = last.value.trimEnd();
+        if (quoted && QUOTE_CHARS.includes(tail[tail.length - 1])) tail = tail.slice(0, -1).trimEnd();
+        out[lastIndex] = { ...last, value: tail };
+    }
+
+    return trimBlankEnds(out.filter((node) => node.type !== "text" || node.value !== ""));
+}
+
+/**
+ * Reads a paragraph's children as an admonition. The `!!! kind` line can
+ * carry text, usually quoted; any lines after it are the body that was
+ * indented under it. Both keep their inline markup (links, code, emphasis).
+ * Returns null when the paragraph is not an admonition.
+ */
+function readAdmonition(children) {
+    const first = children[0];
+    if (first?.type !== "text") return null;
+    const match = String(first.value ?? "").match(ADMONITION_START);
+    if (!match) return null;
+
+    const nodes = [{ ...first, value: first.value.slice(match[0].length) }, ...children.slice(1)];
+    const headerLine = [];
+    const bodyLines = [];
+    for (const node of nodes) {
+        if (bodyLines.length) {
+            bodyLines.push(node);
+            continue;
+        }
+        const newline = node.type === "text" ? node.value.indexOf("\n") : -1;
+        if (newline === -1) {
+            headerLine.push(node);
+            continue;
+        }
+        headerLine.push({ ...node, value: node.value.slice(0, newline) });
+        bodyLines.push({ ...node, value: node.value.slice(newline + 1) });
+    }
+
+    const paragraphs = [unquoteInline(headerLine), trimBlankEnds(bodyLines)]
+        .filter((inline) => inline.length)
+        .map((inline) => makeElement("p", [], inline));
+
+    return { kindRaw: match[1], paragraphs };
+}
+
+function makeAdmonition(kindRaw, bodyChildren) {
+    const kindClass = classForKind(kindRaw);
+    const title = titleForKind(kindRaw);
+
+    return makeElement(
+        "div",
+        ["cb-admonition", `cb-admonition-${kindClass}`],
+        [
+            makeElement("div", ["cb-admonition-title"], [makeText(title)]),
+            makeElement("div", ["cb-admonition-content"], trimBlankEnds(bodyChildren)),
+        ],
+    );
+}
+
+/**
+ * Rehype transform for Pelican admonitions, which reach rehype as:
  * - <p>!!! note "..."</p>
+ * - <blockquote><p>!!! warning "..."</p>...</blockquote>, where the rest of
+ *   the blockquote is the body. remarkPelicanAdmonitionBlocks also turns an
+ *   indented multi-line body into this form, so that its lists and other
+ *   blocks are parsed.
+ *
+ * The title is fixed per kind; the quoted text becomes the first paragraph.
  */
 export function rehypePelicanAdmonitions() {
     const transformChildren = (parent) => {
@@ -86,24 +142,20 @@ export function rehypePelicanAdmonitions() {
         parent.children = parent.children.map((node) => {
             if (!node || node.type !== "element") return node;
 
-            // Convert blockquote admonitions
-            if (node.tagName === "blockquote" && Array.isArray(node.children) && node.children.length) {
-                const first = node.children.find((c) => c?.type === "element");
-                if (first?.type === "element" && first.tagName === "p") {
-                    const parsed = parseAdmonition(collectText(first));
-                    if (parsed) {
-                        const extra = node.children
-                            .filter((c, idx) => idx !== node.children.indexOf(first))
-                            .filter(Boolean);
-                        return makeAdmonition(parsed.kindRaw, parsed.rest, extra);
+            if (node.tagName === "blockquote" && Array.isArray(node.children)) {
+                const index = node.children.findIndex((c) => c?.type === "element");
+                const first = node.children[index];
+                if (first?.tagName === "p") {
+                    const admonition = readAdmonition(first.children ?? []);
+                    if (admonition) {
+                        return makeAdmonition(admonition.kindRaw, [...admonition.paragraphs, ...node.children.slice(index + 1)]);
                     }
                 }
             }
 
-            // Convert plain paragraph admonitions (non-blockquote)
             if (node.tagName === "p") {
-                const parsed = parseAdmonition(collectText(node));
-                if (parsed) return makeAdmonition(parsed.kindRaw, parsed.rest);
+                const admonition = readAdmonition(node.children ?? []);
+                if (admonition) return makeAdmonition(admonition.kindRaw, admonition.paragraphs);
             }
 
             transformChildren(node);
@@ -115,4 +167,3 @@ export function rehypePelicanAdmonitions() {
         transformChildren(tree);
     };
 }
-
