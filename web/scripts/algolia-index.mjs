@@ -122,6 +122,65 @@ const LINK = new RegExp(String.raw`\[([^[\]]*)\]` + LINK_DESTINATION, "g");
 const ATTRIBUTE = String.raw`\s+[A-Za-z_:][\w.:-]*(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s"'=<>\x60]+))?`;
 const HTML_TAG = new RegExp(String.raw`<[A-Za-z][A-Za-z0-9-]*(?:${ATTRIBUTE})*\s*\/?>|<\/[A-Za-z][A-Za-z0-9-]*\s*>`, "g");
 
+// A line that opens a fenced code block: blockquote markers, then indent and
+// list markers, then ``` or ~~~ (three or more) and an info string. A ```
+// fence's info string has no backticks; a ~~~ fence's may.
+const FENCE_OPENER = /^((?:[ \t]*> ?)*)([ \t]*(?:(?:[-*+]|\d{1,9}[.)])[ \t]+)*)(([`~])\4{2,})(?:(?<=~).*|[^`]*)$/;
+
+const indentWidth = (s) => s.replace(/\t/g, "    ").length;
+
+/** Removes `depth` blockquote markers from a line, or returns null if it has fewer. */
+function unquote(line, depth) {
+    let rest = line;
+    for (let level = 0; level < depth; level++) {
+        const marker = /^[ \t]*> ?/.exec(rest);
+        if (!marker) return null;
+        rest = rest.slice(marker[0].length);
+    }
+    return rest;
+}
+
+/**
+ * Drops fenced code blocks, line by line. A block ends at a closing fence of
+ * the same kind and at least the same length, or where its container ends:
+ * at a line with fewer `>` markers for a fence in a blockquote, and at a
+ * non-blank line indented less than the fence for a fence that is indented
+ * or opened on a list item's line. A top-level fence left open runs to the
+ * end, as it does on the page.
+ */
+function stripFencedCode(text) {
+    const lines = text.split("\n");
+    const kept = [];
+    for (let i = 0; i < lines.length; i++) {
+        const opener = FENCE_OPENER.exec(lines[i]);
+        if (!opener) {
+            kept.push(lines[i]);
+            continue;
+        }
+        const [, quotes, lead, fence] = opener;
+        const depth = quotes.split(">").length - 1;
+        const indent = indentWidth(lead);
+        kept.push("");
+
+        let next = i + 1;
+        for (; next < lines.length; next++) {
+            const rest = unquote(lines[next], depth);
+            // The blockquote ended: this line is not code.
+            if (rest === null) break;
+            const content = rest.trim();
+            // The closing fence, at any indent: it belongs to the block.
+            if (content.length >= fence.length && [...content].every((c) => c === fence[0])) {
+                next++;
+                break;
+            }
+            // The list item ended: this line is not code.
+            if (indent > 0 && content && indentWidth(/^[ \t]*/.exec(rest)[0]) < indent) break;
+        }
+        i = next - 1;
+    }
+    return kept.join("\n");
+}
+
 /** Replaces until nothing changes, for constructs that nest. */
 function replaceNested(text, pattern, replacement) {
     let previous;
@@ -138,16 +197,7 @@ function replaceNested(text, pattern, replacement) {
  * dropped. Link text and the text of admonitions are kept.
  */
 export function stripMarkdown(md) {
-    let text = String(md ?? "")
-        .replace(/\r\n?/g, "\n")
-        // Fenced code blocks, also indented, quoted or opened on a list item's
-        // line (`- ~~~js`, `1. ```bash`), through the closing fence of the same
-        // kind and at least the same length, or to the end. A ``` fence's info
-        // string has no backticks; a ~~~ fence's may.
-        .replace(
-            /^(?:[ \t>]|[-*+](?=[ \t])|\d{1,9}[.)](?=[ \t]))*(([`~])\2{2,})(?:(?<=~).*|[^`\n]*)\n[\s\S]*?(?:^[ \t>]*\1\2*[ \t]*$|(?![\s\S]))/gm,
-            " ",
-        )
+    let text = stripFencedCode(String(md ?? "").replace(/\r\n?/g, "\n"))
         // Inline code. It can wrap onto the next line, but not past a blank line.
         .replace(/`[^`\n]*(?:\n(?![ \t>]*\n)[^`\n]*)*`/g, " ")
         // HTML comments, such as <!-- prettier-ignore -->. One left open hides
