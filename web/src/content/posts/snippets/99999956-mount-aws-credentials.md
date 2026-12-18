@@ -49,6 +49,8 @@ folder. On macOS, Linux and WSL2, `HOME` is set and `USERPROFILE` is empty, so t
 and `HOME` is usually empty, so the source becomes `%USERPROFILE%/.aws`, e.g. `C:\Users\<USERNAME>/.aws`. This lets you use the same
 `devcontainer.json` whether you open the folder from WSL2 or directly from Windows.
 
+> !!! warning
+>
 > If `HOME` is also set on your Windows machine (some tools set it), both values are joined and the path breaks. In that case, replace the
 > `source` with the full path to your `.aws` folder.
 
