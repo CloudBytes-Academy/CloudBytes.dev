@@ -7,6 +7,7 @@ import { defineConfig } from "astro/config";
 import { remarkCodeBlockMeta } from "./src/utils/remark/codeBlockMeta.mjs";
 import { remarkStripPelicanToc } from "./src/utils/remark/stripPelicanToc.mjs";
 import { remarkRewritePelicanFilenameLinks } from "./src/utils/remark/rewritePelicanFilenameLinks.mjs";
+import { remarkPelicanAdmonitionBlocks } from "./src/utils/remark/pelicanAdmonitionBlocks.mjs";
 import { rehypePelicanAdmonitions } from "./src/utils/rehype/pelicanAdmonitions.mjs";
 import { guestLinksNofollow } from "./src/integrations/guestLinksNofollow.mjs";
 import { buildLastModMap, sitemapFilter, sitemapSerialize } from "./src/utils/sitemap.mjs";
@@ -53,7 +54,7 @@ export default defineConfig({
         // remark/rehype plugins. Keep the unified pipeline so the Pelican
         // compatibility plugins below still apply.
         processor: unified({
-            remarkPlugins: [remarkStripPelicanToc, remarkCodeBlockMeta, remarkRewritePelicanFilenameLinks],
+            remarkPlugins: [remarkStripPelicanToc, remarkCodeBlockMeta, remarkRewritePelicanFilenameLinks, remarkPelicanAdmonitionBlocks],
             rehypePlugins: [rehypePelicanAdmonitions],
         }),
     },
