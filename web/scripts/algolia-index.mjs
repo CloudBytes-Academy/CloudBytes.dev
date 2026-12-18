@@ -140,9 +140,14 @@ function replaceNested(text, pattern, replacement) {
 export function stripMarkdown(md) {
     let text = String(md ?? "")
         .replace(/\r\n?/g, "\n")
-        // Fenced code blocks, also indented or quoted, through the closing
-        // fence of the same kind and at least the same length, or to the end.
-        .replace(/^[ \t>]*(([`~])\2{2,})[^`\n]*\n[\s\S]*?(?:^[ \t>]*\1\2*[ \t]*$|(?![\s\S]))/gm, " ")
+        // Fenced code blocks, also indented, quoted or opened on a list item's
+        // line (`- ~~~js`, `1. ```bash`), through the closing fence of the same
+        // kind and at least the same length, or to the end. A ``` fence's info
+        // string has no backticks; a ~~~ fence's may.
+        .replace(
+            /^(?:[ \t>]|[-*+](?=[ \t])|\d{1,9}[.)](?=[ \t]))*(([`~])\2{2,})(?:(?<=~).*|[^`\n]*)\n[\s\S]*?(?:^[ \t>]*\1\2*[ \t]*$|(?![\s\S]))/gm,
+            " ",
+        )
         // Inline code. It can wrap onto the next line, but not past a blank line.
         .replace(/`[^`\n]*(?:\n(?![ \t>]*\n)[^`\n]*)*`/g, " ")
         // HTML comments, such as <!-- prettier-ignore -->. One left open hides

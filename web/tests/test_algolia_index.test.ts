@@ -51,6 +51,13 @@ describe("stripMarkdown", () => {
         expect(stripMarkdown("Before.\n\n```\nhidden to the end")).toBe("Before.");
     });
 
+    it("drops a fence opened on a list item's line, and keeps the text after the list", () => {
+        expect(stripMarkdown("- ~~~js\n  hidden\n  ~~~\n\nAfter the list.")).toBe("After the list.");
+        expect(stripMarkdown("1. ```bash\n   echo hidden\n   ```\n2. Next step.\n\nAfter.")).toBe("2. Next step. After.");
+        expect(stripMarkdown("> - ```\n>   hidden\n>   ```\n\nAfter.")).toBe("After.");
+        expect(stripMarkdown("~~~ `odd` info\nhidden\n~~~\n\nAfter.")).toBe("After.");
+    });
+
     it("drops inline code, without reaching past a paragraph for a lone backtick", () => {
         expect(stripMarkdown("Run `pip install x` now.")).toBe("Run now.");
         expect(stripMarkdown("Run `pip\ninstall x` now.")).toBe("Run now.");
