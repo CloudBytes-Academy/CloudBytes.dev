@@ -1,6 +1,8 @@
 ---
 title: "Test first-visit overlays with Python and Playwright"
-description: "A reproducible Python Playwright lab shows how a saved dismissal can hide a blocked action, and how to test fresh and returning browser states at narrow and desktop widths."
+description:
+    "A reproducible Python Playwright lab shows how a saved dismissal can hide a blocked action, and how to test fresh and returning browser
+    states at narrow and desktop widths."
 pubDate: "2026-12-11"
 category: "Snippets"
 categorySlug: "snippets"
@@ -14,9 +16,13 @@ author: "Zuch Huang"
 authorSlug: "zuch-huang"
 ---
 
-A button can occupy space in the DOM and still be impossible to click. For example, a fixed welcome notice can sit on top of a fixed action button on a narrow screen. After someone dismisses the notice, the same screen looks fine. If a developer repeatedly uses a browser where the dismissal is already saved, the bug can slip through a release check.
+A button can occupy space in the DOM and still be impossible to click. For example, a fixed welcome notice can sit on top of a fixed action
+button on a narrow screen. After someone dismisses the notice, the same screen looks fine. If a developer repeatedly uses a browser where
+the dismissal is already saved, the bug can slip through a release check.
 
-In this tutorial we'll create a tiny HTML page and run five layout/state checks plus two storage-failure checks using Python and Playwright. The page is deliberately fictional. It does not collect consent, submit a form to a live service, or create a booking. Our goal is to distinguish a screenshot, a layout box, the element actually receiving a click, and the user-visible result of the action.
+In this tutorial we'll create a tiny HTML page and run five layout/state checks plus two storage-failure checks using Python and Playwright.
+The page is deliberately fictional. It does not collect consent, submit a form to a live service, or create a booking. Our goal is to
+distinguish a screenshot, a layout box, the element actually receiving a click, and the user-visible result of the action.
 
 ## 1. Set up the Python environment
 
@@ -38,31 +44,42 @@ py -3.11 -m venv .venv
 python -m pip install playwright==1.65.2
 ```
 
-If activation is unavailable on your machine, you can invoke the environment's Python directly with `.\.venv\Scripts\python.exe -m pip install playwright==1.65.2` and use that interpreter for the test instead. The script uses the installed Chrome channel, so it does not need Playwright's separate Chromium download. To use Playwright's own Chromium, run `python -m playwright install chromium` and remove the `channel="chrome"` argument.
+If activation is unavailable on your machine, you can invoke the environment's Python directly with
+`.\.venv\Scripts\python.exe -m pip install playwright==1.65.2` and use that interpreter for the test instead. The script uses the installed
+Chrome channel, so it does not need Playwright's separate Chromium download. To use Playwright's own Chromium, run
+`python -m playwright install chromium` and remove the `channel="chrome"` argument.
 
 ## 2. Decide what to test
 
-The fixture has a fixed action button labelled "Request a time" and a non-modal welcome notice with a Dismiss button. On a desktop viewport the notice and action occupy different corners. On a narrow viewport the original version makes them overlap. Dismissing the notice writes a marker to localStorage.
+The fixture has a fixed action button labelled "Request a time" and a non-modal welcome notice with a Dismiss button. On a desktop viewport
+the notice and action occupy different corners. On a narrow viewport the original version makes them overlap. Dismissing the notice writes a
+marker to localStorage.
 
-The desired behavior for this particular notice is that the main action remains usable even while the notice is open. That is not a rule for every overlay: a modal dialog may intentionally make the background unavailable. Make the expected behavior explicit before writing the assertion.
+The desired behavior for this particular notice is that the main action remains usable even while the notice is open. That is not a rule for
+every overlay: a modal dialog may intentionally make the background unavailable. Make the expected behavior explicit before writing the
+assertion.
 
-We'll run these five layout cases and two synthetic storage-failure cases in separate browser contexts. The last two deliberately throw read/write or write-only errors inside the fixture's storage functions; they do not change browser policy.
+We'll run these five layout cases and two synthetic storage-failure cases in separate browser contexts. The last two deliberately throw
+read/write or write-only errors inside the fixture's storage functions; they do not change browser policy.
 
-| Case | Viewport (CSS pixels) | Notice state at startup |
-| --- | --- | --- |
-| Original, fresh desktop | 1440 × 900 | Visible |
-| Original, fresh narrow | 390 × 844 | Visible |
-| Original, returning narrow | 390 × 844 | Previously dismissed |
-| Corrected, fresh narrow | 390 × 844 | Visible |
-| Corrected, returning narrow | 390 × 844 | Previously dismissed |
-| Corrected, storage unreadable | 390 × 844 | Visible; read/write error simulated |
-| Corrected, storage write fails | 390 × 844 | Visible; write error simulated |
+| Case                           | Viewport (CSS pixels) | Notice state at startup             |
+| ------------------------------ | --------------------- | ----------------------------------- |
+| Original, fresh desktop        | 1440 × 900            | Visible                             |
+| Original, fresh narrow         | 390 × 844             | Visible                             |
+| Original, returning narrow     | 390 × 844             | Previously dismissed                |
+| Corrected, fresh narrow        | 390 × 844             | Visible                             |
+| Corrected, returning narrow    | 390 × 844             | Previously dismissed                |
+| Corrected, storage unreadable  | 390 × 844             | Visible; read/write error simulated |
+| Corrected, storage write fails | 390 × 844             | Visible; write error simulated      |
 
-A new tab in an existing browser context is not a fresh visit. Same-origin tabs share localStorage. Playwright's `browser.new_context()` gives each case independent browsing state, and the test seeds just one synthetic key when it needs the returning-user scenario.
+A new tab in an existing browser context is not a fresh visit. Same-origin tabs share localStorage. Playwright's `browser.new_context()`
+gives each case independent browsing state, and the test seeds just one synthetic key when it needs the returning-user scenario.
 
 ## 3. Create and run the test
 
-Save the following complete script as `overlay_test.py`. It uses Playwright's request routing to serve the HTML at a reserved, non-resolving fixture origin. There is no local web server, external network request, account, or actual submission. The browser performs real layout, JavaScript execution, hit testing, and clicks.
+Save the following complete script as `overlay_test.py`. It uses Playwright's request routing to serve the HTML at a reserved, non-resolving
+fixture origin. There is no local web server, external network request, account, or actual submission. The browser performs real layout,
+JavaScript execution, hit testing, and clicks.
 
 ```python
 import json
@@ -281,63 +298,105 @@ Run the script:
 python overlay_test.py
 ```
 
-The output is JSON in the terminal and seven PNG screenshots in the `overlay-results` directory. Use a different output directory by setting the `OUTPUT_DIR` environment variable.
+The output is JSON in the terminal and seven PNG screenshots in the `overlay-results` directory. Use a different output directory by setting
+the `OUTPUT_DIR` environment variable.
 
 ## 4. Understand the measurements
 
 There are three checks in each case:
 
-1. **The layout box.** The dimensions returned by `getBoundingClientRect()` tell us whether the button occupies an area on screen. They do not tell us whether another element is painted above it.
-2. **The topmost element.** `document.elementFromPoint(x, y)` identifies the element at the button's center. The raw element might be the notice itself or one of its children, depending on layout and fonts. We preserve its actual ID (or tag) in `topElement` and use `closest()` to classify the hit as `notice`, `primary`, or `other`. In the broken narrow case the hit belongs to the notice, not the primary action. This is useful diagnostic evidence, not a comprehensive hit-target test.
-3. **The normal click and receipt.** Playwright waits for the button to receive events before clicking. The intentionally obstructed case times out and the receipt stays empty. In the working cases, the click changes the status text to `Synthetic request received`.
+1. **The layout box.** The dimensions returned by `getBoundingClientRect()` tell us whether the button occupies an area on screen. They do
+   not tell us whether another element is painted above it.
+2. **The topmost element.** `document.elementFromPoint(x, y)` identifies the element at the button's center. The raw element might be the
+   notice itself or one of its children, depending on layout and fonts. We preserve its actual ID (or tag) in `topElement` and use
+   `closest()` to classify the hit as `notice`, `primary`, or `other`. In the broken narrow case the hit belongs to the notice, not the
+   primary action. This is useful diagnostic evidence, not a comprehensive hit-target test.
+3. **The normal click and receipt.** Playwright waits for the button to receive events before clicking. The intentionally obstructed case
+   times out and the receipt stays empty. In the working cases, the click changes the status text to `Synthetic request received`.
 
-Don't use `force=True` to make this test pass. That would remove an important actionability check precisely when we need to discover why a real pointer action doesn't reach the button.
+Don't use `force=True` to make this test pass. That would remove an important actionability check precisely when we need to discover why a
+real pointer action doesn't reach the button.
 
-A timeout alone is not proof of an overlay. Our initial separate-browser run with a two-second action timeout did not meet the assertions; the final script allows ten seconds and prints the individual geometry, click and receipt results before asserting. We use the hit test and receipt together to identify the deliberately blocked case, not the elapsed time.
+A timeout alone is not proof of an overlay. Our initial separate-browser run with a two-second action timeout did not meet the assertions;
+the final script allows ten seconds and prints the individual geometry, click and receipt results before asserting. We use the hit test and
+receipt together to identify the deliberately blocked case, not the elapsed time.
 
-The two animation frames before hit testing allow this controlled fixture's initial layout and ResizeObserver update to settle. This is not a generic waiting strategy for a production page. Prefer explicit assertions about the app's expected ready state and the action's result rather than fixed sleeps.
+The two animation frames before hit testing allow this controlled fixture's initial layout and ResizeObserver update to settle. This is not
+a generic waiting strategy for a production page. Prefer explicit assertions about the app's expected ready state and the action's result
+rather than fixed sleeps.
 
 ## 5. Read the result
 
-On December 12, 2026 UTC, the exact listing above passed all seven cases in local Chrome 158.0.8127.109 and in a separate Chrome 158.0.8127.88 instance with outbound networking blocked. Both used Python 3.11 and Playwright 1.65.2. The two runs agreed on the hit region, actual notice visibility, click outcome, receipt, and behavior after dismissal and reload. In a separate mutation check, deliberately hiding the notice let the click succeed and failed the fresh-visit visibility assertion.
+On December 12, 2026 UTC, the exact listing above passed all seven cases in local Chrome 158.0.8127.109 and in a separate Chrome
+158.0.8127.88 instance with outbound networking blocked. Both used Python 3.11 and Playwright 1.65.2. The two runs agreed on the hit region,
+actual notice visibility, click outcome, receipt, and behavior after dismissal and reload. In a separate mutation check, deliberately hiding
+the notice let the click succeed and failed the fresh-visit visibility assertion.
 
-| Case | Layout box exists | Hit area at center | Receipt after normal click |
-| --- | --- | --- | --- |
-| Desktop fresh original | Yes | primary | Synthetic request received |
-| Narrow fresh original | Yes | notice | None (click timed out) |
-| Narrow returning original | Yes | primary | Synthetic request received |
-| Narrow fresh corrected | Yes | primary | Synthetic request received |
-| Narrow returning corrected | Yes | primary | Synthetic request received |
-| Narrow corrected storage unreadable | Yes | primary | Synthetic request received |
-| Narrow corrected storage write fails | Yes | primary | Synthetic request received |
+| Case                                 | Layout box exists | Hit area at center | Receipt after normal click |
+| ------------------------------------ | ----------------- | ------------------ | -------------------------- |
+| Desktop fresh original               | Yes               | primary            | Synthetic request received |
+| Narrow fresh original                | Yes               | notice             | None (click timed out)     |
+| Narrow returning original            | Yes               | primary            | Synthetic request received |
+| Narrow fresh corrected               | Yes               | primary            | Synthetic request received |
+| Narrow returning corrected           | Yes               | primary            | Synthetic request received |
+| Narrow corrected storage unreadable  | Yes               | primary            | Synthetic request received |
+| Narrow corrected storage write fails | Yes               | primary            | Synthetic request received |
 
-In both original narrow states, the button geometry exists. The difference is the stored dismissal: the fresh run has no marker, while the returning run begins with `yes`. On the fresh original page, dismissing the notice explicitly and clicking again produces the expected receipt and saves the marker; reload keeps the notice hidden. We also assert actual Playwright visibility and nonzero notice height for every fresh case, while the seeded returning cases hide it. A correction that simply hides the notice cannot pass the fresh corrected case.
+In both original narrow states, the button geometry exists. The difference is the stored dismissal: the fresh run has no marker, while the
+returning run begins with `yes`. On the fresh original page, dismissing the notice explicitly and clicking again produces the expected
+receipt and saves the marker; reload keeps the notice hidden. We also assert actual Playwright visibility and nonzero notice height for
+every fresh case, while the seeded returning cases hide it. A correction that simply hides the notice cannot pass the fresh corrected case.
 
-Open `narrow-fresh-original.png` and `narrow-fresh-corrected.png` side by side. The first shows the notice at the bottom with the primary button obscured. The corrected screenshot shows both the notice and the main action. These are images of the actual rendered fixture, not mockups of a live customer page.
+Open `narrow-fresh-original.png` and `narrow-fresh-corrected.png` side by side. The first shows the notice at the bottom with the primary
+button obscured. The corrected screenshot shows both the notice and the main action. These are images of the actual rendered fixture, not
+mockups of a live customer page.
 
 ## 6. Fix the layout without hiding the notice
 
-The corrected version changes the layout only while the notice is visible and the viewport is narrow. A ResizeObserver measures the notice's current height and writes it to a CSS custom property. The action moves above that height plus a 12-pixel gap. When the notice is dismissed, the normal button position applies again.
+The corrected version changes the layout only while the notice is visible and the viewport is narrow. A ResizeObserver measures the notice's
+current height and writes it to a CSS custom property. The action moves above that height plus a 12-pixel gap. When the notice is dismissed,
+the normal button position applies again.
 
-For a real application, you could often avoid this measurement entirely by making the notice and action part of the same normal-flow or sticky layout. If you use the example's dynamic measurement, test short viewport heights, larger text, translated messages, keyboard focus, and scrolling. In particular, the seven cases above do not establish accessibility or behavior on actual mobile hardware. A 390px viewport on desktop Chrome is not equivalent to an iPhone or Android device.
+For a real application, you could often avoid this measurement entirely by making the notice and action part of the same normal-flow or
+sticky layout. If you use the example's dynamic measurement, test short viewport heights, larger text, translated messages, keyboard focus,
+and scrolling. In particular, the seven cases above do not establish accessibility or behavior on actual mobile hardware. A 390px viewport
+on desktop Chrome is not equivalent to an iPhone or Android device.
 
 ## 7. Don't let persistence failure break the main action
 
-Accessing localStorage can throw, for example when the browser refuses storage access or a write cannot be completed. Treat a failed read as unknown saved state, leaving the notice open; do not claim that no previous preference existed. The fixture registers both click handlers regardless of this read result. If a user dismisses the notice but saving fails, the notice stays dismissed for the current page visit and the page explicitly says the preference was not saved.
+Accessing localStorage can throw, for example when the browser refuses storage access or a write cannot be completed. Treat a failed read as
+unknown saved state, leaving the notice open; do not claim that no previous preference existed. The fixture registers both click handlers
+regardless of this read result. If a user dismisses the notice but saving fails, the notice stays dismissed for the current page visit and
+the page explicitly says the preference was not saved.
 
-The two final cases simulate read/write denial and write-only denial. Both preserve the main action and current-page dismissal, display the fallback message, and show the notice again after reload because the marker was not saved. These are intentionally injected storage-function errors in our own fixture, not a survey of browser policies.
+The two final cases simulate read/write denial and write-only denial. Both preserve the main action and current-page dismissal, display the
+fallback message, and show the notice again after reload because the marker was not saved. These are intentionally injected storage-function
+errors in our own fixture, not a survey of browser policies.
 
 ## 8. Make the browser state part of a release check
 
-A useful QA note should include more than the page URL and the browser version. Include whether the notice has been dismissed, the viewport, the last action and the expected outcome.
+A useful QA note should include more than the page URL and the browser version. Include whether the notice has been dismissed, the viewport,
+the last action and the expected outcome.
 
-For a public staging page you own, have a second reviewer open it as a new visitor *before* choosing anything, then perform the main task and check its result. Compare a returning visit after dismissal. Don't clear someone else's everyday browser data or write synthetic markers into a production user's profile.
+For a public staging page you own, have a second reviewer open it as a new visitor _before_ choosing anything, then perform the main task
+and check its result. Compare a returning visit after dismissal. Don't clear someone else's everyday browser data or write synthetic markers
+into a production user's profile.
 
-The fixture runs locally by default. The optional `CDP_URL` branch attaches to an existing, explicitly authorized Chromium browser using Playwright's CDP API. Set that environment variable only through a private environment or secret store; the endpoint provides browser control. The remote test creates and closes its own contexts, and the external browser's owner remains responsible for its lifetime. For remote failures the diagnostic identifies the controlled phase or case and the exception class; it does not print the raw exception or traceback, which may contain the endpoint. A failed connection can be distinguished from a failing case or assertion without exposing credentials. In the separate run, outbound networking was disabled, the synthetic page responses came from Playwright, and the temporary browser was deleted afterward. This does not require an external service to reproduce locally.
+The fixture runs locally by default. The optional `CDP_URL` branch attaches to an existing, explicitly authorized Chromium browser using
+Playwright's CDP API. Set that environment variable only through a private environment or secret store; the endpoint provides browser
+control. The remote test creates and closes its own contexts, and the external browser's owner remains responsible for its lifetime. For
+remote failures the diagnostic identifies the controlled phase or case and the exception class; it does not print the raw exception or
+traceback, which may contain the endpoint. A failed connection can be distinguished from a failing case or assertion without exposing
+credentials. In the separate run, outbound networking was disabled, the synthetic page responses came from Playwright, and the temporary
+browser was deleted afterward. This does not require an external service to reproduce locally.
 
-For manual verification, a no-install hosted desktop like the [browser-in-browser page of Cloudbrowser](https://cloudbrowser.tv/browser-in-browser) is one optional way for a second reviewer to open a separate Chrome environment on an authorized public staging page. It is not a mobile-device emulator and is not needed to run the fixture above.
+For manual verification, a no-install hosted desktop like the
+[browser-in-browser page of Cloudbrowser](https://cloudbrowser.tv/browser-in-browser) is one optional way for a second reviewer to open a
+separate Chrome environment on an authorized public staging page. It is not a mobile-device emulator and is not needed to run the fixture
+above.
 
-The primary lesson is to treat history as a test parameter. A screenshot taken after a welcome notice disappears, or a passing test against a reused profile, doesn't prove the first visit worked.
+The primary lesson is to treat history as a test parameter. A screenshot taken after a welcome notice disappears, or a passing test against
+a reused profile, doesn't prove the first visit worked.
 
 ## References
 
@@ -346,4 +405,6 @@ The primary lesson is to treat history as a test parameter. A screenshot taken a
 - [Document.elementFromPoint() on MDN](https://developer.mozilla.org/en-US/docs/Web/API/Document/elementFromPoint)
 - [ResizeObserver on MDN](https://developer.mozilla.org/en-US/docs/Web/API/ResizeObserver)
 
-**Disclosure:** I work on Cloudbrowser, which provided the separate disposable Chrome environment. This tutorial and its test were prepared with AI assistance and checked against actual browser execution. It is a synthetic QA exercise, not a customer case or a provider comparison.
+**Disclosure:** I work on Cloudbrowser, which provided the separate disposable Chrome environment. This tutorial and its test were prepared
+with AI assistance and checked against actual browser execution. It is a synthetic QA exercise, not a customer case or a provider
+comparison.

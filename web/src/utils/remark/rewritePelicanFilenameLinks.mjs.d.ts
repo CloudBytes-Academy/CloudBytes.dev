@@ -1,2 +1,1 @@
 export function remarkRewritePelicanFilenameLinks(): any;
-

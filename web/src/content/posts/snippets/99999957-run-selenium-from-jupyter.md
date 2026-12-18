@@ -22,7 +22,9 @@ keywords:
 author: "Rehan Haider"
 authorSlug: "rehan-haider"
 ---
-We've seen in the past how to [install and run Selenium with Python]({filename}99999966-run-selenium-wsl2.md). In this guide we will do the same in Jupyter Notebook on WSL2.
+
+We've seen in the past how to [install and run Selenium with Python]({filename}99999966-run-selenium-wsl2.md). In this guide we will do the
+same in Jupyter Notebook on WSL2.
 
 The instructions should be the same for both WSL2 and Ubuntu.
 
@@ -32,15 +34,20 @@ Follow the steps in this [guide to install WSL2]({filename}99999965-install-wsl2
 
 ## Install & configure Selenium
 
-Run the [install script]({filename}99999966-run-selenium-wsl2.md#creating-a-script-to-automate-the-process) from the [selenium-wsl2-ubuntu](https://github.com/rehanhaider/selenium-wsl2-ubuntu) repository. It installs the packages Chrome needs, creates a Python virtual environment in `~/selenium/.venv`, and installs Selenium in it.
+Run the [install script]({filename}99999966-run-selenium-wsl2.md#creating-a-script-to-automate-the-process) from the
+[selenium-wsl2-ubuntu](https://github.com/rehanhaider/selenium-wsl2-ubuntu) repository. It installs the packages Chrome needs, creates a
+Python virtual environment in `~/selenium/.venv`, and installs Selenium in it.
 
-If you have a `~/selenium` folder without a `.venv` in it, e.g. from an older version of the [Selenium on WSL2 guide]({filename}99999966-run-selenium-wsl2.md), rename it first, otherwise `git clone` fails because the folder already exists.
+If you have a `~/selenium` folder without a `.venv` in it, e.g. from an older version of the
+[Selenium on WSL2 guide]({filename}99999966-run-selenium-wsl2.md), rename it first, otherwise `git clone` fails because the folder already
+exists.
 
 ```bash
 mv "$HOME/selenium" "$HOME/selenium-old"
 ```
 
-If you have already followed the current Selenium on WSL2 guide and have a `~/selenium` folder with a `.venv` in it, skip the `git clone` block below: Chrome's packages and Selenium are already installed, and the next step starts from that folder.
+If you have already followed the current Selenium on WSL2 guide and have a `~/selenium` folder with a `.venv` in it, skip the `git clone`
+block below: Chrome's packages and Selenium are already installed, and the next step starts from that folder.
 
 ```bash
 cd "$HOME"
@@ -50,11 +57,14 @@ cd selenium
 ./install-selenium.sh
 ```
 
-You don't need to download Chrome or Chromedriver. Selenium Manager, which comes with Selenium, downloads a matching Chrome for Testing and Chromedriver the first time the notebook starts a browser.
+You don't need to download Chrome or Chromedriver. Selenium Manager, which comes with Selenium, downloads a matching Chrome for Testing and
+Chromedriver the first time the notebook starts a browser.
 
 ## Install Jupyter Notebook
 
-Jupyter must be installed in the same virtual environment as Selenium, otherwise the notebook can't import `selenium`. Activate the virtual environment the script created and install Jupyter Notebook in it, the same way as in the [guide to install & run Jupyter Notebook]({filename}99999958-run-jupyter-from-terminal.md).
+Jupyter must be installed in the same virtual environment as Selenium, otherwise the notebook can't import `selenium`. Activate the virtual
+environment the script created and install Jupyter Notebook in it, the same way as in the
+[guide to install & run Jupyter Notebook]({filename}99999958-run-jupyter-from-terminal.md).
 
 ```bash
 cd "$HOME/selenium"
@@ -96,9 +106,11 @@ chrome_options.add_argument("--disable-dev-shm-usage")
 chrome_options.add_argument("--window-size=1280,800")
 ```
 
-`--headless=new` runs Chrome without a window. The old `--headless` mode was [removed from Chrome in version 132](https://developer.chrome.com/blog/removing-headless-old-from-chrome).
+`--headless=new` runs Chrome without a window. The old `--headless` mode was
+[removed from Chrome in version 132](https://developer.chrome.com/blog/removing-headless-old-from-chrome).
 
-C) Now, start Chrome. There is no Chrome or Chromedriver path to set: Selenium Manager finds them, and downloads them on the first run, so this cell takes a little longer the first time.
+C) Now, start Chrome. There is no Chrome or Chromedriver path to set: Selenium Manager finds them, and downloads them on the first run, so
+this cell takes a little longer the first time.
 
 ```python
 # In [3]

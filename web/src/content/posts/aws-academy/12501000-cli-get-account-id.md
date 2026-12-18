@@ -16,7 +16,8 @@ authorSlug: "rehan-haider"
 series: "AWS CLI"
 seriesIndex: 2
 ---
-If you have not already done so, [install and configure AWS CLI]({filename}12500000-aws-cli-intro.md). 
+
+If you have not already done so, [install and configure AWS CLI]({filename}12500000-aws-cli-intro.md).
 
 ## Get your AWS Account ID
 
@@ -26,21 +27,20 @@ To get your AWS Account ID, run the following command:
 aws sts get-caller-identity --query Account --output text
 ```
 
-This command uses the Security Token Service (STS) get-caller-identity function, which returns details about the IAM user or role making the call. The --query Account fetches only the Account ID, and --output text ensures the result is displayed as plain text.
+This command uses the Security Token Service (STS) get-caller-identity function, which returns details about the IAM user or role making the
+call. The --query Account fetches only the Account ID, and --output text ensures the result is displayed as plain text.
 
 ![STS caller identify](/images/12501000-01-cli-id-output-text.png)
-
 
 ### Understanding the output
 
 The output of the `get-caller-identity` command provides three pieces of information:
 
-* `UserId`: The unique identifier for the entity making the call. For an IAM user, this is the user's unique ID.
-* `Account`: Your AWS Account ID.
-* `Arn`: The Amazon Resource Name (ARN) of the IAM user or role making the call.
+- `UserId`: The unique identifier for the entity making the call. For an IAM user, this is the user's unique ID.
+- `Account`: Your AWS Account ID.
+- `Arn`: The Amazon Resource Name (ARN) of the IAM user or role making the call.
 
 By using the `--query Account` parameter, we specifically extract the Account value.
-
 
 ### Saving the output to file
 

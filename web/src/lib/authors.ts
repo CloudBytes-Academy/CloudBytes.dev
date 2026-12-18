@@ -25,10 +25,7 @@ export async function findAuthorByName(name: string | undefined): Promise<Author
     if (!name) return undefined;
     const all = await getAllAuthors();
     const targetSlug = slugify(name);
-    return (
-        all.find((a) => a.data.slug === targetSlug) ??
-        all.find((a) => slugify(a.data.name) === targetSlug)
-    );
+    return all.find((a) => a.data.slug === targetSlug) ?? all.find((a) => slugify(a.data.name) === targetSlug);
 }
 
 export async function findAuthorBySlug(slug: string | undefined): Promise<AuthorEntry | undefined> {
@@ -37,10 +34,7 @@ export async function findAuthorBySlug(slug: string | undefined): Promise<Author
     return all.find((a) => a.data.slug === slug);
 }
 
-export async function resolvePostAuthor(opts: {
-    authorName?: string;
-    authorSlug?: string;
-}): Promise<ArticleAuthor> {
+export async function resolvePostAuthor(opts: { authorName?: string; authorSlug?: string }): Promise<ArticleAuthor> {
     const explicit = await findAuthorBySlug(opts.authorSlug);
     const fallbackByName = explicit ?? (await findAuthorByName(opts.authorName));
 

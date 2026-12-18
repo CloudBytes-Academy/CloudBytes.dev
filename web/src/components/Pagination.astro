@@ -20,8 +20,7 @@ const nextUrl = currentPage < totalPages ? pageUrl(currentPage + 1) : null;
 type PageItem = number | "ellipsis";
 
 const clamp = (n: number, min: number, max: number) => Math.min(max, Math.max(min, n));
-const range = (start: number, end: number) =>
-    Array.from({ length: Math.max(0, end - start + 1) }, (_, i) => start + i);
+const range = (start: number, end: number) => Array.from({ length: Math.max(0, end - start + 1) }, (_, i) => start + i);
 
 const first = range(1, Math.min(4, totalPages));
 
@@ -41,61 +40,62 @@ for (const n of wantedPages) {
 }
 ---
 
-{totalPages > 1 && (
-    <ul class="pagination pagination-nowrap" aria-label="Pagination">
-        <li class="page-item">
-            <a class="page-link" href={pageUrl(1)} aria-label="First">
-                ««
-            </a>
-        </li>
-
-        <li class="page-item">
-            {prevUrl ? (
-                <a class="page-link" href={prevUrl} aria-label="Previous">
-                    «
-                </a>
-            ) : (
-                <span class="page-link active" aria-label="Previous">
-                    «
-                </span>
-            )}
-        </li>
-
-        {items.map((item) => (
+{
+    totalPages > 1 && (
+        <ul class="pagination pagination-nowrap" aria-label="Pagination">
             <li class="page-item">
-                {item === "ellipsis" ? (
-                    <span class="page-link active" aria-hidden="true">
-                        …
-                    </span>
-                ) : item === currentPage ? (
-                    <span class="page-link active" aria-current="page">
-                        {item}
-                    </span>
-                ) : (
-                    <a class="page-link" href={pageUrl(item)}>
-                        {item}
+                <a class="page-link" href={pageUrl(1)} aria-label="First">
+                    ««
+                </a>
+            </li>
+
+            <li class="page-item">
+                {prevUrl ? (
+                    <a class="page-link" href={prevUrl} aria-label="Previous">
+                        «
                     </a>
+                ) : (
+                    <span class="page-link active" aria-label="Previous">
+                        «
+                    </span>
                 )}
             </li>
-        ))}
 
-        <li class="page-item">
-            {nextUrl ? (
-                <a class="page-link" href={nextUrl} aria-label="Next">
-                    »
+            {items.map((item) => (
+                <li class="page-item">
+                    {item === "ellipsis" ? (
+                        <span class="page-link active" aria-hidden="true">
+                            …
+                        </span>
+                    ) : item === currentPage ? (
+                        <span class="page-link active" aria-current="page">
+                            {item}
+                        </span>
+                    ) : (
+                        <a class="page-link" href={pageUrl(item)}>
+                            {item}
+                        </a>
+                    )}
+                </li>
+            ))}
+
+            <li class="page-item">
+                {nextUrl ? (
+                    <a class="page-link" href={nextUrl} aria-label="Next">
+                        »
+                    </a>
+                ) : (
+                    <span class="page-link active" aria-label="Next">
+                        »
+                    </span>
+                )}
+            </li>
+
+            <li class="page-item">
+                <a class="page-link" href={pageUrl(totalPages)} aria-label="Last">
+                    »»
                 </a>
-            ) : (
-                <span class="page-link active" aria-label="Next">
-                    »
-                </span>
-            )}
-        </li>
-
-        <li class="page-item">
-            <a class="page-link" href={pageUrl(totalPages)} aria-label="Last">
-                »»
-            </a>
-        </li>
-    </ul>
-)}
-
+            </li>
+        </ul>
+    )
+}

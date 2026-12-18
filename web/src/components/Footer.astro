@@ -21,14 +21,14 @@ const GITHUB_URL = "https://github.com/CloudBytesDotDev/CloudBytes.dev";
             </div>
 
             <nav class="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
-                {links.map((item) => (
-                    <a class="link link-hover text-base-content/70" href={item.href}>
-                        {item.label}
-                    </a>
-                ))}
-                <a class="link link-hover text-base-content/70" href={GITHUB_URL} target="_blank" rel="noopener">
-                    GitHub
-                </a>
+                {
+                    links.map((item) => (
+                        <a class="link link-hover text-base-content/70" href={item.href}>
+                            {item.label}
+                        </a>
+                    ))
+                }
+                <a class="link link-hover text-base-content/70" href={GITHUB_URL} target="_blank" rel="noopener"> GitHub </a>
             </nav>
         </div>
     </div>

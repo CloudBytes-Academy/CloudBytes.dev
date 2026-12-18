@@ -20,15 +20,19 @@ authorSlug: "rehan-haider"
 series: "AWS CDK"
 seriesIndex: 70
 ---
+
 [TOC]
 
-Previously, we learnt how to [create multiple stacks]({filename}50000050-cdk-multiple-stacks.md). For most applications that you would build using CDK, you would need to share data between the stacks. For example, you might want to create an S3 bucket in one stack and then a Lambda function in another stack that uses that S3 bucket. 
+Previously, we learnt how to [create multiple stacks]({filename}50000050-cdk-multiple-stacks.md). For most applications that you would build
+using CDK, you would need to share data between the stacks. For example, you might want to create an S3 bucket in one stack and then a
+Lambda function in another stack that uses that S3 bucket.
 
 In this case, you would need to share the name of the S3 bucket between the stacks. This is where Outputs come in.
 
 ## What are Outputs?
 
-In AWS CloudFormation (which the CDK leverages under the hood), Outputs are a way to export specific values from a stack. These values can be anything: an S3 bucket name, a database connection string, or even a computed value.
+In AWS CloudFormation (which the CDK leverages under the hood), Outputs are a way to export specific values from a stack. These values can
+be anything: an S3 bucket name, a database connection string, or even a computed value.
 
 Outputs are especially useful when:
 
@@ -65,18 +69,20 @@ class S3Stack(Stack):
         CfnOutput(self, id="S3BucketARN", value=myBucket.bucket_arn, export_name="MyS3BucketARN")
 ```
 
-In the above example, we are creating an S3 bucket and then exporting its ARN as an Output. 
+In the above example, we are creating an S3 bucket and then exporting its ARN as an Output.
 
 CfnOutput takes the following parameters:
 
 1. `scope`: The scope of the Output. In this case, we are using the current stack as the scope.
 2. `id`: The ID of the Output. This is used to uniquely identify the Output within the stack.
-3. `value`: The value of the Output. In CDK, this must be a string; passing a number or a dictionary fails with a `TypeError`. Convert other values to a string first, e.g. using `Token.as_string()` for a number or `json.dumps()` for a dictionary.
-4. `export_name`: The name of the CloudFormation export. Other stacks use this name with `Fn.import_value` to read the value. It must be unique across all the stacks in the same AWS account and region. The Output itself is identified by its `id`, not by its `export_name`.
+3. `value`: The value of the Output. In CDK, this must be a string; passing a number or a dictionary fails with a `TypeError`. Convert other
+   values to a string first, e.g. using `Token.as_string()` for a number or `json.dumps()` for a dictionary.
+4. `export_name`: The name of the CloudFormation export. Other stacks use this name with `Fn.import_value` to read the value. It must be
+   unique across all the stacks in the same AWS account and region. The Output itself is identified by its `id`, not by its `export_name`.
 
 ### Viewing Outputs
 
-Let's modify our `app.py` file to view the outputs of our stack. 
+Let's modify our `app.py` file to view the outputs of our stack.
 
 ```python
 # app.py
@@ -96,7 +102,8 @@ Now, run `cdk deploy` to deploy the stack. Once the stack is deployed, you will 
 
 ![CDK deploy CfnOutput](/images/50000070-01-cdk-deploy-output.png)
 
-You can also view the outputs of a stack using the AWS Console. Go to the CloudFormation service and select your stack. Then, click on the Outputs tab. You will see the following:
+You can also view the outputs of a stack using the AWS Console. Go to the CloudFormation service and select your stack. Then, click on the
+Outputs tab. You will see the following:
 
 ![CDK CloudFormation Outputs](/images/50000070-02-cdk-console-output.png)
 
@@ -136,13 +143,16 @@ Now run `cdk synth`, we get the following:
 
 ![CDK synth CfnOutput](/images/50000070-03-cdk-synth-output.png)
 
-So what is this `Token` that is being printed? Token is a placeholder value that is replaced with the actual value by CloudFormation during deployment.
+So what is this `Token` that is being printed? Token is a placeholder value that is replaced with the actual value by CloudFormation during
+deployment.
 
-So, that means that the value of the Output is not known before deployments and cannot be accessed in our code. We can use a reference but CDK will not be able to resolve it during synth hence if you put in conditional logic based on the value of the Output, it will not work.
+So, that means that the value of the Output is not known before deployments and cannot be accessed in our code. We can use a reference but
+CDK will not be able to resolve it during synth hence if you put in conditional logic based on the value of the Output, it will not work.
 
 ### Print Output values to a file in CDK
 
-Sometimes, you might want to print the values of the Outputs to a file. For example, you might want to print the values of the Outputs to a file and then use that file in your CI/CD pipeline. 
+Sometimes, you might want to print the values of the Outputs to a file. For example, you might want to print the values of the Outputs to a
+file and then use that file in your CI/CD pipeline.
 
 To do add modify your deployment command as shown below:
 

@@ -20,11 +20,10 @@ authorSlug: "rehan-haider"
 series: "AWS CDK"
 seriesIndex: 20
 ---
-In this post, we'll create a new CDK app that uses Python as the programming language. 
 
-!!! note
-    Ensure that [AWS CDK is installed & configured]({filename}00000100-cdk-installing-cdk-sam-cli.md) before proceeding.
+In this post, we'll create a new CDK app that uses Python as the programming language.
 
+!!! note Ensure that [AWS CDK is installed & configured]({filename}00000100-cdk-installing-cdk-sam-cli.md) before proceeding.
 
 ## Creating a new CDK app
 
@@ -34,7 +33,6 @@ a) Create a new directory for the CDK app and navigate to it:
 mkdir cdk-app && cd cdk-app
 ```
 
-
 b) To create a new CDK app, run the following command:
 
 ```bash
@@ -43,12 +41,17 @@ cdk init app --language python
 
 The above command will create the following:
 
-1. **CDK App**: Create a new CDK app in the current directory. It includes an `app.py` file that defines the app and a `cdk.json` file that includes the configuration for the CDK app
-2. **Stacks**: Create a Python package folder called `cdk_app` (with an underscore, because Python module names can't contain hyphens) that includes the stack that will be deployed, in `cdk_app/cdk_app_stack.py`
-3. **Python Virtual Environment**: Create a Python virtual environment for the app in the `.venv` folder and install the dependencies listed in `requirements.txt` into it. Development-only dependencies, such as `pytest` for the tests in the `tests` folder, are listed in `requirements-dev.txt`
+1. **CDK App**: Create a new CDK app in the current directory. It includes an `app.py` file that defines the app and a `cdk.json` file that
+   includes the configuration for the CDK app
+2. **Stacks**: Create a Python package folder called `cdk_app` (with an underscore, because Python module names can't contain hyphens) that
+   includes the stack that will be deployed, in `cdk_app/cdk_app_stack.py`
+3. **Python Virtual Environment**: Create a Python virtual environment for the app in the `.venv` folder and install the dependencies listed
+   in `requirements.txt` into it. Development-only dependencies, such as `pytest` for the tests in the `tests` folder, are listed in
+   `requirements-dev.txt`
 4. **Git**: Create a git repository for the app including a `.gitignore` file
 
-The CDK CLI names the folder and the stack after the directory you run `cdk init` in, so a directory called `cdk-app` gives you the `cdk_app` package and the `CdkAppStack` class.
+The CDK CLI names the folder and the stack after the directory you run `cdk init` in, so a directory called `cdk-app` gives you the
+`cdk_app` package and the `CdkAppStack` class.
 
 c) Activate the Python virtual environment:
 
@@ -70,8 +73,8 @@ In Command Prompt (cmd):
 
 Once the virtual environment is active, your prompt starts with `(.venv)`.
 
-!!! note
-    If PowerShell refuses to run `Activate.ps1` because running scripts is disabled on your system, allow scripts for your user account once with `Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser`, then run the activation command again.
+!!! note If PowerShell refuses to run `Activate.ps1` because running scripts is disabled on your system, allow scripts for your user account
+once with `Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser`, then run the activation command again.
 
 d) `cdk init` has already installed the packages in `requirements.txt`. Install the development dependencies as well:
 
@@ -81,7 +84,8 @@ pip install -r requirements-dev.txt
 
 ## Modifying the CDK app
 
-a) Open the `app.py` file. This file includes the basic CDK app that includes a single stack called `CdkAppStack`. With the comments removed, it looks like this:
+a) Open the `app.py` file. This file includes the basic CDK app that includes a single stack called `CdkAppStack`. With the comments
+removed, it looks like this:
 
 ```python
 #!/usr/bin/env python3
@@ -98,7 +102,8 @@ CdkAppStack(app, "CdkAppStack")
 app.synth()
 ```
 
-In the above code, we are importing the `CdkAppStack` class from the `cdk_app/cdk_app_stack.py` file and adding it to the app with the ID `CdkAppStack`. This ID becomes the name of the CloudFormation stack.
+In the above code, we are importing the `CdkAppStack` class from the `cdk_app/cdk_app_stack.py` file and adding it to the app with the ID
+`CdkAppStack`. This ID becomes the name of the CloudFormation stack.
 
 b) Open the `cdk_app/cdk_app_stack.py` file. This file includes the `CdkAppStack` class that extends the `Stack` class.
 
@@ -147,13 +152,17 @@ class CdkAppStack(Stack):
         s3.Bucket(self, id=self.BUCKET_ID)
 
 ```
-Change the `BUCKET_ID` variable to a name of your choice. This is not the name of the S3 bucket but the ID by which the S3 bucket will be referenced in the CDK app.
+
+Change the `BUCKET_ID` variable to a name of your choice. This is not the name of the S3 bucket but the ID by which the S3 bucket will be
+referenced in the CDK app.
 
 ## Deploying the CDK app
 
-a) Run `cdk synth` to synthesize the CDK app. Synth will generate a CloudFormation template for the CDK app. You can see the generated template in the `cdk.out` folder.
+a) Run `cdk synth` to synthesize the CDK app. Synth will generate a CloudFormation template for the CDK app. You can see the generated
+template in the `cdk.out` folder.
 
-b) Run `cdk deploy` to deploy the CDK app. CDK will deploy the S3 bucket to your AWS account. You can see the deployed S3 bucket in the AWS Console.
+b) Run `cdk deploy` to deploy the CDK app. CDK will deploy the S3 bucket to your AWS account. You can see the deployed S3 bucket in the AWS
+Console.
 
 ![Deployed S3 bucket](/images/50000020-01-cdk-deploy-cloudformation.png)
 
@@ -173,4 +182,5 @@ However, this will not delete the S3 bucket. You have to manually delete the S3 
 aws s3 rb s3://<bucket-name>
 ```
 
-This is the default behaviour of CDK so you don't accidentally delete S3 buckets that contain important data. `aws s3 rb` only deletes an empty bucket; add `--force` to delete the objects in it first.
+This is the default behaviour of CDK so you don't accidentally delete S3 buckets that contain important data. `aws s3 rb` only deletes an
+empty bucket; add `--force` to delete the objects in it first.

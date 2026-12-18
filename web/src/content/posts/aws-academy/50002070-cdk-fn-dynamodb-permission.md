@@ -23,15 +23,17 @@ authorSlug: "rehan-haider"
 series: "AWS CDK"
 seriesIndex: 2070
 ---
-Part of the serverless design pattern is to have a Lambda function that interacts with a DynamoDB table. The DynamoDB can be access only through APIs using appropriate credentials. In this article, we will look at how to grant a Lambda function permission to access a DynamoDB table using AWS CDK in Python.
 
+Part of the serverless design pattern is to have a Lambda function that interacts with a DynamoDB table. The DynamoDB can be access only
+through APIs using appropriate credentials. In this article, we will look at how to grant a Lambda function permission to access a DynamoDB
+table using AWS CDK in Python.
 
 ## Prerequisites
 
-1. Ensure that you have [AWS CDK and SAM CLI installed]({filename}00000100-cdk-installing-cdk-sam-cli.md). 
+1. Ensure that you have [AWS CDK and SAM CLI installed]({filename}00000100-cdk-installing-cdk-sam-cli.md).
 2. If needed [create a new CDK application]({filename}50000020-cdk-new-app.md).
-3. Install [Docker](https://docs.docker.com/get-started/get-docker/) and keep it running. `PythonFunction` installs the function's dependencies inside a Docker container when you run `cdk synth` or `cdk deploy`.
-
+3. Install [Docker](https://docs.docker.com/get-started/get-docker/) and keep it running. `PythonFunction` installs the function's
+   dependencies inside a Docker container when you run `cdk synth` or `cdk deploy`.
 
 ## Granting Lambda function permissions to access DynamoDB
 
@@ -71,15 +73,19 @@ class MyStack(Stack):
 
 ### 2. Create a Lambda function
 
-We can create a simple Lambda function using any of the methods we have discussed in the previous posts. For this example we will use the CDK provided `PythonFunction` feature [that allows us to specify the python dependencies in AWS Lambda with ease]({filename}50002030-cdk-fn-lambda-python-deps.md).
+We can create a simple Lambda function using any of the methods we have discussed in the previous posts. For this example we will use the
+CDK provided `PythonFunction` feature
+[that allows us to specify the python dependencies in AWS Lambda with ease]({filename}50002030-cdk-fn-lambda-python-deps.md).
 
-**Step 1**: First we install the `aws-cdk.aws-lambda-python-alpha` module. It is still an alpha module, so its version must match the version of `aws-cdk-lib` used by your CDK app, with an `a0` suffix. Check the `aws-cdk-lib` version:
+**Step 1**: First we install the `aws-cdk.aws-lambda-python-alpha` module. It is still an alpha module, so its version must match the
+version of `aws-cdk-lib` used by your CDK app, with an `a0` suffix. Check the `aws-cdk-lib` version:
 
 ```bash
 pip show aws-cdk-lib
 ```
 
-E.g. if it shows `Version: 2.279.0`, pin `aws-cdk-lib` to that version in the `requirements.txt` file in the root of the CDK app, and add `aws-cdk.aws-lambda-python-alpha==2.279.0a0`:
+E.g. if it shows `Version: 2.279.0`, pin `aws-cdk-lib` to that version in the `requirements.txt` file in the root of the CDK app, and add
+`aws-cdk.aws-lambda-python-alpha==2.279.0a0`:
 
 ```text
 # filename: requirements.txt
@@ -94,7 +100,8 @@ Then install it:
 pip install -r requirements.txt
 ```
 
-**Step 2**: Then we create a Lambda function. We also pass the name of the table to Lambda through the `TABLE_NAME` environment variable, so the function code knows which table to use.
+**Step 2**: Then we create a Lambda function. We also pass the name of the table to Lambda through the `TABLE_NAME` environment variable, so
+the function code knows which table to use.
 
 ```python
 # filename: cdk_app/my_stack.py
@@ -146,14 +153,12 @@ def handler(event, context):
     return {"statusCode": 200, "body": response.json()}
 ```
 
-
 **Step 4**: Add the Python dependencies in the `cdk_app/fn/requirements.txt` file:
 
 ```txt
 requests
 boto3
 ```
-
 
 ### 3. Grant the Lambda function permissions to access the DynamoDB table
 
@@ -202,11 +207,10 @@ In the above code, we use the `grant_read_write_data` method to grant the Lambda
 
 Alternatively, you can use the `grant_read` or `grant_write` methods to grant only read or write access respectively.
 
-
 ## Accessing DynamoDB table using the Lambda function
 
-
-Now that we have granted the Lambda function permissions to access the DynamoDB table, we can read and write data to the table. To do so, we need to use the `boto3` library to interact with the DynamoDB table.
+Now that we have granted the Lambda function permissions to access the DynamoDB table, we can read and write data to the table. To do so, we
+need to use the `boto3` library to interact with the DynamoDB table.
 
 ```python
 # filename: cdk_app/fn/index.py
@@ -236,14 +240,18 @@ def handler(event, context):
     return {"statusCode": 200, "body": json.dumps(item, default=str)}
 ```
 
-In the above code, we use the `boto3` library to interact with the DynamoDB table. We first write the response from the API to the table as an item with the key `pk = TODO` and `sk = 1`. Then we read the item back and send it as the response. Reads from DynamoDB are eventually consistent by default, so a read right after a write might not see the new item yet. `ConsistentRead=True` makes `get_item` return the item we just wrote. This method can be modified based on your exact use case.
+In the above code, we use the `boto3` library to interact with the DynamoDB table. We first write the response from the API to the table as
+an item with the key `pk = TODO` and `sk = 1`. Then we read the item back and send it as the response. Reads from DynamoDB are eventually
+consistent by default, so a read right after a write might not see the new item yet. `ConsistentRead=True` makes `get_item` return the item
+we just wrote. This method can be modified based on your exact use case.
 
-`get_item` returns the item under the `Item` key, and DynamoDB returns numbers as Python `Decimal` values, which the `json` module can't serialise. So we pass `default=str` to `json.dumps`, which converts them to strings.
-
+`get_item` returns the item under the `Item` key, and DynamoDB returns numbers as Python `Decimal` values, which the `json` module can't
+serialise. So we pass `default=str` to `json.dumps`, which converts them to strings.
 
 ## Testing the Lambda function
 
-To test the Lambda function we need its name. We didn't set a function name, so CloudFormation generates one from the stack name and the construct ID. We can find it using the AWS CLI:
+To test the Lambda function we need its name. We didn't set a function name, so CloudFormation generates one from the stack name and the
+construct ID. We can find it using the AWS CLI:
 
 ```bash
 function_name=$(aws lambda list-functions --query "Functions[?contains(FunctionName, 'MyDynamoDBFunction')].[FunctionName]" --output text)
@@ -259,17 +267,18 @@ aws lambda invoke \
     /dev/stdout | jq
 ```
 
-!!! note
-    The `jq` command is used to format the JSON output. If you don't have it installed, you can install it by running `brew install jq` on macOS or `apt-get install jq` on Linux.
+!!! note The `jq` command is used to format the JSON output. If you don't have it installed, you can install it by running `brew install jq`
+on macOS or `apt-get install jq` on Linux.
 
-
-This will invoke the Lambda function and print its response in the terminal, followed by the status of the invocation (`StatusCode` and `ExecutedVersion`). The response looks like this, and its `body` contains the item that the function wrote to the table and read back:
+This will invoke the Lambda function and print its response in the terminal, followed by the status of the invocation (`StatusCode` and
+`ExecutedVersion`). The response looks like this, and its `body` contains the item that the function wrote to the table and read back:
 
 ```json
 {
-  "statusCode": 200,
-  "body": "{\"sk\": \"1\", \"data\": {\"id\": \"1\", \"completed\": false, \"title\": \"delectus aut autem\", \"userId\": \"1\"}, \"pk\": \"TODO\"}"
+    "statusCode": 200,
+    "body": "{\"sk\": \"1\", \"data\": {\"id\": \"1\", \"completed\": false, \"title\": \"delectus aut autem\", \"userId\": \"1\"}, \"pk\": \"TODO\"}"
 }
 ```
 
-The order of the attributes in your response may differ, because DynamoDB doesn't keep attributes in a fixed order. Notice that `id` and `userId` are strings in the response. They are stored as numbers in DynamoDB, but `default=str` converted the `Decimal` values to strings.
+The order of the attributes in your response may differ, because DynamoDB doesn't keep attributes in a fixed order. Notice that `id` and
+`userId` are strings in the response. They are stored as numbers in DynamoDB, but `default=str` converted the `Decimal` values to strings.

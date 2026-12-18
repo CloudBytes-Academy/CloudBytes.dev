@@ -44,14 +44,11 @@ const jsonLd = [
     label="Category"
     jsonLd={jsonLd}
 >
-    {items.map((post) => (
-        <ArticleCard
-            href={getPostHref(post)}
-            title={post.data.title}
-            description={post.data.description}
-            tags={post.data.tags}
-        />
-    ))}
+    {
+        items.map((post) => (
+            <ArticleCard href={getPostHref(post)} title={post.data.title} description={post.data.description} tags={post.data.tags} />
+        ))
+    }
 
     <div slot="pagination">
         <Pagination basePath={`/${category.slug}`} currentPage={1} totalPages={totalPages} />

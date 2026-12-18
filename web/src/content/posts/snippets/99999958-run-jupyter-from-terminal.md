@@ -20,8 +20,8 @@ keywords:
 author: "Rehan Haider"
 authorSlug: "rehan-haider"
 ---
-In this specific scenario, we're going to run Jupyter Notebook from WSL2, however, the method can be used in any other Linux environment.
 
+In this specific scenario, we're going to run Jupyter Notebook from WSL2, however, the method can be used in any other Linux environment.
 
 ## Install Jupyter Notebook
 
@@ -32,7 +32,6 @@ To do so, we will need to
 3. [Create a virtual environment](#create-a-virtual-environment)
 4. [Install Jupyter Notebook & dependencies](#install-jupyter-notebook--dependencies)
 5. [Run Jupyter Notebook](#run-jupyter-notebook)
-
 
 ### Update system packages
 
@@ -58,7 +57,9 @@ sudo apt install python3 -y
 
 ### Create a virtual environment
 
-Ubuntu 23.04 and later don't let you install packages into the system Python with `pip`. Running `python3 -m pip install jupyter` fails with `error: externally-managed-environment`. So we install Jupyter Notebook into a [Python virtual environment]({filename}99999999-create-a-python-virtual-environment.md) instead.
+Ubuntu 23.04 and later don't let you install packages into the system Python with `pip`. Running `python3 -m pip install jupyter` fails with
+`error: externally-managed-environment`. So we install Jupyter Notebook into a
+[Python virtual environment]({filename}99999999-create-a-python-virtual-environment.md) instead.
 
 First, install the `venv` module:
 
@@ -104,7 +105,7 @@ You should see a message similar to below:
 
 ![99999958-run-jupyter-notebook](/images/99999958-run-jupyter-notebook.png)
 
-Copy one of the two URLs shown and open it in a browser window. 
-This should start the Jupyter Notebook.
+Copy one of the two URLs shown and open it in a browser window. This should start the Jupyter Notebook.
 
->!!! tip "The `jupyter` command is only available while the virtual environment is active. In a new terminal, run `cd ~/notebooks && source .venv/bin/activate` before `jupyter notebook`."
+> !!! tip "The `jupyter` command is only available while the virtual environment is active. In a new terminal, run
+> `cd ~/notebooks && source .venv/bin/activate` before `jupyter notebook`."

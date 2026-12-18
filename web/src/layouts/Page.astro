@@ -43,10 +43,7 @@ const canonicalUrl = new URL(Astro.url.pathname, Astro.site).toString();
 const breadcrumbLd = breadcrumbs.length
     ? buildGraph([buildBreadcrumbList(canonicalUrl, adaptBreadcrumbs(breadcrumbs, Astro.site!))])
     : null;
-const finalJsonLd: unknown[] = [
-    ...(jsonLd ?? []),
-    ...(breadcrumbLd ? [breadcrumbLd] : []),
-];
+const finalJsonLd: unknown[] = [...(jsonLd ?? []), ...(breadcrumbLd ? [breadcrumbLd] : [])];
 ---
 
 <Layout
@@ -62,10 +59,7 @@ const finalJsonLd: unknown[] = [
     <header class="mb-8">
         {breadcrumbs.length ? <Breadcrumbs items={breadcrumbs} class="mb-4" /> : null}
         {label && <p class="mb-3 text-sm font-semibold uppercase tracking-wider text-primary">{label}</p>}
-        <h1
-            class="border-bottom text-3xl md:text-4xl"
-            data-speakable={speakableHeading ? "" : undefined}
-        >{heading}</h1>
+        <h1 class="border-bottom text-3xl md:text-4xl" data-speakable={speakableHeading ? "" : undefined}>{heading}</h1>
         {subheading && <p class="mt-4 text-lg text-base-content/75">{subheading}</p>}
     </header>
 
@@ -77,9 +71,11 @@ const finalJsonLd: unknown[] = [
         <slot name="pagination" />
     </div>
 
-    {hasSidebar && (
-        <div slot="sidebar">
-            <slot name="sidebar" />
-        </div>
-    )}
+    {
+        hasSidebar && (
+            <div slot="sidebar">
+                <slot name="sidebar" />
+            </div>
+        )
+    }
 </Layout>

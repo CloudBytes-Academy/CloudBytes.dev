@@ -116,7 +116,7 @@
     h4,
     h5,
     h6 {
-        @apply font-extrabold tracking-tight text-base-content;
+        @apply text-base-content font-extrabold tracking-tight;
     }
 
     p {
@@ -124,7 +124,7 @@
     }
 
     a {
-        @apply text-primary underline decoration-base-content/25 underline-offset-4 transition-colors;
+        @apply text-primary decoration-base-content/25 underline underline-offset-4 transition-colors;
     }
 
     a:hover {
@@ -141,11 +141,11 @@
     }
 
     :not(pre) > code {
-        @apply rounded bg-base-200 px-1.5 py-0.5 text-secondary;
+        @apply bg-base-200 text-secondary rounded px-1.5 py-0.5;
     }
 
     pre {
-        @apply overflow-x-auto rounded-box border border-base-300 bg-base-200 p-4 text-sm text-base-content/80;
+        @apply rounded-box border-base-300 bg-base-200 text-base-content/80 overflow-x-auto border p-4 text-sm;
     }
 }
 
@@ -167,7 +167,7 @@
     }
 
     .border-bottom {
-        @apply border-b border-base-300 pb-4;
+        @apply border-base-300 border-b pb-4;
     }
 
     .subtext {
@@ -175,7 +175,7 @@
     }
 
     .tag {
-        @apply inline-flex items-center border border-transparent bg-base-200 px-3 py-1 text-sm font-semibold text-base-content;
+        @apply bg-base-200 text-base-content inline-flex items-center border border-transparent px-3 py-1 text-sm font-semibold;
         border-radius: 4px;
     }
 
@@ -193,7 +193,7 @@
     }
 
     .box {
-        @apply rounded-box border border-base-300 bg-base-200 shadow-sm transition;
+        @apply rounded-box border-base-300 bg-base-200 border shadow-sm transition;
     }
 
     .box:hover {
@@ -210,7 +210,7 @@
     }
 
     .article-byline {
-        @apply mb-6 flex flex-col gap-3 rounded-box border border-base-300 bg-base-200 px-4 py-3 text-sm text-base-content/70 md:flex-row md:items-center md:justify-between;
+        @apply rounded-box border-base-300 bg-base-200 text-base-content/70 mb-6 flex flex-col gap-3 border px-4 py-3 text-sm md:flex-row md:items-center md:justify-between;
     }
 
     .article-tags {
@@ -230,11 +230,11 @@
     }
 
     .cb-prose :is(h2, h3, h4) {
-        @apply mb-4 mt-10 scroll-mt-24;
+        @apply mt-10 mb-4 scroll-mt-24;
     }
 
     .cb-prose h2 {
-        @apply border-b border-base-300 pb-2 text-2xl font-extrabold md:text-3xl;
+        @apply border-base-300 border-b pb-2 text-2xl font-extrabold md:text-3xl;
     }
 
     .cb-prose h3 {
@@ -271,53 +271,53 @@
     }
 
     .cb-prose blockquote {
-        @apply rounded-box border border-base-300 bg-base-200 px-5 py-4 text-base-content/75;
+        @apply rounded-box border-base-300 bg-base-200 text-base-content/75 border px-5 py-4;
     }
 
     .cb-admonition {
-        @apply my-5 rounded-box border border-base-300 bg-base-200 px-5 py-4;
+        @apply rounded-box border-base-300 bg-base-200 my-5 border px-5 py-4;
     }
 
     .cb-admonition-title {
-        @apply mb-2 text-xs font-semibold uppercase tracking-wide text-base-content/65;
+        @apply text-base-content/65 mb-2 text-xs font-semibold tracking-wide uppercase;
     }
 
     .cb-admonition-content {
-        @apply text-sm text-base-content/80;
+        @apply text-base-content/80 text-sm;
     }
 
     .cb-admonition-note,
     .cb-admonition-info {
-        @apply border-l-4 border-info bg-info/10;
+        @apply border-info bg-info/10 border-l-4;
     }
 
     .cb-admonition-tip {
-        @apply border-l-4 border-success bg-success/10;
+        @apply border-success bg-success/10 border-l-4;
     }
 
     .cb-admonition-warning {
-        @apply border-l-4 border-warning bg-warning/10;
+        @apply border-warning bg-warning/10 border-l-4;
     }
 
     .cb-admonition-danger {
-        @apply border-l-4 border-error bg-error/10;
+        @apply border-error bg-error/10 border-l-4;
     }
 
     .cb-admonition-important {
-        @apply border-l-4 border-secondary bg-secondary/10;
+        @apply border-secondary bg-secondary/10 border-l-4;
     }
 
     .cb-codecopy {
-        @apply relative overflow-hidden rounded-box border border-base-300;
+        @apply rounded-box border-base-300 relative overflow-hidden border;
         display: flow-root;
     }
 
     .cb-codecopy-head {
-        @apply flex items-center justify-between gap-3 border-b border-base-300 bg-base-200 px-4 py-2;
+        @apply border-base-300 bg-base-200 flex items-center justify-between gap-3 border-b px-4 py-2;
     }
 
     .cb-codecopy-meta {
-        @apply flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-base-content/60;
+        @apply text-base-content/60 flex items-center gap-2 text-xs font-semibold tracking-wide uppercase;
         min-width: 0;
     }
 
@@ -330,7 +330,7 @@
     }
 
     .cb-codecopy-file {
-        @apply truncate normal-case text-base-content/60;
+        @apply text-base-content/60 truncate normal-case;
     }
 
     .cb-codecopy pre {
@@ -359,7 +359,7 @@
     }
 
     .pagination .page-link {
-        @apply btn btn-sm btn-ghost border border-base-300;
+        @apply btn btn-sm btn-ghost border-base-300 border;
     }
 
     .pagination .page-link.active {
@@ -377,15 +377,15 @@
     }
 
     .cb-search-result-title {
-        @apply text-sm font-semibold text-base-content;
+        @apply text-base-content text-sm font-semibold;
     }
 
     .cb-search-result-meta {
-        @apply text-xs text-base-content/60;
+        @apply text-base-content/60 text-xs;
     }
 
     .toc-link {
-        @apply block px-2 py-1 no-underline text-base-content/70;
+        @apply text-base-content/70 block px-2 py-1 no-underline;
         border-radius: var(--radius-field);
     }
 
@@ -394,4 +394,3 @@
         @apply bg-base-300 text-base-content;
     }
 }
-

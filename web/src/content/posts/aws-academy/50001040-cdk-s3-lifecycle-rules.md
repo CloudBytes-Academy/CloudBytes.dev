@@ -18,8 +18,9 @@ authorSlug: "rehan-haider"
 series: "AWS CDK"
 seriesIndex: 1040
 ---
-Lifecycle rules allow you to configure the lifecycle of objects in your S3 bucket. You can configure lifecycle rules to expire or transition objects to different storage classes.
 
+Lifecycle rules allow you to configure the lifecycle of objects in your S3 bucket. You can configure lifecycle rules to expire or transition
+objects to different storage classes.
 
 ## Configure Lifecycle Rules
 

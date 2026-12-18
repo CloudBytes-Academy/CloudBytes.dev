@@ -21,23 +21,32 @@ keywords:
 author: "Rehan Haider"
 authorSlug: "rehan-haider"
 ---
+
 [TOC]
 
-In this guide, we'll use AWS SAM CLI to build a Lambda function that runs inside a Docker container image, test it locally, deploy it to AWS, and then delete it.
+In this guide, we'll use AWS SAM CLI to build a Lambda function that runs inside a Docker container image, test it locally, deploy it to
+AWS, and then delete it.
 
-If you prefer AWS CDK, see [How to create a Lambda function in a ECR Docker image using AWS CDK in Python]({filename}../aws-academy/50002040-cdk-fn-lambda-aws-docker.md) instead.
+If you prefer AWS CDK, see
+[How to create a Lambda function in a ECR Docker image using AWS CDK in Python]({filename}../aws-academy/50002040-cdk-fn-lambda-aws-docker.md)
+instead.
 
 ## Why run Lambda in Docker?
 
-For a very simple reason, Lambda runtimes are standardised environments where you can only use what they provide and they do not provide a lot. E.g. if your application required any binary to be installed you couldn't do that on Lambda.
+For a very simple reason, Lambda runtimes are standardised environments where you can only use what they provide and they do not provide a
+lot. E.g. if your application required any binary to be installed you couldn't do that on Lambda.
 
-But in 2020 re:Invent, AWS launched [Container Image Support for Lambda](https://aws.amazon.com/blogs/aws/new-for-aws-lambda-container-image-support/) for container images up to 10 GB in size. While this may not be important for "one-off functions", for many use cases such as machine learning models etc, the development workflow typically includes Docker and that is where it gets tricky deploying them to AWS Lambda.
+But in 2020 re:Invent, AWS launched
+[Container Image Support for Lambda](https://aws.amazon.com/blogs/aws/new-for-aws-lambda-container-image-support/) for container images up
+to 10 GB in size. While this may not be important for "one-off functions", for many use cases such as machine learning models etc, the
+development workflow typically includes Docker and that is where it gets tricky deploying them to AWS Lambda.
 
 ## Setting up the development environment
 
 You need Docker, AWS CLI and AWS SAM CLI installed on your system for this guide. Follow the steps below.
 
-**Step 1**: Install Docker and AWS CLI for your OS by following [this guide]({filename}../aws-academy/00000000-setting-up-dev-env.md). You can skip the VSCode and AWS CDK steps in it.
+**Step 1**: Install Docker and AWS CLI for your OS by following [this guide]({filename}../aws-academy/00000000-setting-up-dev-env.md). You
+can skip the VSCode and AWS CDK steps in it.
 
 **Step 2**: [Configure AWS CLI]({filename}../aws-academy/12500000-aws-cli-intro.md#configuring-aws-cli-for-use)
 
@@ -125,7 +134,8 @@ You should see the following files
         └── test_handler.py
 ```
 
-Compared to a standard Lambda function that is deployed as a `.zip` file, this has an additional file, the `Dockerfile` that contains the instructions to build the container image where the Lambda function will be executed.
+Compared to a standard Lambda function that is deployed as a `.zip` file, this has an additional file, the `Dockerfile` that contains the
+instructions to build the container image where the Lambda function will be executed.
 
 ```Dockerfile
 # filename: selenium/hello_world/Dockerfile
@@ -140,12 +150,17 @@ RUN python3.13 -m pip install -r requirements.txt -t .
 CMD ["app.lambda_handler"]
 ```
 
-The first thing you notice is, this image is building on top of an image from [AWS's public container registry](https://gallery.ecr.aws/lambda/python).
+The first thing you notice is, this image is building on top of an image from
+[AWS's public container registry](https://gallery.ecr.aws/lambda/python).
 
-!!! tip
-    You can also use non-AWS images such as those based on Alpine or Debian. However, the container image must then include a runtime interface client, e.g. awslambdaric for Python, that talks to the Lambda Runtime API. AWS base images already include it, so if you use a non-AWS image, you will need to add it yourself otherwise your app will not work.
+!!! tip You can also use non-AWS images such as those based on Alpine or Debian. However, the container image must then include a runtime
+interface client, e.g. awslambdaric for Python, that talks to the Lambda Runtime API. AWS base images already include it, so if you use a
+non-AWS image, you will need to add it yourself otherwise your app will not work.
 
-You can read more about runtime interface clients in the [AWS documentation](https://docs.aws.amazon.com/lambda/latest/dg/images-create.html), and see [this guide]({filename}../aws-academy/50002050-cdk-fn-lambda-custom-docker.md) for an example that adds [awslambdaric](https://pypi.org/project/awslambdaric/) to an Ubuntu image.
+You can read more about runtime interface clients in the
+[AWS documentation](https://docs.aws.amazon.com/lambda/latest/dg/images-create.html), and see
+[this guide]({filename}../aws-academy/50002050-cdk-fn-lambda-custom-docker.md) for an example that adds
+[awslambdaric](https://pypi.org/project/awslambdaric/) to an Ubuntu image.
 
 And the final line sets the handler to the `lambda_handler()` function that is defined in `selenium/hello_world/app.py`.
 
@@ -202,7 +217,9 @@ REPORT RequestId: 96348b6d-180a-4fca-80f1-611d6eb7732f  Init Duration: 0.10 ms  
 [ERROR] [1797531585213] LAMBDA_RUNTIME Failed to get next invocation. No Response from endpoint
 ```
 
-The line starting with `{"statusCode": 200` is the response from the function. SAM stops the container as soon as the function returns, so the `[ERROR] ... Failed to get next invocation` line at the end only means the runtime inside the container couldn't ask for another event. You can ignore it.
+The line starting with `{"statusCode": 200` is the response from the function. SAM stops the container as soon as the function returns, so
+the `[ERROR] ... Failed to get next invocation` line at the end only means the runtime inside the container couldn't ask for another event.
+You can ignore it.
 
 ## Deploy the project
 
@@ -259,7 +276,9 @@ Configuring SAM deploy
         The above parameters can be changed by modifying samconfig.toml
 ```
 
-The first time you deploy in a region, SAM creates a stack called `aws-sam-cli-managed-default` with an S3 bucket that it uses to upload your template. You don't get asked about the ECR repository, because the `samconfig.toml` file that `sam init` created sets `resolve_image_repos = true`, so SAM creates the repository for you.
+The first time you deploy in a region, SAM creates a stack called `aws-sam-cli-managed-default` with an S3 bucket that it uses to upload
+your template. You don't get asked about the ECR repository, because the `samconfig.toml` file that `sam init` created sets
+`resolve_image_repos = true`, so SAM creates the repository for you.
 
 SAM then pushes the image and shows you the changes it will make. Type `y` to deploy them:
 
@@ -269,7 +288,8 @@ Previewing CloudFormation changeset before deployment
 Deploy this changeset? [y/N]: y
 ```
 
-When the deployment finishes, you should see `Successfully created/updated stack - selenium in us-east-1`. Just above it, under **CloudFormation outputs from deployed stack**, find the `HelloWorldApi` key. Its value is the URL of your API:
+When the deployment finishes, you should see `Successfully created/updated stack - selenium in us-east-1`. Just above it, under
+**CloudFormation outputs from deployed stack**, find the `HelloWorldApi` key. Its value is the URL of your API:
 
 ```text
 Key                 HelloWorldApi
@@ -288,7 +308,7 @@ curl -X GET <API URL>
 In response, you should see:
 
 ```json
-{"message": "hello world"}
+{ "message": "hello world" }
 ```
 
 If you get `{"message":"Forbidden"}` instead, the API was created only a few seconds ago. Wait a minute and try again.
@@ -319,7 +339,9 @@ Deleted successfully
 
 Your app is deleted, but `sam delete` leaves two things behind:
 
-1. The templates that SAM uploaded to its managed S3 bucket, which is what the warning is about. There are two: one under `selenium/` for your app and one at the top of the bucket for the ECR companion stack. The bucket has versioning turned on, so list the object versions, using the bucket name shown as **Managed S3 bucket** during the deploy:
+1. The templates that SAM uploaded to its managed S3 bucket, which is what the warning is about. There are two: one under `selenium/` for
+   your app and one at the top of the bucket for the ECR companion stack. The bucket has versioning turned on, so list the object versions,
+   using the bucket name shown as **Managed S3 bucket** during the deploy:
 
     ```bash
     aws s3api list-object-versions --bucket <bucket-name> --query 'Versions[].[Key,VersionId]' --output text
@@ -331,6 +353,7 @@ Your app is deleted, but `sam delete` leaves two things behind:
     aws s3api delete-object --bucket <bucket-name> --key <key> --version-id <version-id>
     ```
 
-2. The CloudWatch log group of the function, `/aws/lambda/selenium-HelloWorldFunction-<random-suffix>`. You can delete it from the CloudWatch console or with `aws logs delete-log-group --log-group-name <log-group-name>`.
+2. The CloudWatch log group of the function, `/aws/lambda/selenium-HelloWorldFunction-<random-suffix>`. You can delete it from the
+   CloudWatch console or with `aws logs delete-log-group --log-group-name <log-group-name>`.
 
 The `aws-sam-cli-managed-default` stack is shared by all your SAM apps in the region, so leave it in place if you plan to deploy again.

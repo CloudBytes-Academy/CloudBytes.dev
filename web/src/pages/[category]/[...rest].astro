@@ -6,11 +6,7 @@ import Page from "../../layouts/Page.astro";
 import PostLayout from "../../layouts/Post.astro";
 import { SECTION_LABELS, SITE_TITLE } from "../../consts";
 import { slugify } from "../../utils/slugify";
-import {
-    buildGraph,
-    buildItemList,
-    buildWebPage,
-} from "../../lib/seo";
+import { buildGraph, buildItemList, buildWebPage } from "../../lib/seo";
 import { getAllPosts, getPostHref, getUniqueCategories, paginate, PAGE_SIZE } from "../../utils/posts";
 
 type Post = CollectionEntry<"posts">;
@@ -122,65 +118,66 @@ if (kind === "post") {
 }
 ---
 
-{kind === "post" && post && Content ? (
-    <PostLayout
-        title={post.data.title}
-        description={post.data.description}
-        pubDate={post.data.pubDate}
-        updatedDate={post.data.updatedDate}
-        category={post.data.category}
-        categorySlug={post.data.categorySlug}
-        author={post.data.author}
-        authorSlug={post.data.authorSlug}
-        tags={post.data.tags}
-        keywords={post.data.keywords}
-        youtubeId={post.data.youtubeId}
-        series={post.data.series}
-        seriesPrev={seriesPrev}
-        seriesNext={seriesNext}
-        seriesPosition={seriesPosition}
-        seriesTotal={seriesTotal}
-        relatedPosts={relatedPosts}
-        headings={headings}
-        heroImage={post.data.heroImage}
-        heroImageAlt={post.data.heroImageAlt}
-        howto={post.data.howto}
-        faq={post.data.faq}
-    >
-        <Content />
-    </PostLayout>
-) : (
-    <Page
-        title={`${categoryName} · Page ${pageNumber} · ${SITE_TITLE}`}
-        description={`Page ${pageNumber} of posts in ${categoryName} on ${SITE_TITLE}.`}
-        heading={categoryName}
-        subheading={`Page ${pageNumber} of posts in ${categoryName}.`}
-        label="Category"
-        jsonLd={[
-            buildGraph([
-                buildWebPage({
-                    type: "CollectionPage",
-                    url: new URL(Astro.url.pathname, Astro.site!).toString(),
-                    name: `${categoryName} · Page ${pageNumber}`,
-                    description: `Page ${pageNumber} of posts in ${categoryName} on ${SITE_TITLE}.`,
-                }),
-                buildItemList({
-                    url: new URL(Astro.url.pathname, Astro.site!).toString(),
-                    items: pageItems.map((p) => ({
-                        url: getPostHref(p),
-                        name: p.data.title,
-                    })),
-                }),
-            ]),
-        ]}
-    >
-        {pageItems.map((p) => (
-            <ArticleCard href={getPostHref(p)} title={p.data.title} description={p.data.description} tags={p.data.tags} />
-        ))}
+{
+    kind === "post" && post && Content ? (
+        <PostLayout
+            title={post.data.title}
+            description={post.data.description}
+            pubDate={post.data.pubDate}
+            updatedDate={post.data.updatedDate}
+            category={post.data.category}
+            categorySlug={post.data.categorySlug}
+            author={post.data.author}
+            authorSlug={post.data.authorSlug}
+            tags={post.data.tags}
+            keywords={post.data.keywords}
+            youtubeId={post.data.youtubeId}
+            series={post.data.series}
+            seriesPrev={seriesPrev}
+            seriesNext={seriesNext}
+            seriesPosition={seriesPosition}
+            seriesTotal={seriesTotal}
+            relatedPosts={relatedPosts}
+            headings={headings}
+            heroImage={post.data.heroImage}
+            heroImageAlt={post.data.heroImageAlt}
+            howto={post.data.howto}
+            faq={post.data.faq}
+        >
+            <Content />
+        </PostLayout>
+    ) : (
+        <Page
+            title={`${categoryName} · Page ${pageNumber} · ${SITE_TITLE}`}
+            description={`Page ${pageNumber} of posts in ${categoryName} on ${SITE_TITLE}.`}
+            heading={categoryName}
+            subheading={`Page ${pageNumber} of posts in ${categoryName}.`}
+            label="Category"
+            jsonLd={[
+                buildGraph([
+                    buildWebPage({
+                        type: "CollectionPage",
+                        url: new URL(Astro.url.pathname, Astro.site!).toString(),
+                        name: `${categoryName} · Page ${pageNumber}`,
+                        description: `Page ${pageNumber} of posts in ${categoryName} on ${SITE_TITLE}.`,
+                    }),
+                    buildItemList({
+                        url: new URL(Astro.url.pathname, Astro.site!).toString(),
+                        items: pageItems.map((p) => ({
+                            url: getPostHref(p),
+                            name: p.data.title,
+                        })),
+                    }),
+                ]),
+            ]}
+        >
+            {pageItems.map((p) => (
+                <ArticleCard href={getPostHref(p)} title={p.data.title} description={p.data.description} tags={p.data.tags} />
+            ))}
 
-        <div slot="pagination">
-            <Pagination basePath={`/${categorySlug}`} currentPage={pageNumber} totalPages={totalPages} />
-        </div>
-    </Page>
-)}
-
+            <div slot="pagination">
+                <Pagination basePath={`/${categorySlug}`} currentPage={pageNumber} totalPages={totalPages} />
+            </div>
+        </Page>
+    )
+}

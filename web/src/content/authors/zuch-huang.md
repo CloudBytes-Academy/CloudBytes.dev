@@ -6,4 +6,5 @@ sameAs:
     - "https://github.com/laotoutou"
 ---
 
-Zuch focuses on browser tooling and repeatable testing exercises. His contribution here discloses the Cloudbrowser affiliation and AI assistance.
+Zuch focuses on browser tooling and repeatable testing exercises. His contribution here discloses the Cloudbrowser affiliation and AI
+assistance.

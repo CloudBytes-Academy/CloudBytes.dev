@@ -20,7 +20,8 @@ authorSlug: "rehan-haider"
 series: "AWS CDK"
 seriesIndex: 1000
 ---
-This guide will walk you through the process of creating and configuring an S3 bucket using the AWS CDK in Python. 
+
+This guide will walk you through the process of creating and configuring an S3 bucket using the AWS CDK in Python.
 
 After creating the S3 bucket, we will also learn how to configure the following:
 
@@ -35,11 +36,12 @@ After creating the S3 bucket, we will also learn how to configure the following:
 
 CDK has both [L1 and L2 constructs]({filename}50000040-cdk-constructs.md) for S3 buckets that can be used to create an S3 bucket.
 
-> L1 constructs are low-level constructs that map directly to the underlying CloudFormation resources. L2 constructs are high-level constructs that provide a simpler API to work with.
+> L1 constructs are low-level constructs that map directly to the underlying CloudFormation resources. L2 constructs are high-level
+> constructs that provide a simpler API to work with.
 
 ### Create an S3 bucket using L1 construct (CfnBucket)
 
-Let's start by creating an S3 bucket using the L1 construct. 
+Let's start by creating an S3 bucket using the L1 construct.
 
 ```python
 # filename: cdk_app/s3_stack.py
@@ -83,12 +85,14 @@ app.synth()
 
 Deploy by running `cdk deploy`.
 
-L1 constructs don't set a `DeletionPolicy` on the resource, so CloudFormation uses its default, which is `Delete`. If you destroy the stack by running `cdk destroy`, the bucket will be deleted as long as it is empty. If the bucket still contains objects, CloudFormation cannot delete it and the stack deletion will fail.
-
+L1 constructs don't set a `DeletionPolicy` on the resource, so CloudFormation uses its default, which is `Delete`. If you destroy the stack
+by running `cdk destroy`, the bucket will be deleted as long as it is empty. If the bucket still contains objects, CloudFormation cannot
+delete it and the stack deletion will fail.
 
 ### Create an S3 bucket using L2 construct (Bucket)
 
-While using L1 `CfnBucket` construct is a valid way to create an S3 bucket, it is not the recommended way as `Bucket` provies a more abstraction.
+While using L1 `CfnBucket` construct is a valid way to create an S3 bucket, it is not the recommended way as `Bucket` provies a more
+abstraction.
 
 Let's create an S3 bucket using the L2 `Bucket` construct.
 
@@ -118,12 +122,13 @@ class S3Stack(Stack):
 
 The above code will create an S3 bucket with a unique name. You can deploy the app by running `cdk deploy`.
 
-!!! warning
-    Unlike the L1 `CfnBucket`, if you destroy the stack by running `cdk destroy`, the S3 bucket will not be deleted. This is because the default removal policy for the L2 `Bucket` construct is `Retain`. You will manually have to delete the S3 bucket from the AWS console.
+!!! warning Unlike the L1 `CfnBucket`, if you destroy the stack by running `cdk destroy`, the S3 bucket will not be deleted. This is because
+the default removal policy for the L2 `Bucket` construct is `Retain`. You will manually have to delete the S3 bucket from the AWS console.
 
 ### Configure Removal Policies
 
-What if you want the bucket to be automatically deleted when you destroy the stack? You can do this by setting the `removal_policy` property of the `Bucket` construct to `DESTROY`.
+What if you want the bucket to be automatically deleted when you destroy the stack? You can do this by setting the `removal_policy` property
+of the `Bucket` construct to `DESTROY`.
 
 ```python
 # filename: cdk_app/s3_stack.py
@@ -151,12 +156,13 @@ class S3Stack(Stack):
         )
 ```
 
-In the above code, we have set the removal policy to `DESTROY`. This means that when you destroy the stack, the S3 bucket will also be deleted.
-
+In the above code, we have set the removal policy to `DESTROY`. This means that when you destroy the stack, the S3 bucket will also be
+deleted.
 
 ### Configure Bucket Name
 
-By default, the bucket name is automatically generated. You can specify a custom bucket name by setting the `bucket_name` property of the `Bucket` construct.
+By default, the bucket name is automatically generated. You can specify a custom bucket name by setting the `bucket_name` property of the
+`Bucket` construct.
 
 ```python
 # filename: cdk_app/s3_stack.py
@@ -186,7 +192,6 @@ class S3Stack(Stack):
 ```
 
 The `bucket_name` value must be globally unique. If you try to deploy the app with a bucket name that already exists, you will get an error.
-
 
 ## Additional Configuration for S3 buckets
 

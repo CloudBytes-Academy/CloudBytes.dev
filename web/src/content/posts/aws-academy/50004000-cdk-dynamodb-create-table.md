@@ -95,8 +95,8 @@ In the above code:
 4. `RemovalPolicy.DESTROY` lets `cdk destroy` delete the table when we clean up.
 5. `CfnOutput` prints the table name and ARN after deployment.
 
-!!! warning
-    `RemovalPolicy.DESTROY` is useful for tutorials because cleanup is simple. For production tables, use `RemovalPolicy.RETAIN` unless you have a deliberate backup and deletion plan.
+!!! warning `RemovalPolicy.DESTROY` is useful for tutorials because cleanup is simple. For production tables, use `RemovalPolicy.RETAIN`
+unless you have a deliberate backup and deletion plan.
 
 ## Register the stack in app.py
 
@@ -218,8 +218,8 @@ aws dynamodb get-item \
     }'
 ```
 
-!!! warning
-    The table key schema is part of the table design. Changing the partition key or sort key later usually means replacing the table or creating a new one and migrating the data.
+!!! warning The table key schema is part of the table design. Changing the partition key or sort key later usually means replacing the table
+or creating a new one and migrating the data.
 
 ## Cleanup
 

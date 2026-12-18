@@ -1,6 +1,8 @@
 ---
 title: "Run Selenium and Chrome on WSL2 using Python and Selenium webdriver"
-description: "A guide to installing, configuring and running Selenium and Chrome for Testing on Windows Subsystem for Linux (WSL2) and running tests using Python and Selenium webdriver."
+description:
+    "A guide to installing, configuring and running Selenium and Chrome for Testing on Windows Subsystem for Linux (WSL2) and running tests
+    using Python and Selenium webdriver."
 pubDate: "2023-12-05"
 updatedDate: "2026-12-17"
 category: "Snippets"
@@ -23,22 +25,32 @@ keywords:
 author: "Rehan Haider"
 authorSlug: "rehan-haider"
 ---
+
 [TOC]
 
+[Selenium](https://www.selenium.dev/) combined with headless [Chrome](https://developer.chrome.com/docs/automation-and-testing/headless) is
+a great tool for creating automated UI tests for web applications. With the Selenium libraries, Python can be used to create and run
+automated browser-based tests & tasks.
 
-[Selenium](https://www.selenium.dev/) combined with headless [Chrome](https://developer.chrome.com/docs/automation-and-testing/headless) is a great tool for creating automated UI tests for web applications. With the Selenium libraries, Python can be used to create and run automated browser-based tests & tasks.
+Google publishes [Chrome for Testing](https://developer.chrome.com/docs/automation-and-testing/chrome-for-testing), a version of Chrome
+built for automated testing, with a matching Chromedriver for every release. Since Selenium 4.11,
+[Selenium Manager](https://www.selenium.dev/documentation/selenium_manager/) downloads a matching Chrome for Testing and Chromedriver the
+first time you run a script, and caches them under `~/.cache/selenium`. So you no longer need to download Chrome or Chromedriver yourself,
+or hard-code their paths in your Python code.
 
-Google publishes [Chrome for Testing](https://developer.chrome.com/docs/automation-and-testing/chrome-for-testing), a version of Chrome built for automated testing, with a matching Chromedriver for every release. Since Selenium 4.11, [Selenium Manager](https://www.selenium.dev/documentation/selenium_manager/) downloads a matching Chrome for Testing and Chromedriver the first time you run a script, and caches them under `~/.cache/selenium`. So you no longer need to download Chrome or Chromedriver yourself, or hard-code their paths in your Python code.
-
-This guide will show you how to install, configure and run Selenium and Chrome on WSL2 using Python and Selenium webdriver. The script and the Python program used below are also available in the [selenium-wsl2-ubuntu](https://github.com/rehanhaider/selenium-wsl2-ubuntu) repository on GitHub.
+This guide will show you how to install, configure and run Selenium and Chrome on WSL2 using Python and Selenium webdriver. The script and
+the Python program used below are also available in the [selenium-wsl2-ubuntu](https://github.com/rehanhaider/selenium-wsl2-ubuntu)
+repository on GitHub.
 
 ## Step 1: Install WSL2
 
-On Windows 11, or Windows 10 version 2004 or higher (Build 19041 and above), open PowerShell as an administrator and run the below. Windows 10 reached end of support on October 14, 2025, so Windows 11 is recommended.
+On Windows 11, or Windows 10 version 2004 or higher (Build 19041 and above), open PowerShell as an administrator and run the below. Windows
+10 reached end of support on October 14, 2025, so Windows 11 is recommended.
 
 ```powershell
 wsl --install
 ```
+
 This will take care of all the steps required, i.e.
 
 1. Enable Windows Virtualisation Layer and WSL2
@@ -47,27 +59,32 @@ This will take care of all the steps required, i.e.
 
 ![Install WSL](/images/99999966-install-wsl.gif)
 
-Then type `wsl` in your terminal and press enter to login to WSL2. 
+Then type `wsl` in your terminal and press enter to login to WSL2.
 
-> !!! warning " NOTE: All codeblocks below are formatted as multi-line commands so the entire block needs to be copy pasted and not line by line."
+> !!! warning " NOTE: All codeblocks below are formatted as multi-line commands so the entire block needs to be copy pasted and not line by
+> line."
 
 Ensure you go to your home directory, update the repository and any packages
 
 **a) Change the working directory to the user home directory.**
+
 ```bash
 cd "$HOME"
 ```
 
 **b) Update the repository and any packages**
+
 ```bash
 sudo apt update && sudo apt upgrade -y
 ```
 
 ## Step 2: Install Chrome dependencies
 
-Selenium Manager downloads Chrome for Testing as a zip file, not as an Ubuntu package, so `apt` doesn't install the shared libraries Chrome needs to run. Install them, along with Python, `pip` and `venv`, by running the below.
+Selenium Manager downloads Chrome for Testing as a zip file, not as an Ubuntu package, so `apt` doesn't install the shared libraries Chrome
+needs to run. Install them, along with Python, `pip` and `venv`, by running the below.
 
-On Ubuntu 24.04 and later, the ALSA sound library is packaged as `libasound2t64`, while on Ubuntu 22.04 it is `libasound2`. The first line picks whichever one your Ubuntu release has.
+On Ubuntu 24.04 and later, the ALSA sound library is packaged as `libasound2t64`, while on Ubuntu 22.04 it is `libasound2`. The first line
+picks whichever one your Ubuntu release has.
 
 ```bash
 asound_package=$(apt-cache show libasound2t64 >/dev/null 2>&1 && echo libasound2t64 || echo libasound2)
@@ -82,15 +99,18 @@ sudo apt install -y ca-certificates fonts-liberation "$asound_package" \
 
 ## Step 3: Create a virtual environment and install Selenium
 
-Ubuntu 23.04 and later don't let you install packages into the system Python with `pip`: it fails with `error: externally-managed-environment`. So we install Selenium into a Python virtual environment.
+Ubuntu 23.04 and later don't let you install packages into the system Python with `pip`: it fails with
+`error: externally-managed-environment`. So we install Selenium into a Python virtual environment.
 
 **a) Create a project folder and a virtual environment in it**
+
 ```bash
 mkdir -p "$HOME/selenium" && cd "$HOME/selenium"
 python3 -m venv .venv
 ```
 
 **b) Activate the virtual environment**
+
 ```bash
 source .venv/bin/activate
 ```
@@ -98,6 +118,7 @@ source .venv/bin/activate
 You should see your terminal prompt change to start with `(.venv)`.
 
 **c) Install Selenium**
+
 ```bash
 pip install --upgrade pip
 pip install "selenium>=4.11,<5"
@@ -105,12 +126,13 @@ pip install "selenium>=4.11,<5"
 
 Selenium 4.11 is the first version where Selenium Manager downloads Chrome for Testing for you, hence the minimum version.
 
->!!! tip "It is necessary to activate the Python virtual environment by running `source .venv/bin/activate` before running `pip` or `python` in a new terminal."
-
+> !!! tip "It is necessary to activate the Python virtual environment by running `source .venv/bin/activate` before running `pip` or
+> `python` in a new terminal."
 
 ## Step 4: Run Selenium
 
-Finally we're ready to start running our automated tests. We write a simple Python script that opens a page in headless Chrome and prints its meta description.
+Finally we're ready to start running our automated tests. We write a simple Python script that opens a page in headless Chrome and prints
+its meta description.
 
 **a) The Python program**
 
@@ -218,11 +240,13 @@ if __name__ == "__main__":
     raise SystemExit(main())
 ```
 
-There is no `Service(...)` path and no `binary_location` in the program. `webdriver.Chrome(options=options)` asks Selenium Manager to find Chrome and a matching Chromedriver, and to download them if they are not in its cache.
+There is no `Service(...)` path and no `binary_location` in the program. `webdriver.Chrome(options=options)` asks Selenium Manager to find
+Chrome and a matching Chromedriver, and to download them if they are not in its cache.
 
 The options do the following:
 
-- `--headless=new` runs Chrome without a window. The old `--headless` mode was [removed from Chrome in version 132](https://developer.chrome.com/blog/removing-headless-old-from-chrome).
+- `--headless=new` runs Chrome without a window. The old `--headless` mode was
+  [removed from Chrome in version 132](https://developer.chrome.com/blog/removing-headless-old-from-chrome).
 - `--no-sandbox` and `--disable-dev-shm-usage` stop Chrome from crashing in environments such as WSL2 and containers.
 - `--window-size=1280,800` gives the headless browser a normal desktop size.
 
@@ -234,7 +258,8 @@ Go back to your terminal and, with the virtual environment active, run the below
 python run_selenium.py
 ```
 
-The first run takes a little longer, as Selenium Manager downloads Chrome for Testing and Chromedriver. You should see the description of cloudbytes.dev printed.
+The first run takes a little longer, as Selenium Manager downloads Chrome for Testing and Chromedriver. You should see the description of
+cloudbytes.dev printed.
 
 ```text
 CloudBytes/dev — code snippets, AWS Academy lessons, and tutorials for cloud, Python, Linux, and developer tooling.
@@ -248,10 +273,10 @@ python run_selenium.py https://selenium.dev --selector h1
 
 If something goes wrong, `SE_DEBUG=true python run_selenium.py` prints what Selenium Manager is doing.
 
-
 ## Creating a script to automate the process
 
-The [selenium-wsl2-ubuntu](https://github.com/rehanhaider/selenium-wsl2-ubuntu) repository contains `install-selenium.sh`, a script that does Steps 2 and 3 for you, and the `run_selenium.py` program from Step 4. Use it instead of the steps above, on a fresh WSL2 distro.
+The [selenium-wsl2-ubuntu](https://github.com/rehanhaider/selenium-wsl2-ubuntu) repository contains `install-selenium.sh`, a script that
+does Steps 2 and 3 for you, and the `run_selenium.py` program from Step 4. Use it instead of the steps above, on a fresh WSL2 distro.
 
 Clone the repository into a `selenium` folder and run the script.
 
@@ -263,7 +288,8 @@ cd selenium
 ./install-selenium.sh
 ```
 
-The script installs the same packages as Step 2, creates a virtual environment in `.venv` inside the `selenium` folder, and installs Selenium from the repository's `requirements.txt`. Then activate the virtual environment and run the program.
+The script installs the same packages as Step 2, creates a virtual environment in `.venv` inside the `selenium` folder, and installs
+Selenium from the repository's `requirements.txt`. Then activate the virtual environment and run the program.
 
 ```bash
 source .venv/bin/activate
@@ -435,7 +461,8 @@ EOF
 main "$@"
 ```
 
-The script reads `requirements.txt` from its own folder. So if you copy the script instead of cloning the repository, save it as `install-selenium.sh` in a new folder, then create `requirements.txt` next to it, make the script executable and run it from that folder.
+The script reads `requirements.txt` from its own folder. So if you copy the script instead of cloning the repository, save it as
+`install-selenium.sh` in a new folder, then create `requirements.txt` next to it, make the script executable and run it from that folder.
 
 ```bash
 echo "selenium>=4.11,<5" > requirements.txt

@@ -18,7 +18,9 @@ authorSlug: "rehan-haider"
 series: "AWS CDK"
 seriesIndex: 2000
 ---
-The easiest way to create a lambda function using AWS CDK is to use the `Function` construct from the `aws_lambda` module. Let's see how to use it.
+
+The easiest way to create a lambda function using AWS CDK is to use the `Function` construct from the `aws_lambda` module. Let's see how to
+use it.
 
 ## Create a simple lambda function
 
@@ -71,7 +73,7 @@ lambda_stack = LambdaStack(app, "LambdaStack")
 app.synth()
 ```
 
-To deploy, run `cdk deploy`. 
+To deploy, run `cdk deploy`.
 
 Once deployed, you can go to the AWS Console and check the lambda function. You should see the following:
 
@@ -79,27 +81,33 @@ Once deployed, you can go to the AWS Console and check the lambda function. You 
 
 ### What's happening here?
 
-We used what is known as an **inline code** to create the lambda function. Effectively, the code we want to execute is passed as a string to the `code` property of the `Function` construct. 
+We used what is known as an **inline code** to create the lambda function. Effectively, the code we want to execute is passed as a string to
+the `code` property of the `Function` construct.
 
 The `Function` construct takes the following parameters:
 
 - `scope`: The scope in which the construct is created. In our case, it is the `LambdaStack` class.
-- `id`: The ID of the construct. This ID is used within CDK to uniquely identify the construct. It is also used as the logical ID in CloudFormation templates.
-- `runtime`: The runtime environment for the lambda function. In our case, it is Python 3.14. Other versions of Python are also supported. You can also use other runtimes such as Node.js, Java, Go, etc. 
-- `handler`: The name of the handler function. In our case, it is `index.handler`. This means that the `handler` function is defined in the `index.py` file.
+- `id`: The ID of the construct. This ID is used within CDK to uniquely identify the construct. It is also used as the logical ID in
+  CloudFormation templates.
+- `runtime`: The runtime environment for the lambda function. In our case, it is Python 3.14. Other versions of Python are also supported.
+  You can also use other runtimes such as Node.js, Java, Go, etc.
+- `handler`: The name of the handler function. In our case, it is `index.handler`. This means that the `handler` function is defined in the
+  `index.py` file.
 - `code`: The code to execute. In our case, it is the `inline_code` variable.
 
-
-But using inline code is not the best way to create a lambda function. It is fine for simple demonstrations, but for anything more complex, you should use a file or a Docker image. Let's see how to do that.
-
+But using inline code is not the best way to create a lambda function. It is fine for simple demonstrations, but for anything more complex,
+you should use a file or a Docker image. Let's see how to do that.
 
 ## Create a lambda function from a file
 
-To create a lambda function from a file, you need to use the `Code.from_asset` method. This method takes the path to the file as an argument. 
+To create a lambda function from a file, you need to use the `Code.from_asset` method. This method takes the path to the file as an
+argument.
 
-Now one important point, the lambda code needs to be in its own directory. So, you need to create a directory and put the lambda code in that directory.
+Now one important point, the lambda code needs to be in its own directory. So, you need to create a directory and put the lambda code in
+that directory.
 
-E.g. in our case, we will create a `cdk_app/lambda` directory and create a file named `index.py` in that directory. The contents of the file will be as follows:
+E.g. in our case, we will create a `cdk_app/lambda` directory and create a file named `index.py` in that directory. The contents of the file
+will be as follows:
 
 ```python
 # filename: cdk_app/lambda/index.py
@@ -137,7 +145,8 @@ class LambdaStack(Stack):
         )
 ```
 
-Notice that we have used the `Code.from_asset` method to create the lambda function. We have passed the path to the `lambda` directory as an argument to the method.
+Notice that we have used the `Code.from_asset` method to create the lambda function. We have passed the path to the `lambda` directory as an
+argument to the method.
 
 Now, when you run `cdk deploy`, you will see that the lambda function is created from the `index.py` file.
 
@@ -175,10 +184,11 @@ class LambdaStack(Stack):
 
 ## Set memory size and timeout
 
-By default lambda provide 128 MB of memory and 3 seconds of timeout. That means if your lambda function takes more than 3 seconds to execute, it will timeout.
+By default lambda provide 128 MB of memory and 3 seconds of timeout. That means if your lambda function takes more than 3 seconds to
+execute, it will timeout.
 
-If your lambda function requires more memory or more time, you can set the `memory_size` and `timeout` properties of the `Function` construct.
-
+If your lambda function requires more memory or more time, you can set the `memory_size` and `timeout` properties of the `Function`
+construct.
 
 ```python
 # filename: cdk_app/lambda_stack.py
@@ -207,7 +217,6 @@ class LambdaStack(Stack):
             timeout=Duration.seconds(10),
         )
 ```
-
 
 ## Additional resources for lambda functions
 

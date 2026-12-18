@@ -18,22 +18,27 @@ authorSlug: "rehan-haider"
 series: "AWS CDK"
 seriesIndex: 2010
 ---
-We learnt [how to create a new lambda function using AWS CDK in Python]({filename}50002000-cdk-fn-create-lambda.md) in the previous post. 
 
-But in a lot of cases, you might already have a lambda function that was created elsewhere, e.g. in the AWS Console or by another CDK app, and you want to use it in your CDK app. In this post, we will see how to import it.
+We learnt [how to create a new lambda function using AWS CDK in Python]({filename}50002000-cdk-fn-create-lambda.md) in the previous post.
 
-Importing a function only gives your CDK app a reference to it. CDK does not manage the function, so you can't change its code or configuration (runtime, memory, timeout, environment variables or execution role) from your CDK app. What you can do is connect it to the resources your CDK app does manage, e.g. grant its execution role access to an S3 bucket, or add an SQS queue as an event source.
+But in a lot of cases, you might already have a lambda function that was created elsewhere, e.g. in the AWS Console or by another CDK app,
+and you want to use it in your CDK app. In this post, we will see how to import it.
+
+Importing a function only gives your CDK app a reference to it. CDK does not manage the function, so you can't change its code or
+configuration (runtime, memory, timeout, environment variables or execution role) from your CDK app. What you can do is connect it to the
+resources your CDK app does manage, e.g. grant its execution role access to an S3 bucket, or add an SQS queue as an event source.
 
 There are three ways to import an existing lambda function, can use:
 
 1. `from_function_arn`: This relies on the ARN of the lambda function.
 2. `from_function_name`: You can also import the lambda function using its name.
-3. `from_function_attributes`: This is typically used to import a lambda function that was created in a different AWS account or a different region.
-
+3. `from_function_attributes`: This is typically used to import a lambda function that was created in a different AWS account or a different
+   region.
 
 ## Import an existing lambda function using its ARN
 
-To import an existing lambda function using its ARN, you can use the `from_function_arn` method of the `Function` construct. Let's see how to do that.
+To import an existing lambda function using its ARN, you can use the `from_function_arn` method of the `Function` construct. Let's see how
+to do that.
 
 ```python
 # filename: cdk_app/lambda_stack.py
@@ -68,8 +73,8 @@ The `from_function_arn` method takes only three parameters:
 
 ## Import an existing lambda function using its name
 
-
-To import an existing lambda function using its name, you can use the `from_function_name` method of the `Function` construct. Let's see how to do that.
+To import an existing lambda function using its name, you can use the `from_function_name` method of the `Function` construct. Let's see how
+to do that.
 
 ```python
 # filename: cdk_app/lambda_stack.py
@@ -102,12 +107,13 @@ The `from_function_name` method takes only three parameters:
 2. `id`: The ID that will be used within CDK/CloudFormation. In this case, we set it to `MyLambda` but it could be anything.
 3. `function_name`: The name of the lambda function that you want to import.
 
-
 ## Import an existing lambda function using its attributes
 
-This is used when you need to tell CDK more about the function than just its ARN. E.g. if you want to grant the function permissions in your CDK app, CDK needs to know which execution role the function uses, and `from_function_arn` doesn't give it one.
+This is used when you need to tell CDK more about the function than just its ARN. E.g. if you want to grant the function permissions in your
+CDK app, CDK needs to know which execution role the function uses, and `from_function_arn` doesn't give it one.
 
-To import an existing lambda function using its attributes, you can use the `from_function_attributes` method of the `Function` construct. Let's see how to do that.
+To import an existing lambda function using its attributes, you can use the `from_function_attributes` method of the `Function` construct.
+Let's see how to do that.
 
 ```python
 # filename: cdk_app/lambda_stack.py
@@ -142,9 +148,12 @@ class LambdaStack(Stack):
         )
 ```
 
-In the above we provided the `role` parameter to the `from_function_attributes` method. To do that, we first imported the role using the `Role.from_role_arn` method.
+In the above we provided the `role` parameter to the `from_function_attributes` method. To do that, we first imported the role using the
+`Role.from_role_arn` method.
 
-The `role` parameter doesn't change the function's execution role. It tells CDK which role is already attached to the function, so that CDK can add permissions to that role when you grant the function access to something. `ROLE_ARN` must therefore be the ARN of the role the function already uses. You can find it with:
+The `role` parameter doesn't change the function's execution role. It tells CDK which role is already attached to the function, so that CDK
+can add permissions to that role when you grant the function access to something. `ROLE_ARN` must therefore be the ARN of the role the
+function already uses. You can find it with:
 
 ```bash
 aws lambda get-function-configuration --function-name my-lambda --query Role --output text
@@ -194,7 +203,11 @@ class LambdaStack(Stack):
         my_bucket.grant_read(my_lambda)
 ```
 
-When you deploy this stack, CDK creates the bucket and an IAM policy that allows `s3:GetObject*`, `s3:GetBucket*` and `s3:List*` on it, and attaches that policy to the function's existing execution role. It also adds the same permissions for the role to the bucket's bucket policy. The function itself is not modified: its code, configuration and execution role stay exactly as they were. When you run `cdk destroy`, CDK removes the policy and the bucket, but not the function or its role, because the stack never owned them.
+When you deploy this stack, CDK creates the bucket and an IAM policy that allows `s3:GetObject*`, `s3:GetBucket*` and `s3:List*` on it, and
+attaches that policy to the function's existing execution role. It also adds the same permissions for the role to the bucket's bucket
+policy. The function itself is not modified: its code, configuration and execution role stay exactly as they were. When you run
+`cdk destroy`, CDK removes the policy and the bucket, but not the function or its role, because the stack never owned them.
 
-!!! note
-    If you import the function with `from_function_arn` or `from_function_name` instead, CDK doesn't know its role, and `grant_read` fails during `cdk synth` with `Cannot get policy fragment of LambdaStack/MyLambda, resource imported without a role`. Use `from_function_attributes` with `role` whenever you want to grant an imported function permissions.
+!!! note If you import the function with `from_function_arn` or `from_function_name` instead, CDK doesn't know its role, and `grant_read`
+fails during `cdk synth` with `Cannot get policy fragment of LambdaStack/MyLambda, resource imported without a role`. Use
+`from_function_attributes` with `role` whenever you want to grant an imported function permissions.

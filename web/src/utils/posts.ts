@@ -7,9 +7,7 @@ export const PAGE_SIZE = 6;
 
 export async function getAllPosts(): Promise<PostEntry[]> {
     const posts = await getCollection("posts");
-    return posts
-        .filter((p) => !p.data.draft)
-        .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+    return posts.filter((p) => !p.data.draft).sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
 }
 
 export function getPostHref(post: PostEntry): string {
@@ -73,4 +71,3 @@ export function paginate<T>(items: T[], page: number, pageSize: number = PAGE_SI
         items: items.slice(start, end),
     };
 }
-

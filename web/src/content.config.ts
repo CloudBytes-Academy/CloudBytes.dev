@@ -38,9 +38,7 @@ const posts = defineCollection({
                 })
                 .optional(),
             /** Optional FAQ block. When present, a FAQPage JSON-LD block is emitted. */
-            faq: z
-                .array(z.object({ question: z.string(), answer: z.string() }))
-                .optional(),
+            faq: z.array(z.object({ question: z.string(), answer: z.string() })).optional(),
             draft: z.boolean().optional(),
         }),
 });

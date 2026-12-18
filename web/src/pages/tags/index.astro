@@ -36,10 +36,14 @@ const jsonLd = [
     jsonLd={jsonLd}
 >
     <div class="flex flex-wrap gap-2">
-        {tags.map((tag) => (
-            <a class="no-underline" href={`/tags/${tag.slug}`}>
-                <span class:list={["tag tag-lg", `tag-${tag.slug}`]}>#{tag.name} <span class="opacity-60">({tag.count})</span></span>
-            </a>
-        ))}
+        {
+            tags.map((tag) => (
+                <a class="no-underline" href={`/tags/${tag.slug}`}>
+                    <span class:list={["tag tag-lg", `tag-${tag.slug}`]}>
+                        #{tag.name} <span class="opacity-60">({tag.count})</span>
+                    </span>
+                </a>
+            ))
+        }
     </div>
 </Page>

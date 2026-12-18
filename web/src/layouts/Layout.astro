@@ -79,22 +79,19 @@ const hasSidebar = Astro.slots.has("sidebar");
         <Navbar />
 
         <main class="content-pad flex-1">
-            <div
-                class:list={[
-                    "cb-container grid grid-cols-1 gap-8",
-                    hasSidebar && "lg:grid-cols-[minmax(0,1fr)_22rem]",
-                ]}
-            >
+            <div class:list={["cb-container grid grid-cols-1 gap-8", hasSidebar && "lg:grid-cols-[minmax(0,1fr)_22rem]"]}>
                 <div class="min-w-0">
                     <slot />
                 </div>
-                {hasSidebar && (
-                    <aside class="hidden lg:block">
-                        <div class="sticky top-24">
-                            <slot name="sidebar" />
-                        </div>
-                    </aside>
-                )}
+                {
+                    hasSidebar && (
+                        <aside class="hidden lg:block">
+                            <div class="sticky top-24">
+                                <slot name="sidebar" />
+                            </div>
+                        </aside>
+                    )
+                }
             </div>
         </main>
 
@@ -136,10 +133,7 @@ const hasSidebar = Astro.slots.has("sidebar");
                         parent.replaceChild(wrapper, pre);
                         wrapper.appendChild(pre);
 
-                        const rawLang =
-                            pre.getAttribute("data-language") ||
-                            code.className.match(/\blanguage-([\w-]+)\b/)?.[1] ||
-                            "";
+                        const rawLang = pre.getAttribute("data-language") || code.className.match(/\blanguage-([\w-]+)\b/)?.[1] || "";
                         const lang = rawLang ? rawLang : "text";
                         const filename = pre.getAttribute("data-filename") || code.getAttribute("data-filename") || "";
 

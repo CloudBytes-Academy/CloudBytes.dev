@@ -13,7 +13,10 @@ const SEGMENT_LABELS: Record<string, string> = {
 };
 
 function titleCaseFromSlug(input: string) {
-    const text = decodeURIComponent(input).replace(/\.html$/i, "").replace(/[-_]+/g, " ").trim();
+    const text = decodeURIComponent(input)
+        .replace(/\.html$/i, "")
+        .replace(/[-_]+/g, " ")
+        .trim();
     if (!text) return "";
     return text.replace(/\b\w/g, (c) => c.toUpperCase());
 }
@@ -29,7 +32,9 @@ function labelForSegment(segment: string, segments: string[], index: number) {
 }
 
 export function buildBreadcrumbs(pathname: string): BreadcrumbItem[] {
-    const clean = String(pathname ?? "").split("?")[0].split("#")[0];
+    const clean = String(pathname ?? "")
+        .split("?")[0]
+        .split("#")[0];
     const segments = clean.split("/").filter(Boolean);
     if (!segments.length) return [];
 
@@ -51,4 +56,3 @@ export function buildBreadcrumbs(pathname: string): BreadcrumbItem[] {
     items[items.length - 1] = { label: items[items.length - 1].label };
     return items;
 }
-

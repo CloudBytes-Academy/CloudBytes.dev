@@ -19,7 +19,9 @@ authorSlug: "rehan-haider"
 series: "AWS CDK"
 seriesIndex: 1005
 ---
-We learnt how to [create an S3 bucket using CDK]({filename}50001000-cdk-s3-create-s3-bucket.md) in the previous guide. In this guide, we will learn how to import an existing S3 bucket in CDK using Python.
+
+We learnt how to [create an S3 bucket using CDK]({filename}50001000-cdk-s3-create-s3-bucket.md) in the previous guide. In this guide, we
+will learn how to import an existing S3 bucket in CDK using Python.
 
 ## Import an existing S3 bucket
 
@@ -29,10 +31,9 @@ There are three ways to import an existing S3 bucket in CDK:
 2. `Bucket.from_bucket_arn`: Import the bucket using bucket ARN
 3. `Bucket.from_bucket_attributes`: Import the bucket using bucket attributes
 
-
 ### Import an existing S3 bucket using bucket name
 
-You can import an existing S3 bucket using the `from_bucket_name` method of the `Bucket` construct. 
+You can import an existing S3 bucket using the `from_bucket_name` method of the `Bucket` construct.
 
 ```python
 # filename: cdk_app/s3_stack.py
@@ -59,10 +60,10 @@ class S3Stack(Stack):
         )
 ```
 
-
 ### Import an existing S3 bucket using bucket ARN
 
-If you have the ARN of the existing S3 bucket, e.g. from [another stack]({filename}50000050-cdk-multiple-stacks.md), you can import the bucket using the `from_bucket_arn` method of the `Bucket` construct. 
+If you have the ARN of the existing S3 bucket, e.g. from [another stack]({filename}50000050-cdk-multiple-stacks.md), you can import the
+bucket using the `from_bucket_arn` method of the `Bucket` construct.
 
 ```python
 # filename: cdk_app/s3_stack.py
@@ -91,7 +92,8 @@ class S3Stack(Stack):
 
 ### Import an existing S3 bucket using bucket attributes
 
-The above two methods are useful as long as the bucket is in the same region as the stack. If the bucket is in a different region, you can use the `from_bucket_attributes` method of the `Bucket` construct. 
+The above two methods are useful as long as the bucket is in the same region as the stack. If the bucket is in a different region, you can
+use the `from_bucket_attributes` method of the `Bucket` construct.
 
 ```python
 # filename: cdk_app/s3_stack.py
