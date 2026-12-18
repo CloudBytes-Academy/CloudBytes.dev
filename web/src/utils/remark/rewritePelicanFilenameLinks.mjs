@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { createMarkdownProcessor, parseFrontmatter as stripFrontmatter } from "@astrojs/markdown-remark";
+import { remarkPelicanAdmonitionBlocks } from "./pelicanAdmonitionBlocks.mjs";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -290,12 +291,13 @@ function walkTree(node, visit) {
 }
 
 // Heading IDs come from Astro's own Markdown renderer (github-slugger, run after GFM and smartypants), so they are the
-// `id` attributes the build emits. Syntax highlighting is off because it cannot change a heading ID.
+// `id` attributes the build emits. It parses admonition bodies as the build does, since a body can hold a heading.
+// Syntax highlighting is off because it cannot change a heading ID.
 let headingRenderer;
 
 // Takes a Markdown body without frontmatter: a body may open with a `---` rule that is not frontmatter.
 async function headingIdsFromMarkdown(body) {
-    headingRenderer ??= createMarkdownProcessor({ syntaxHighlight: false });
+    headingRenderer ??= createMarkdownProcessor({ syntaxHighlight: false, remarkPlugins: [remarkPelicanAdmonitionBlocks] });
     const renderer = await headingRenderer;
     const { metadata } = await renderer.render(body);
     return new Set(metadata.headings.map((heading) => heading.slug));
@@ -400,4 +402,3 @@ export function remarkRewritePelicanFilenameLinks() {
         if (anchors.length) await assertAnchorsExist(anchors, file, filePath);
     };
 }
-

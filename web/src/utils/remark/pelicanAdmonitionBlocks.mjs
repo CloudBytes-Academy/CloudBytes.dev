@@ -1,7 +1,6 @@
 import { ADMONITION_START } from "../rehype/pelicanAdmonitions.mjs";
 
 const LINE_BREAK = /(\r\n|\r|\n)/;
-const BLOCKQUOTE_START = /^ {0,3}>/;
 const BODY_INDENT = /^(?: {1,4}|\t)/;
 
 function isMultiLineAdmonition(node) {
@@ -28,6 +27,11 @@ function isMultiLineAdmonition(node) {
  * rest of the pipeline (smartypants, link rewriting, highlighting) sees.
  * rehypePelicanAdmonitions then renders the blockquote as the admonition.
  * Lines are rewritten in place, so line numbers do not change.
+ *
+ * Only an admonition followed by a blank line or the end of the document is
+ * rewritten. A line straight after it could join the blockquote: a
+ * `>` line as more of it, a table row as plain text, since a lazy line cannot
+ * start a table. Such an admonition stays one paragraph.
  */
 export function remarkPelicanAdmonitionBlocks() {
     const parse = this.parser;
@@ -42,10 +46,8 @@ export function remarkPelicanAdmonitionBlocks() {
         let changed = false;
         for (const { position } of admonitions) {
             const { start, end } = position;
-            // A `>` line straight after the paragraph would join the new
-            // blockquote; leave such an admonition as it is.
             const next = parts[2 * end.line];
-            if (next !== undefined && BLOCKQUOTE_START.test(next)) continue;
+            if (next !== undefined && next.trim() !== "") continue;
 
             parts[2 * (start.line - 1)] = `> ${parts[2 * (start.line - 1)]}`;
             for (let line = start.line + 1; line <= end.line; line++) {

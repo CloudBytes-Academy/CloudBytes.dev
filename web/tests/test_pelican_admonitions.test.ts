@@ -4,6 +4,7 @@ import { createMarkdownProcessor } from "@astrojs/markdown-remark";
 import { load } from "cheerio";
 
 import { remarkPelicanAdmonitionBlocks } from "../src/utils/remark/pelicanAdmonitionBlocks.mjs";
+import { remarkRewritePelicanFilenameLinks } from "../src/utils/remark/rewritePelicanFilenameLinks.mjs";
 import { rehypePelicanAdmonitions } from "../src/utils/rehype/pelicanAdmonitions.mjs";
 import { listHtmlPages, routeToDistPath } from "./testUtils";
 
@@ -183,6 +184,39 @@ describe("Pelican admonitions", () => {
         const $ = load(await render(md));
         expect($(".cb-admonition-note .cb-admonition-content").html()).toBe("<p>The body.</p>");
         expect($("blockquote").text().trim()).toBe("A separate quote.");
+    });
+
+    it("does not let a table straight after an indented body join the admonition", async () => {
+        const md = ["!!! warning", "    These limits apply per Region.", "| Resource | Limit |", "| --- | --- |", "| VPCs | 5 |"].join(
+            "\n",
+        );
+        const $ = load(await render(md));
+        expect($(".cb-admonition-warning .cb-admonition-content").html()).toBe("<p>These limits apply per Region.</p>");
+        expect(
+            $("table td")
+                .map((_, td) => $(td).text())
+                .get(),
+        ).toEqual(["VPCs", "5"]);
+    });
+
+    it("lets the anchor check see headings inside an admonition body, as the build emits them", async () => {
+        const renderer = await createMarkdownProcessor({
+            remarkPlugins: [remarkRewritePelicanFilenameLinks, remarkPelicanAdmonitionBlocks],
+            rehypePlugins: [rehypePelicanAdmonitions],
+            syntaxHighlight: false,
+        });
+        const md = [
+            "[inside](#setup) and [later](#setup-1)",
+            "",
+            "!!! note",
+            "    ## Setup",
+            "    Run the installer.",
+            "",
+            "## Setup",
+        ].join("\n");
+        const $ = load((await renderer.render(md)).code);
+        expect($(".cb-admonition-note h2").attr("id")).toBe("setup");
+        expect($("h2").last().attr("id")).toBe("setup-1");
     });
 });
 
