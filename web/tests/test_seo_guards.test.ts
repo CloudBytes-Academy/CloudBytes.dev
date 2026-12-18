@@ -155,7 +155,7 @@ describe("SEO Guards — Glossary", () => {
 describe("SEO Guards — Search", () => {
     it("renders /search with no-JS fallback list", async () => {
         const $ = await loadHtml("/search/");
-        const entries = $('[data-cb-search-page-entry]');
+        const entries = $("[data-cb-search-page-entry]");
         expect(entries.length, "expected search entries").toBeGreaterThan(0);
         const indexJson = $("script#cb-search-index").text();
         expect(indexJson.length, "expected inline JSON index").toBeGreaterThan(0);

@@ -28,8 +28,7 @@ async function main() {
     const png = await renderOgCard({
         title: "CloudBytes/dev",
         kicker: "Knowledge base",
-        subtitle:
-            "Code snippets, AWS Academy lessons, and tutorials for cloud, Python, Linux, and developer tooling.",
+        subtitle: "Code snippets, AWS Academy lessons, and tutorials for cloud, Python, Linux, and developer tooling.",
     });
 
     await fs.writeFile(OUT, png);

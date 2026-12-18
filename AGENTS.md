@@ -3,12 +3,14 @@
 This repository is being refactored from a Pelican blog into an **Astro 7** static site under `web/`.
 
 ## Stack
+
 - **Framework**: Astro 7
 - **Islands**: React 19 **only when required** (client state / complex interactions). Prefer Astro components.
 - **Styling**: Tailwind CSS v4 (via `@tailwindcss/vite`)
 - **UI**: DaisyUI v5 (themes configured in CSS via `@plugin`)
 
 ## Project structure
+
 - **Web app root**: `web/`
 - **Routes**: `web/src/pages/` (file-based)
   - Keep filenames **lowercase** where the filename represents a route segment.
@@ -24,6 +26,7 @@ This repository is being refactored from a Pelican blog into an **Astro 7** stat
   - Contains Tailwind import and DaisyUI theme definitions.
 
 ## Theming (DaisyUI)
+
 - **Default theme (dark)**: `bethany`
 - **Light theme**: `bethany-light`
 - **Rule**: use DaisyUI semantic tokens (e.g. `bg-base-100`, `text-base-content`, `border-base-300`, `btn`, `card`).
@@ -39,25 +42,31 @@ This repository is being refactored from a Pelican blog into an **Astro 7** stat
 ```
 
 ## JS / React usage policy
+
 This is a static site. Avoid client JavaScript wherever possible.
 
 Allowed client-side JS:
+
 - **Theme toggle**
 - **Algolia search autocomplete**
 
 Prefer:
+
 - Build-time data (Astro `getCollection`, `getStaticPaths`)
 - `<script is:inline>` for tiny interactions instead of full React islands
 - The most restrictive `client:*` directive when islands are unavoidable
 
 ## Imports / alias
+
 - Use `@/` to import from `web/src/` (configured via `tsconfig.json`).
 
 ## Formatting
+
 - Run: `npx prettier --write web/src`
 - Prettier config lives in `web/.prettierrc` (4-space indentation, Astro + Tailwind plugins).
 
 ## Local development
+
 Preferred local workflow is:
 
 - **`make dev` (recommended for coding)**: runs Astro dev server directly (`cd web && npm run dev`) at `http://localhost:4321`.
@@ -65,11 +74,13 @@ Preferred local workflow is:
 - **`make build`**: compiles static output to `web/dist/`.
 
 ## Environment variables
+
 - **Public build-time values (`PUBLIC_*`)**: tracked in `web/.env` and used by both local dev and CI.
 - **Local-only secrets**: put in `web/.env.local` (ignored by git). Template: `web/.env.local.example`.
 - **CI secrets**: stored in GitHub Secrets (e.g. `ALGOLIA_ADMIN_API_KEY`).
 
 ## Content + images
+
 - **Content (Astro collections)**:
   - Posts: `web/src/content/posts/**`
   - Pages: `web/src/content/pages/**`
@@ -81,12 +92,13 @@ Preferred local workflow is:
     - `./images` → `web/public/images`
 
 ## Testing
+
 - **Framework**: Vitest
 - **Location**: `web/tests/**`
 - **Run**: `make test` (builds then runs tests)
 - **Note**: tests validate built HTML and assets from `web/dist/` (run a build first).
 
 ## Algolia indexing
+
 - **Script**: `web/scripts/algolia-index.mjs`
 - **CI**: runs after build/tests and pushes updates using `ALGOLIA_ADMIN_API_KEY` (GitHub secret).
-

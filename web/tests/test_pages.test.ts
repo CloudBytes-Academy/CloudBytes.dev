@@ -14,4 +14,3 @@ describe("Pages", () => {
         expect($("h1").first().text().trim()).toBe("404");
     });
 });
-

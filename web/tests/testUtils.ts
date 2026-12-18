@@ -106,4 +106,3 @@ export async function getSitemapUrls() {
 
     throw new Error("No sitemap found in web/dist (expected sitemap-index.xml or sitemap-0.xml). Run `npm run build` first.");
 }
-

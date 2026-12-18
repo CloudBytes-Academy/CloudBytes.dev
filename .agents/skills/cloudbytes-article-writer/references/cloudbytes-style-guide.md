@@ -87,13 +87,13 @@ category: "AWS Academy"
 categorySlug: "aws-academy"
 slug: "create-s3-bucket-using-aws-cdk"
 tags:
-    - "aws"
-    - "cdk"
-    - "python"
+  - "aws"
+  - "cdk"
+  - "python"
 keywords:
-    - "aws"
-    - "cdk"
-    - "s3"
+  - "aws"
+  - "cdk"
+  - "s3"
 author: "Rehan Haider"
 authorSlug: "rehan-haider"
 series: "AWS CDK"
@@ -205,6 +205,7 @@ Use notes and warnings only when they prevent real mistakes.
 
 Acceptable admonition style in this repo:
 
+<!-- prettier-ignore -->
 ```markdown
 !!! warning
     If you destroy the stack by running `cdk destroy`, the S3 bucket will not be deleted because the default removal policy is `Retain`.
