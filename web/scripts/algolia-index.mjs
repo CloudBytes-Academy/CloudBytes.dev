@@ -122,12 +122,18 @@ const LINK = new RegExp(String.raw`\[([^[\]]*)\]` + LINK_DESTINATION, "g");
 const ATTRIBUTE = String.raw`\s+[A-Za-z_:][\w.:-]*(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s"'=<>\x60]+))?`;
 const HTML_TAG = new RegExp(String.raw`<[A-Za-z][A-Za-z0-9-]*(?:${ATTRIBUTE})*\s*\/?>|<\/[A-Za-z][A-Za-z0-9-]*\s*>`, "g");
 
-// A line that opens a fenced code block: blockquote markers, then indent and
-// list markers, then ``` or ~~~ (three or more) and an info string. A ```
-// fence's info string has no backticks; a ~~~ fence's may.
-const FENCE_OPENER = /^((?:[ \t]*> ?)*)([ \t]*(?:(?:[-*+]|\d{1,9}[.)])[ \t]+)*)(([`~])\4{2,})(?:(?<=~).*|[^`]*)$/;
+// The start of a line inside blockquotes and list items: `>` markers, then
+// indent and list markers.
+const LINE_PREFIX = String.raw`((?:[ \t]*> ?)*)([ \t]*(?:(?:[-*+]|\d{1,9}[.)])[ \t]+)*)`;
+// A line that opens a fenced code block: ``` or ~~~ (three or more) and an
+// info string. A ``` fence's info string has no backticks; a ~~~ fence's may.
+const FENCE_OPENER = new RegExp(String.raw`^${LINE_PREFIX}(([\x60~])\4{2,})(?:(?<=~).*|[^\x60]*)$`);
+// A line that opens an HTML comment block, such as <!-- prettier-ignore -->.
+const COMMENT_OPENER = new RegExp(String.raw`^${LINE_PREFIX}<!--`);
+const LIST_ITEM = /^[ \t]*(?:[-*+]|\d{1,9}[.)])(?:[ \t]+|$)/;
 
 const indentWidth = (s) => s.replace(/\t/g, "    ").length;
+const leadingWidth = (line) => indentWidth(/^[ \t]*/.exec(line)[0]);
 
 /** Removes `depth` blockquote markers from a line, or returns null if it has fewer. */
 function unquote(line, depth) {
@@ -141,40 +147,88 @@ function unquote(line, depth) {
 }
 
 /**
- * Drops fenced code blocks, line by line. A block ends at a closing fence of
- * the same kind and at least the same length, or where its container ends:
- * at a line with fewer `>` markers for a fence in a blockquote, and at a
- * non-blank line indented less than the fence for a fence that is indented
- * or opened on a list item's line. A top-level fence left open runs to the
- * end, as it does on the page.
+ * The indent a line needs to stay in the list item that holds a block whose
+ * opening line starts with `lead`, or 0 when the block is not in a list item.
+ * With a list marker in `lead`, that is the width of `lead`. Otherwise it is
+ * the content indent of the list item opened by the nearest line above that is
+ * indented less than the block. A top-level fence may be indented up to three
+ * spaces, and its lines and closing fence may then be indented less.
  */
-function stripFencedCode(text) {
+function listIndent(kept, depth, lead) {
+    const indent = indentWidth(lead);
+    if (lead.trim()) return indent;
+    if (indent === 0) return 0;
+    for (let k = kept.length - 1; k >= 0; k--) {
+        const rest = unquote(kept[k], depth);
+        if (rest === null) return 0;
+        if (!rest.trim() || leadingWidth(rest) >= indent) continue;
+        const item = LIST_ITEM.exec(rest);
+        const content = item ? indentWidth(item[0]) : 0;
+        return content <= indent ? content : 0;
+    }
+    return 0;
+}
+
+/**
+ * Drops fenced code blocks and HTML comment blocks, line by line. Whichever
+ * starts first owns the lines that follow, as on the page, so a fence inside a
+ * comment, or a comment inside a fence, is not read as one. A block ends at its
+ * closing fence or `-->`, keeping any text after the `-->`, or where its
+ * container ends: at a line with fewer `>` markers in a blockquote, or at a
+ * non-blank line indented less than the list item's content. Left open
+ * anywhere else, a block runs to the end, as it does on the page.
+ */
+function stripBlocks(text) {
     const lines = text.split("\n");
     const kept = [];
     for (let i = 0; i < lines.length; i++) {
-        const opener = FENCE_OPENER.exec(lines[i]);
-        if (!opener) {
+        const fence = FENCE_OPENER.exec(lines[i]);
+        const comment = fence ? null : COMMENT_OPENER.exec(lines[i]);
+        if (!fence && !comment) {
             kept.push(lines[i]);
             continue;
         }
-        const [, quotes, lead, fence] = opener;
+
+        // Returns the text to keep from a line that closes the block, or null
+        // when the line does not close it.
+        const close = fence
+            ? (rest) => {
+                  const content = rest.trim();
+                  const run = fence[3];
+                  return content.length >= run.length && [...content].every((c) => c === run[0]) ? "" : null;
+              }
+            : (rest) => {
+                  const end = rest.indexOf("-->");
+                  return end === -1 ? null : rest.slice(end + 3);
+              };
+
+        if (comment) {
+            // A comment can close on the line it opens: <!-- prettier-ignore -->.
+            const after = close(lines[i].slice(comment[0].length));
+            if (after !== null) {
+                kept.push(after);
+                continue;
+            }
+        }
+
+        const [, quotes, lead] = fence ?? comment;
         const depth = quotes.split(">").length - 1;
-        const indent = indentWidth(lead);
+        const indent = listIndent(kept, depth, lead);
         kept.push("");
 
         let next = i + 1;
         for (; next < lines.length; next++) {
             const rest = unquote(lines[next], depth);
-            // The blockquote ended: this line is not code.
+            // The blockquote ended: this line is not in the block.
             if (rest === null) break;
-            const content = rest.trim();
-            // The closing fence, at any indent: it belongs to the block.
-            if (content.length >= fence.length && [...content].every((c) => c === fence[0])) {
+            const after = close(rest);
+            if (after !== null) {
+                kept.push(after);
                 next++;
                 break;
             }
-            // The list item ended: this line is not code.
-            if (indent > 0 && content && indentWidth(/^[ \t]*/.exec(rest)[0]) < indent) break;
+            // The list item ended: this line is not in the block.
+            if (indent > 0 && rest.trim() && leadingWidth(rest) < indent) break;
         }
         i = next - 1;
     }
@@ -197,12 +251,11 @@ function replaceNested(text, pattern, replacement) {
  * dropped. Link text and the text of admonitions are kept.
  */
 export function stripMarkdown(md) {
-    let text = stripFencedCode(String(md ?? "").replace(/\r\n?/g, "\n"))
+    let text = stripBlocks(String(md ?? "").replace(/\r\n?/g, "\n"))
         // Inline code. It can wrap onto the next line, but not past a blank line.
         .replace(/`[^`\n]*(?:\n(?![ \t>]*\n)[^`\n]*)*`/g, " ")
-        // HTML comments, such as <!-- prettier-ignore -->. One left open hides
-        // the rest of the page, so it runs to the end.
-        .replace(/<!--[\s\S]*?(?:-->|$)/g, " ")
+        // HTML comments inside a paragraph. One left open is shown as text.
+        .replace(/<!--(?:(?!\n[ \t>]*\n)[\s\S])*?-->/g, " ")
         // Script and style elements with their contents, then any other tag.
         .replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1\s*>/gi, " ")
         .replace(HTML_TAG, " ")

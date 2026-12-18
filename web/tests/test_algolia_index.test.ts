@@ -65,6 +65,10 @@ describe("stripMarkdown", () => {
         expect(stripMarkdown("1. Step:\n\n    ```bash\n    echo hidden\n\n2. Next step.")).toBe("1. Step: 2. Next step.");
     });
 
+    it("keeps a top-level fence indented up to three spaces open past less indented lines", () => {
+        expect(stripMarkdown("Before.\n\n  ```js\nhidden\n```\n\nAfter the code.")).toBe("Before. After the code.");
+    });
+
     it("drops inline code, without reaching past a paragraph for a lone backtick", () => {
         expect(stripMarkdown("Run `pip install x` now.")).toBe("Run now.");
         expect(stripMarkdown("Run `pip\ninstall x` now.")).toBe("Run now.");
@@ -122,10 +126,21 @@ describe("stripMarkdown", () => {
         expect(stripMarkdown("Wow!!! it works")).toBe("Wow!!! it works");
     });
 
-    it("drops HTML comments, one left open to the end", () => {
+    it("drops HTML comments; one left open on its own line hides the rest of its container", () => {
         expect(stripMarkdown('<!-- prettier-ignore -->\n> !!! note "Kept"')).toBe("Kept");
+        expect(stripMarkdown("<!-- note --> visible\n\nNext.")).toBe("visible Next.");
         expect(stripMarkdown("Before <!-- one\ntwo --> after.")).toBe("Before after.");
         expect(stripMarkdown("Before.\n\n<!-- never closed\n\nhidden")).toBe("Before.");
+        expect(stripMarkdown("> <!-- never closed\n> hidden\n\nAfter the quote.")).toBe("After the quote.");
+    });
+
+    it("lets a comment or a fence, whichever opens first, own the lines inside it", () => {
+        expect(stripMarkdown("Before.\n\n<!--\n```js\nhidden\n-->\n\nAfter the comment.")).toBe("Before. After the comment.");
+        expect(stripMarkdown("```html\n<!-- opened in code\n```\n\nAfter the code.")).toBe("After the code.");
+    });
+
+    it("keeps an unclosed comment inside a paragraph as text, as the page shows it", () => {
+        expect(stripMarkdown("Use <!-- to open a comment.\n\nNext paragraph.")).toBe("Use <!-- to open a comment. Next paragraph.");
     });
 
     it("drops HTML tags, and script and style elements with their contents", () => {
