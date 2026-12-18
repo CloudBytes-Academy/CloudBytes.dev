@@ -18,17 +18,21 @@ keywords:
 author: "Rehan Haider"
 authorSlug: "rehan-haider"
 ---
-I've spoken about how [Pelican documentation is incoherent]({filename}99999998-fixing-pelican-sitemap-error-on-google-search-console.md). One of the key features that Pelican keeps hinting towards but never explains in detail is how to customise the Markdown output. 
 
-Pelican uses [Pygments](https://pygments.org/) as its code syntax highlighter, something that they mention several times. And Pelican uses [Python-Markdown](https://python-markdown.github.io/) to convert the Markdown to HTML, again something that is not explicitly mentioned just hinted at. 
+I've spoken about how [Pelican documentation is incoherent]({filename}99999998-fixing-pelican-sitemap-error-on-google-search-console.md).
+One of the key features that Pelican keeps hinting towards but never explains in detail is how to customise the Markdown output.
 
-**So how do you customise Markdown output?**
-By using the official [Table of Content](https://python-markdown.github.io/extensions/toc/) extension from Python-Markdown. A key feature, not even hinted at in the Pelican Documentation. 
+Pelican uses [Pygments](https://pygments.org/) as its code syntax highlighter, something that they mention several times. And Pelican uses
+[Python-Markdown](https://python-markdown.github.io/) to convert the Markdown to HTML, again something that is not explicitly mentioned just
+hinted at.
 
+**So how do you customise Markdown output?** By using the official [Table of Content](https://python-markdown.github.io/extensions/toc/)
+extension from Python-Markdown. A key feature, not even hinted at in the Pelican Documentation.
 
 ## How to add a TOC to Pelican?
 
-Pelican uses `MARKDOWN` dictionary to store the configuration you want to use for `Python-Markdown`. To add a TOC, append this snippet in your `pelicanconf.py` 
+Pelican uses `MARKDOWN` dictionary to store the configuration you want to use for `Python-Markdown`. To add a TOC, append this snippet in
+your `pelicanconf.py`
 
 ```python
 MARKDOWN = {
@@ -44,7 +48,7 @@ MARKDOWN = {
 }
 ```
 
-After that, you just need to add the shortcode `[TOC]` in  your markdown file where you want to inser the TOC. 
+After that, you just need to add the shortcode `[TOC]` in your markdown file where you want to inser the TOC.
 
 This will do two things
 
@@ -53,8 +57,9 @@ This will do two things
 
 ## How is the Table of Content built?
 
-After adding `[TOC]` in your markdown document, it is replaced by the nested list of headers in you documents, e.g., 
+After adding `[TOC]` in your markdown document, it is replaced by the nested list of headers in you documents, e.g.,
 
+<!-- prettier-ignore -->
 ```md
 [TOC]
 
@@ -64,8 +69,9 @@ Content under main header
 Content under secondary header
 ```
 
-will be replaced by 
+will be replaced by
 
+<!-- prettier-ignore -->
 ```html
 <div class="toc"><span class="toctitle">Table of Contents</span><ul>
 <li><a href="#1-main-header">1 Main header</a><ul>
@@ -81,6 +87,8 @@ will be replaced by
 ```
 
 You can use a bit of CSS to format your TOC by adding the below to your CSS stylesheets
+
+<!-- prettier-ignore -->
 ```css
 .toc {
     border-radius: 0.5em;
@@ -124,4 +132,5 @@ You can use a bit of CSS to format your TOC by adding the below to your CSS styl
     color: #b2becd;
 }
 ```
+
 This is how you add a table of contents to a markdown document in Pelican.

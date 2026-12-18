@@ -19,44 +19,54 @@ keywords:
 author: "Rehan Haider"
 authorSlug: "rehan-haider"
 ---
-!!! warning "UPDATE 29 March 2022: **As of this update, the instructions in this article may not work on AWS Lambda. Please refer to [this discussion on GitHub](https://github.com/CloudBytesDotDev/CloudBytes.dev/discussions/103) for more details and alternative options.**"
 
-I earlier wrote about how to [run Chrome AWS Lambda using Python and Selenium webdriver]({filename}99999982-run-selenium-in-aws-lambda.md), but running Chrome with extensions is a different ball game. So let's unpack the problem first, and then we'll get to the solution. 
+!!! warning "UPDATE 29 March 2022: **As of this update, the instructions in this article may not work on AWS Lambda. Please refer to
+[this discussion on GitHub](https://github.com/CloudBytesDotDev/CloudBytes.dev/discussions/103) for more details and alternative options.**"
 
-Chrome, when started in headless mode will start without browser UI, it is just a webpage viewport sans anything else. 
+I earlier wrote about how to [run Chrome AWS Lambda using Python and Selenium webdriver]({filename}99999982-run-selenium-in-aws-lambda.md),
+but running Chrome with extensions is a different ball game. So let's unpack the problem first, and then we'll get to the solution.
+
+Chrome, when started in headless mode will start without browser UI, it is just a webpage viewport sans anything else.
 
 ![chrome-comparison](/images/99999962-chrome-comparison.png)
 
 > You can take a screenshot by running the command `google-chrome --headless --disable-gpu --screenshot https://cloudbytes.dev`
 
-
 ## Why your Chrome extensions are not working using Selenium in headless mode?
 
-As demonstrated above, because your Chrome is running in headless mode, it will not have any UI and thus no extensions are loaded. This is not a bug, it is a feature as explained here on [chromium website](https://bugs.chromium.org/p/chromium/issues/detail?id=706008).
+As demonstrated above, because your Chrome is running in headless mode, it will not have any UI and thus no extensions are loaded. This is
+not a bug, it is a feature as explained here on [chromium website](https://bugs.chromium.org/p/chromium/issues/detail?id=706008).
 
-So to be able to load extensions, you need to run Chrome in non-headless mode. Which is problematic considering AWS Lambda doesn't have a display so you cannot really run Chrome GUI. 
+So to be able to load extensions, you need to run Chrome in non-headless mode. Which is problematic considering AWS Lambda doesn't have a
+display so you cannot really run Chrome GUI.
 
 **Or can you?**\
 Yes you can, of course you can, I'll show you how.
 
-
 ## How to run Chrome with extensions in AWS Lambda
 
-For this example, a reader asked to try to run [GoFullPage](https://chrome.google.com/webstore/detail/gofullpage-full-page-scre/fdpohaocaechififmbbbbbknoalclacl?hl=en) extension in AWS Lambda. This extension relies on user-interaction thus presents a complex problem.
+For this example, a reader asked to try to run
+[GoFullPage](https://chrome.google.com/webstore/detail/gofullpage-full-page-scre/fdpohaocaechififmbbbbbknoalclacl?hl=en) extension in AWS
+Lambda. This extension relies on user-interaction thus presents a complex problem.
 
 Let's try and break this problem down.
 
 1. Extensions do not work in Chrome headless mode, thus you need to run Chrome in non-headless mode, i.e. with a display
-2. AWS Lambda doesn't have a display, so you need a virtual display to run Chrome GUI. We will use `Xvfb` with `pyvirtualdisplay` wrapper to do this
-3. The extension relies on user-interaction, but, Selenium cannot be used for these interactions since it restricts user interaction to DOM elements and doesn't allow sending hotkeys to browser. Thus we will need to create a virtual keyboard to send keys to browser. In this case I chose to use `pyautogui`
-4. PyAutoGUI is a Python wrapper around the `Xlib` library and relies on several linux packages that are NOT AVAILABLE on AWS Lambda's default image that uses Amazon Linux 2 (derivative of CentOS) . So we need to use Debian based image on AWS Lambda to run this example. I chose to use Python Buster image.
+2. AWS Lambda doesn't have a display, so you need a virtual display to run Chrome GUI. We will use `Xvfb` with `pyvirtualdisplay` wrapper to
+   do this
+3. The extension relies on user-interaction, but, Selenium cannot be used for these interactions since it restricts user interaction to DOM
+   elements and doesn't allow sending hotkeys to browser. Thus we will need to create a virtual keyboard to send keys to browser. In this
+   case I chose to use `pyautogui`
+4. PyAutoGUI is a Python wrapper around the `Xlib` library and relies on several linux packages that are NOT AVAILABLE on AWS Lambda's
+   default image that uses Amazon Linux 2 (derivative of CentOS) . So we need to use Debian based image on AWS Lambda to run this example. I
+   chose to use Python Buster image.
 
 Now with that out of the way, let's get started.
 
 ## Setting up the development environment
 
-**Step 1**: You need [VSCode](https://code.visualstudio.com/download), [Docker Desktop](https://www.docker.com/products/docker-desktop), and WSL2 as the development environment. You can find instructions on how to setup WSL2 [here]({filename}99999965-install-wsl2.md)
-
+**Step 1**: You need [VSCode](https://code.visualstudio.com/download), [Docker Desktop](https://www.docker.com/products/docker-desktop), and
+WSL2 as the development environment. You can find instructions on how to setup WSL2 [here]({filename}99999965-install-wsl2.md)
 
 **Step 2**: Start the VScode editor
 
@@ -76,7 +86,6 @@ Now with that out of the way, let's get started.
 
 ![create-devcontainer](/images/99999962-create-devcontainer.gif)
 
-
 Next, install the following:
 
 **Step 4**: [Install AWS CLI]({filename}99999984-deploy-serverless-apps-with-aws-sam.md#install-aws-cli)
@@ -88,7 +97,9 @@ And finally, configure AWS CLI as per below
 **Step 6**: [Configure AWS & AWS CLI]({filename}99999984-deploy-serverless-apps-with-aws-sam.md#configuring-aws--aws-cli)
 
 ## Running Chrome Extensions using Selenium in AWS Lambda
-Unlike a [previous guide]({filename}99999983-run-lambda-on-container-sam.md#create-a-new-app) we'll use a manual SAM templates to create a new Lambda app. 
+
+Unlike a [previous guide]({filename}99999983-run-lambda-on-container-sam.md#create-a-new-app) we'll use a manual SAM templates to create a
+new Lambda app.
 
 Your folder structure should look like below
 
@@ -108,11 +119,15 @@ Your folder structure should look like below
 ├── samconfig.toml
 └── template.yaml
 ```
+
 ### a) \_\_init\_\_.py
+
 Both the `__init__.py` files should be empty
 
 ### b) events/event.json
+
 We will use a basic event structure that will trigger our lambda. The contents should be
+
 ```json
 {
     "body": "{\"message\": \"hello world\"}",
@@ -180,6 +195,7 @@ We will use a basic event structure that will trigger our lambda. The contents s
 
 ### c) template.yaml
 
+<!-- prettier-ignore -->
 ```yaml
 AWSTemplateFormatVersion: "2010-09-09"
 Transform: AWS::Serverless-2016-10-31
@@ -216,6 +232,7 @@ Outputs:
 ```
 
 ### d) src/Dockerfile
+
 Our Dockerfile needs to do the following
 
 1. Start from the python:buster image
@@ -229,7 +246,7 @@ Our Dockerfile needs to do the following
 9. Install Xvfb and dependencies
 10. Configure Lambda Runtime API to execute the Lambda function
 
-
+<!-- prettier-ignore -->
 ```Dockerfile
 # Define function directory
 ARG FUNCTION_DIR="/function"
@@ -281,7 +298,8 @@ CMD [ "app.handler" ]
 
 ### e) src/GoFullPage.crx
 
-[Go Full Page](https://chrome.google.com/webstore/detail/gofullpage-full-page-scre/fdpohaocaechififmbbbbbknoalclacl?hl=en) is the chrome extension that we will use in this demo. 
+[Go Full Page](https://chrome.google.com/webstore/detail/gofullpage-full-page-scre/fdpohaocaechififmbbbbbknoalclacl?hl=en) is the chrome
+extension that we will use in this demo.
 
 There are many ways to download Chrome extensions, in this case I recommend running the below command
 
@@ -336,7 +354,7 @@ mv /opt/chrome/stable/chrome-linux/* /opt/chrome/stable/
 rm -rf /opt/chrome/stable/chrome-linux /opt/chrome/stable/chrome-linux.zip
 ```
 
-Make this file executable by running 
+Make this file executable by running
 
 ```bash
 chmod +x src/install_chromium.sh
@@ -344,15 +362,15 @@ chmod +x src/install_chromium.sh
 
 ### h) src/install_driver.sh
 
-Now we install a compatible chrome driver. The below script 
+Now we install a compatible chrome driver. The below script
 
-1. Gets the version of Chrome installed, 
-2. Then gets the latest version of the chromedriver available, 
+1. Gets the version of Chrome installed,
+2. Then gets the latest version of the chromedriver available,
 3. Compares if the versions are the same
 4. Downloads the latest chromedriver if the version match
 5. If not, it will exit with an error
 
-If you have used the `install_chrome.sh` script to install Chrome, the versions should match. 
+If you have used the `install_chrome.sh` script to install Chrome, the versions should match.
 
 ```bash
 echo "Getting Chrome version..."
@@ -420,7 +438,8 @@ chmod +x src/install_driver.sh
 
 ### i) src/app.py
 
-The app.py file needs model the following user behavior 
+The app.py file needs model the following user behavior
+
 1. Open the browser with the extension installed
 2. Open `www.example.com`
 3. Close extension welcome page
@@ -432,8 +451,9 @@ The app.py file needs model the following user behavior
 
 ![user-behaviour](/images/99999962-user-behaviour.gif)
 
-We achive this by the following code. 
+We achive this by the following code.
 
+<!-- prettier-ignore -->
 ```python
 # src/app.py
 import time
@@ -523,10 +543,10 @@ def handler(event=None, context=None):
 
 ```
 
-Make sure you replace the `BUCKET_NAME` in the code with your bucket name. 
-
+Make sure you replace the `BUCKET_NAME` in the code with your bucket name.
 
 ### j) src/requirements.txt
+
 This will contain the python dependencies required for the Lambda function
 
 ```text
@@ -561,14 +581,13 @@ This will run the Lambda function locally and display the following output
 
 ![sam-invoke-output](/images/99999962-sam-invoke-output.png)
 
-
 ### Check the results
+
 Go to your AWS console and navigate to the S3 bucket that you chose in the step (i) above.
 
-You should see the screenshot(s) that you uploaded to S3 for each test execution. 
+You should see the screenshot(s) that you uploaded to S3 for each test execution.
 
 ![aws-s3-screenshots](/images/99999962-aws-s3-screenshots.png)
-
 
 ## Deploying to AWS Lambda
 
@@ -580,6 +599,7 @@ sam deploy --guided
 
 This will launch a guided deployment process, you can use the following:
 
+<!-- prettier-ignore -->
 ```text
 Configuring SAM deploy
 ======================
@@ -603,7 +623,8 @@ Configuring SAM deploy
         SAM configuration environment [default]: 
 ```
 
-Now you can run the Lambda app from the AWS console. Alternatively, you can also run the Lambda function by calling the API we created by using the following command
+Now you can run the Lambda app from the AWS console. Alternatively, you can also run the Lambda function by calling the API we created by
+using the following command
 
 ```bash
 curl https://<api-id>.execute-api.us-east-1.amazonaws.com/Prod/selenium/
@@ -612,7 +633,6 @@ curl https://<api-id>.execute-api.us-east-1.amazonaws.com/Prod/selenium/
 You can get the API ID from deployment output of `sam deploy` as shown below:
 
 ![lambda-api-url](/images/99999962-lambda-api-url.png)
-
 
 ## Final Code
 

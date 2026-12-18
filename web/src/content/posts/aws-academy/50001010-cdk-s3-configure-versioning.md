@@ -17,15 +17,17 @@ authorSlug: "rehan-haider"
 series: "AWS CDK"
 seriesIndex: 1010
 ---
-AWS S3 versioning is the ability to [keep multiple versions of an object](https://docs.aws.amazon.com/AmazonS3/latest/userguide/Versioning.html) in one bucket. 
+
+AWS S3 versioning is the ability to
+[keep multiple versions of an object](https://docs.aws.amazon.com/AmazonS3/latest/userguide/Versioning.html) in one bucket.
 
 By default, versioning is disabled, however, if you enable it you cannot disable it. You can only suspend it.
-
 
 ## Configure S3 versioning using CDK
 
 You can enable versioning on the S3 bucket by setting the `versioned` property of the `Bucket` construct to `True`.
 
+<!-- prettier-ignore -->
 ```python
 # filename: cdk_app/s3_stack.py
 
@@ -105,7 +107,7 @@ class S3Stack(Stack):
 
 ![S3 versioning suspended](/images/50001010-02-s3-versioning-suspended.png)
 
-
 ## Conclusion
 
-Currently CDK doesn't support configuring MFADelete for S3 buckets. There is a [feature request](https://github.com/aws/aws-cdk/issues/5247) for it, however, most methods are workarounds.
+Currently CDK doesn't support configuring MFADelete for S3 buckets. There is a [feature request](https://github.com/aws/aws-cdk/issues/5247)
+for it, however, most methods are workarounds.

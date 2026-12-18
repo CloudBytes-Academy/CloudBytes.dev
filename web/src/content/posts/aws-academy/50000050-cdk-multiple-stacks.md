@@ -21,14 +21,18 @@ authorSlug: "rehan-haider"
 series: "AWS CDK"
 seriesIndex: 50
 ---
-In AWS CDK (Cloud Development Kit), a stack is a deployable unit that represents a collection of AWS resources. Sometimes, there's a need to manage multiple stacks either for logical separation, different environments, or to manage AWS resource limits. 
+
+In AWS CDK (Cloud Development Kit), a stack is a deployable unit that represents a collection of AWS resources. Sometimes, there's a need to
+manage multiple stacks either for logical separation, different environments, or to manage AWS resource limits.
 
 In this post, we will create multiple stacks in the app and deploy them.
 
 ## Why create multiple stacks?
 
-1. **Logical Separation**: You might want to separate resources logically, like networking resources in one stack and database resources in another.
-2. **Resource Limits**: AWS CloudFormation has a limit on the number of resources per stack; dividing resources among multiple stacks can be a solution.
+1. **Logical Separation**: You might want to separate resources logically, like networking resources in one stack and database resources in
+   another.
+2. **Resource Limits**: AWS CloudFormation has a limit on the number of resources per stack; dividing resources among multiple stacks can be
+   a solution.
 3. **Environment Management**: Manage different environments like development, staging, and production with distinct stacks
 4. **Maintainability**: It's easier to maintain multiple stacks than a single stack with a large number of resources.
 
@@ -65,11 +69,11 @@ class FirstStack(Stack):
 
 This is the same code that we used in the [previous post]({filename}50000030-cdk-update-app.md) to create a bucket with a destroy policy.
 
-
 ### 2. Create the second stack
 
 Create a new file called `second_stack.py` under the `cdk_app` folder and modify the code as follows:
 
+<!-- prettier-ignore -->
 ```python
 from aws_cdk import (
     Stack,
@@ -95,7 +99,8 @@ This simple stack creates a Lambda function that prints "Hello World" to the con
 
 ### 3. Modify the app.py file
 
-The original `app.py` only has the default single stack that was created when we initialized the project. This stack no longer exists, so we need to modify the `app.py` file to include the two new stacks.
+The original `app.py` only has the default single stack that was created when we initialized the project. This stack no longer exists, so we
+need to modify the `app.py` file to include the two new stacks.
 
 We first import the two new stacks:
 
@@ -148,8 +153,8 @@ To get the list of stacks that are available in the app, run the following comma
 ```bash
 cdk ls
 ```
-![cdk ls output](/images/50000050-01-cdk-ls-output.png)
 
+![cdk ls output](/images/50000050-01-cdk-ls-output.png)
 
 While deploying, we can either deploy only one stack, or all stacks together. To deploy a single stack, we have to specify the stack name:
 

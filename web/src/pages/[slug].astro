@@ -35,12 +35,7 @@ const jsonLd = [
 ];
 ---
 
-<Layout
-    title={`${page.data.title} · ${SITE_TITLE}`}
-    description={page.data.description}
-    keywords={page.data.keywords}
-    jsonLd={jsonLd}
->
+<Layout title={`${page.data.title} · ${SITE_TITLE}`} description={page.data.description} keywords={page.data.keywords} jsonLd={jsonLd}>
     <article class="content-article">
         <h1 class="article-title" data-speakable>{page.data.title}</h1>
         <p class="sr-only" data-speakable>{page.data.description}</p>

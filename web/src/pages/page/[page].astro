@@ -50,14 +50,11 @@ const jsonLd = [
     subheading={`Page ${pageNumber} of latest posts.`}
     jsonLd={jsonLd}
 >
-    {items.map((post) => (
-        <ArticleCard
-            href={getPostHref(post)}
-            title={post.data.title}
-            description={post.data.description}
-            tags={post.data.tags}
-        />
-    ))}
+    {
+        items.map((post) => (
+            <ArticleCard href={getPostHref(post)} title={post.data.title} description={post.data.description} tags={post.data.tags} />
+        ))
+    }
 
     <div slot="pagination">
         <Pagination basePath="/page" firstPagePath="/" currentPage={pageNumber} totalPages={totalPages} />

@@ -19,13 +19,15 @@ authorSlug: "rehan-haider"
 series: "AWS CDK"
 seriesIndex: 1060
 ---
-Apart from [using EventBridge to gather events from S3 buckets and send them to a target]({filename}50001050-cdk-s3-eventbridge-notifications.md), you can also configure notifications on the S3 bucket itself. This is done using the `add_event_notification` method of the `Bucket` construct.
 
+Apart from
+[using EventBridge to gather events from S3 buckets and send them to a target]({filename}50001050-cdk-s3-eventbridge-notifications.md), you
+can also configure notifications on the S3 bucket itself. This is done using the `add_event_notification` method of the `Bucket` construct.
 
 ## Configure S3 bucket notifications
 
-Bucket notifications can be configured using the `add_event_notification` method of the `Bucket` construct. This method takes two parameters:
-
+Bucket notifications can be configured using the `add_event_notification` method of the `Bucket` construct. This method takes two
+parameters:
 
 ### Import the required modules
 
@@ -47,7 +49,7 @@ from constructs import Construct
 
 ### Initialise the stack and create the S3 bucket
 
-We will initialise the stack and create the S3 bucket as we did in the previous examples. 
+We will initialise the stack and create the S3 bucket as we did in the previous examples.
 
 ```python
 class S3Stack(Stack):
@@ -66,7 +68,8 @@ class S3Stack(Stack):
 
 ### Create the Lambda function
 
-We will create a simple Lambda function that will be triggered when an object is created in the S3 bucket. The Lambda function will simply print `File Uploaded` message to console.
+We will create a simple Lambda function that will be triggered when an object is created in the S3 bucket. The Lambda function will simply
+print `File Uploaded` message to console.
 
 ```python
         # 👇🏽 Create a lambda function
@@ -81,11 +84,15 @@ We will create a simple Lambda function that will be triggered when an object is
 
 ### Create the S3 bucket notification
 
-We use the `add_event_notification` method of the `Bucket` construct to create the notification. This method takes two arguments, followed by any number of optional filters:
+We use the `add_event_notification` method of the `Bucket` construct to create the notification. This method takes two arguments, followed
+by any number of optional filters:
 
-1. `event`: The type of event that will trigger the notification. We will use `s3.EventType.OBJECT_CREATED` to trigger the notification when an object is created in the bucket.
+1. `event`: The type of event that will trigger the notification. We will use `s3.EventType.OBJECT_CREATED` to trigger the notification when
+   an object is created in the bucket.
 2. `dest`: The destination of the notification. We will use the Lambda function we created earlier as the destination.
-3. `*filters`: Zero or more `s3.NotificationKeyFilter` objects, passed as extra positional arguments. Each filter specifies the `prefix` and/or `suffix` of the object key that will trigger the notification. E.g. if all objects are being stored in a folder named `images` we can pass `s3.NotificationKeyFilter(prefix="images/")` to trigger the notification.
+3. `*filters`: Zero or more `s3.NotificationKeyFilter` objects, passed as extra positional arguments. Each filter specifies the `prefix`
+   and/or `suffix` of the object key that will trigger the notification. E.g. if all objects are being stored in a folder named `images` we
+   can pass `s3.NotificationKeyFilter(prefix="images/")` to trigger the notification.
 
 ```python
         # 👇🏽 Create the S3 bucket notification
@@ -98,7 +105,6 @@ We use the `add_event_notification` method of the `Bucket` construct to create t
 ### Deploy the stack
 
 After the above changes, the full code will look like this:
-
 
 ```python
 # filename: cdk_app/s3_stack.py
@@ -162,7 +168,8 @@ app.synth()
 
 ## Configuring filters in event notifications
 
-Let's say we wanted to configure a filter wheere if a new object is created in `uploads/` folder in S3 bucket and is a `.png` file, it triggers the notification. We can do this by adding a `prefix` and `suffix` to the notification.
+Let's say we wanted to configure a filter wheere if a new object is created in `uploads/` folder in S3 bucket and is a `.png` file, it
+triggers the notification. We can do this by adding a `prefix` and `suffix` to the notification.
 
 ```python
         # 👇🏽 Create the S3 bucket notification
@@ -176,6 +183,10 @@ Let's say we wanted to configure a filter wheere if a new object is created in `
 
 ## EventBridge vs S3 bucket notifications
 
-While both are acceptable ways to configure notifications for S3 buckets, I personally prefer using EventBridge as it provides more flexibility.
+While both are acceptable ways to configure notifications for S3 buckets, I personally prefer using EventBridge as it provides more
+flexibility.
 
-Also, you would notice in the AWS console that the bucket notification is configured by an extra Lambda function in your stack. CDK sets up bucket notifications through a custom resource (`Custom::S3BucketNotifications`) backed by a Lambda function called `BucketNotificationsHandler`. This is a design choice rather than a missing feature: using a custom resource lets CDK configure notifications on buckets it imports as well as on buckets it creates.
+Also, you would notice in the AWS console that the bucket notification is configured by an extra Lambda function in your stack. CDK sets up
+bucket notifications through a custom resource (`Custom::S3BucketNotifications`) backed by a Lambda function called
+`BucketNotificationsHandler`. This is a design choice rather than a missing feature: using a custom resource lets CDK configure
+notifications on buckets it imports as well as on buckets it creates.

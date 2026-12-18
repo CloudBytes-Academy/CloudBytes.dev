@@ -2,13 +2,7 @@
 import Layout from "../../layouts/Layout.astro";
 import Breadcrumbs from "../../components/Breadcrumbs.astro";
 import { SITE_TITLE, SITE_URL } from "../../consts";
-import {
-    adaptBreadcrumbs,
-    buildBreadcrumbList,
-    buildDefinedTermSet,
-    buildGraph,
-    buildWebPage,
-} from "../../lib/seo";
+import { adaptBreadcrumbs, buildBreadcrumbList, buildDefinedTermSet, buildGraph, buildWebPage } from "../../lib/seo";
 import { buildBreadcrumbs } from "../../utils/breadcrumbs";
 import { GLOSSARY_TERMS } from "../../lib/glossary/manifest";
 
@@ -50,11 +44,7 @@ const jsonLd = [
 ];
 ---
 
-<Layout
-    title={`Glossary · ${SITE_TITLE}`}
-    description={description}
-    jsonLd={jsonLd}
->
+<Layout title={`Glossary · ${SITE_TITLE}`} description={description} jsonLd={jsonLd}>
     <article class="content-article">
         <Breadcrumbs items={breadcrumbs} class="mb-4" />
         <h1 class="article-title" data-speakable>Glossary</h1>
@@ -62,38 +52,47 @@ const jsonLd = [
             {description}
         </p>
 
-        {Array.from(byCategory.entries()).map(([category, terms]) => (
-            <section class="mt-10">
-                <h2 class="text-2xl font-semibold text-base-content">{category}</h2>
-                <dl class="mt-4 space-y-6">
-                    {terms.map((term) => (
-                        <div class="border-l-2 border-base-300 pl-4">
-                            <dt class="flex items-baseline gap-2">
-                                <span id={term.slug} class="text-lg font-semibold text-base-content">{term.term}</span>
-                                <a class="text-xs font-mono text-base-content/40 hover:text-primary" href={`#${term.slug}`} aria-label={`Anchor for ${term.term}`}>
-                                    #{term.slug}
-                                </a>
-                            </dt>
-                            <dd class="mt-2 text-base-content/80 leading-relaxed">
-                                {term.definition}
-                            </dd>
-                            {term.sameAs && term.sameAs.length > 0 && (
-                                <dd class="mt-2 text-xs text-base-content/60">
-                                    Reference: {term.sameAs.map((url, idx) => {
-                                        const host = new URL(url).hostname.replace(/^www\./, "");
-                                        return (
-                                            <span>
-                                                {idx > 0 ? ", " : ""}
-                                                <a class="link link-hover" href={url} target="_blank" rel="noopener">{host}</a>
-                                            </span>
-                                        );
-                                    })}
-                                </dd>
-                            )}
-                        </div>
-                    ))}
-                </dl>
-            </section>
-        ))}
+        {
+            Array.from(byCategory.entries()).map(([category, terms]) => (
+                <section class="mt-10">
+                    <h2 class="text-2xl font-semibold text-base-content">{category}</h2>
+                    <dl class="mt-4 space-y-6">
+                        {terms.map((term) => (
+                            <div class="border-l-2 border-base-300 pl-4">
+                                <dt class="flex items-baseline gap-2">
+                                    <span id={term.slug} class="text-lg font-semibold text-base-content">
+                                        {term.term}
+                                    </span>
+                                    <a
+                                        class="text-xs font-mono text-base-content/40 hover:text-primary"
+                                        href={`#${term.slug}`}
+                                        aria-label={`Anchor for ${term.term}`}
+                                    >
+                                        #{term.slug}
+                                    </a>
+                                </dt>
+                                <dd class="mt-2 text-base-content/80 leading-relaxed">{term.definition}</dd>
+                                {term.sameAs && term.sameAs.length > 0 && (
+                                    <dd class="mt-2 text-xs text-base-content/60">
+                                        Reference:{" "}
+                                        {term.sameAs.map((url, idx) => {
+                                            const host = new URL(url).hostname.replace(/^www\./, "");
+                                            return (
+                                                <span>
+                                                    {idx > 0 ? ", " : ""}
+                                                    <a class="link link-hover" href={url} target="_blank" rel="noopener">
+                                                        {host}
+                                                    </a>
+                                                </span>
+                                            );
+                                        })}
+                                    </dd>
+                                )}
+                            </div>
+                        ))}
+                    </dl>
+                </section>
+            ))
+        }
     </article>
 </Layout>

@@ -1,6 +1,8 @@
 ---
 title: "How to Install and Run WordPress on an EC2 Instance"
-description: "A detailed guide on how to configure, install, and run WordPress on an EC2 instance. This guide will cover installation of NGINX, PHP, MariaDB, and WordPress (LEMP stack) on Amazon Linux 2023"
+description:
+    "A detailed guide on how to configure, install, and run WordPress on an EC2 instance. This guide will cover installation of NGINX, PHP,
+    MariaDB, and WordPress (LEMP stack) on Amazon Linux 2023"
 pubDate: "2022-08-12"
 updatedDate: "2026-12-18"
 category: "AWS Academy"
@@ -21,9 +23,12 @@ keywords:
 author: "Rehan Haider"
 authorSlug: "rehan-haider"
 ---
-There are few technologies that divides the Web Developers as sharply as [WordPress](https://wordpress.org/). Launched in 2003, WordPress is a content management system (CMS) for creating and managing web sites that is **estimated to power more than 42% of websites** in the world.
 
-It is loved by users because of it's Free and Open Source (FOSS) nature but hated by developers due to it's clunky and bloated codebase under the hood. 
+There are few technologies that divides the Web Developers as sharply as [WordPress](https://wordpress.org/). Launched in 2003, WordPress is
+a content management system (CMS) for creating and managing web sites that is **estimated to power more than 42% of websites** in the world.
+
+It is loved by users because of it's Free and Open Source (FOSS) nature but hated by developers due to it's clunky and bloated codebase
+under the hood.
 
 Nevertheless, WordPress is going nowhere hence in this guide we will cover how to install, configure, and run WordPress on an EC2 instance.
 
@@ -32,26 +37,25 @@ Nevertheless, WordPress is going nowhere hence in this guide we will cover how t
 We will do the following steps to install WordPress on an EC2 instance:
 
 - [How to install WordPress on an EC2 instance?](#how-to-install-wordpress-on-an-ec2-instance)
-  - [Create an EC2 instance](#create-an-ec2-instance)
-  - [Install NGINX](#install-nginx)
-  - [Install PHP](#install-php)
-  - [Configure NGINX to serve PHP](#configure-nginx-to-serve-php)
-  - [Install MySQL/MariaDB](#install-mysqlmariadb)
-  - [Configure \& Secure MySQL/MariaDB](#configure--secure-mysqlmariadb)
-  - [Create the database](#create-the-database)
-  - [Install WordPress](#install-wordpress)
-  - [Configure WordPress](#configure-wordpress)
-  - [Start WordPress](#start-wordpress)
+    - [Create an EC2 instance](#create-an-ec2-instance)
+    - [Install NGINX](#install-nginx)
+    - [Install PHP](#install-php)
+    - [Configure NGINX to serve PHP](#configure-nginx-to-serve-php)
+    - [Install MySQL/MariaDB](#install-mysqlmariadb)
+    - [Configure \& Secure MySQL/MariaDB](#configure--secure-mysqlmariadb)
+    - [Create the database](#create-the-database)
+    - [Install WordPress](#install-wordpress)
+    - [Configure WordPress](#configure-wordpress)
+    - [Start WordPress](#start-wordpress)
 
 ### Create an EC2 instance
 
-We will use the instructions in this [previous guide]({filename}/aws/18750200-create-ec2-instance-using-cli.md) to create an EC2 instance using AWS CLI.
+We will use the instructions in this [previous guide]({filename}/aws/18750200-create-ec2-instance-using-cli.md) to create an EC2 instance
+using AWS CLI.
 
 If you wish to use AWS Management Console instead, follow the steps in [this guide]({filename}/aws/18750100-create-ec2-instance-console.md).
 
-
 We will use the latest `Amazon Linux 2023` AMI and a `t3.micro` instance for this tutorial.
-
 
 a) Run the below script to create an EC2 instance:
 
@@ -153,6 +157,7 @@ d) Login to the EC2 instance:
 ```bash
 ssh -i my-key-pair.pem ec2-user@$INSTANCE_IP
 ```
+
 Type `yes` to accept the host key fingerprint and login to the server.
 
 You should see the welcome message similar to below:
@@ -170,14 +175,14 @@ You should see the welcome message similar to below:
        _/m/'
 ```
 
-
 e) Update the packages by running the following command:
 
 ```bash
 sudo dnf update -y
 ```
 
-Amazon Linux 2023 uses `dnf` as its package manager. NGINX, PHP, and MariaDB are all installed directly from its standard repositories with `dnf`.
+Amazon Linux 2023 uses `dnf` as its package manager. NGINX, PHP, and MariaDB are all installed directly from its standard repositories with
+`dnf`.
 
 ### Install NGINX
 
@@ -199,7 +204,8 @@ c) Start NGINX:
 sudo systemctl start nginx
 ```
 
-Now if you open the IP address of the instance in your browser, you should see the NGINX welcome page with the heading **Welcome to nginx!** and the message "If you see this page, nginx is successfully installed and working."
+Now if you open the IP address of the instance in your browser, you should see the NGINX welcome page with the heading **Welcome to nginx!**
+and the message "If you see this page, nginx is successfully installed and working."
 
 d) Configure NGINX to start on boot:
 
@@ -217,7 +223,8 @@ a) Check the versions of PHP available in the repository:
 sudo dnf list --available 'php8*-fpm'
 ```
 
-Pick a version that is still supported on the [PHP supported versions](https://www.php.net/supported-versions.php) page. We will use PHP 8.4, which gets security fixes until 31 December 2028.
+Pick a version that is still supported on the [PHP supported versions](https://www.php.net/supported-versions.php) page. We will use PHP
+8.4, which gets security fixes until 31 December 2028.
 
 b) Install PHP along with the extensions WordPress needs:
 
@@ -245,7 +252,8 @@ sudo systemctl enable php-fpm
 
 ### Configure NGINX to serve PHP
 
-The `php8.4-fpm` package adds the NGINX configuration that passes `.php` files to PHP-FPM (`/etc/nginx/conf.d/php-fpm.conf` and `/etc/nginx/default.d/php.conf`), so NGINX only needs a restart to pick it up.
+The `php8.4-fpm` package adds the NGINX configuration that passes `.php` files to PHP-FPM (`/etc/nginx/conf.d/php-fpm.conf` and
+`/etc/nginx/default.d/php.conf`), so NGINX only needs a restart to pick it up.
 
 By default NGINX is configured to use `/usr/share/nginx/html` as the web root with the directory owned by `root` user.
 
@@ -274,6 +282,7 @@ c) Change the ownership of the web root to the `ec2-user` user and the `nginx` g
 ```bash
 sudo chown -R ec2-user:nginx /usr/share/nginx/html
 ```
+
 d) Logout and login again to pick up the group and new permissions:
 
 ```bash
@@ -292,8 +301,8 @@ f) Create a new file called `phpinfo.php` in the web root that calls `phpinfo()`
 echo "<?php phpinfo(); ?>" > /usr/share/nginx/html/phpinfo.php
 ```
 
-g) Now open the `<ip-address>/phpinfo.php` in your browser. You should see the PHP information page, with `PHP Version 8.4` followed by the patch version at the top.
-
+g) Now open the `<ip-address>/phpinfo.php` in your browser. You should see the PHP information page, with `PHP Version 8.4` followed by the
+patch version at the top.
 
 h) Delete the `phpinfo.php` file. It contains sensitive information about your system that you should not share.
 
@@ -311,7 +320,8 @@ a) Check the versions of MariaDB available in the repository:
 sudo dnf list --available 'mariadb*-server'
 ```
 
-Pick a version that is still supported on the [MariaDB release lifecycle](https://mariadb.org/about/#maintenance-policy). We will use MariaDB 11.4, a long-term support release that is supported until May 2029.
+Pick a version that is still supported on the [MariaDB release lifecycle](https://mariadb.org/about/#maintenance-policy). We will use
+MariaDB 11.4, a long-term support release that is supported until May 2029.
 
 b) Install the MariaDB server:
 
@@ -349,7 +359,8 @@ sudo mariadb-secure-installation
 
 b) When prompted for the current root password, press `Enter`. By default, there is no password set.
 
-c) Next, you will be prompted to `Switch to unix_socket authentication [Y/n]`. The root account already uses `unix_socket` authentication, which means only the Linux `root` user (i.e., `sudo`) can log in as the database `root` user. Type `n`.
+c) Next, you will be prompted to `Switch to unix_socket authentication [Y/n]`. The root account already uses `unix_socket` authentication,
+which means only the Linux `root` user (i.e., `sudo`) can log in as the database `root` user. Type `n`.
 
 d) Next, you will be prompted to `Change the root password? [Y/n]`. As root is already protected by `unix_socket`, type `n`.
 
@@ -379,7 +390,8 @@ b) Create a new database called `dbase`:
 CREATE DATABASE dbase;
 ```
 
-c) Create a user called `wpuser`. Replace `<wp-db-password>` with a strong password and note it down, you will need it to configure WordPress:
+c) Create a user called `wpuser`. Replace `<wp-db-password>` with a strong password and note it down, you will need it to configure
+WordPress:
 
 ```sql
 CREATE USER 'wpuser'@'localhost' IDENTIFIED BY '<wp-db-password>';
@@ -397,7 +409,8 @@ e) Confirm the user's privileges:
 SHOW GRANTS FOR 'wpuser'@'localhost';
 ```
 
-The output includes these two lines. `GRANT USAGE ON *.*` only allows `wpuser` to log in, and the second line gives it full access to `dbase` alone.
+The output includes these two lines. `GRANT USAGE ON *.*` only allows `wpuser` to log in, and the second line gives it full access to
+`dbase` alone.
 
 ```text
 GRANT USAGE ON *.* TO `wpuser`@`localhost` IDENTIFIED BY PASSWORD '<password-hash>'
@@ -461,6 +474,7 @@ c) Edit the `wp-config.php`
 ```bash
 nano wp-config.php
 ```
+
 Make sure you don't use `sudo` when editing the file.
 
 d) Make the following edits to the `wp-config.php` file:
@@ -471,7 +485,8 @@ d) Make the following edits to the `wp-config.php` file:
 
 Press `Ctrl+X` and `Y` followed by `Enter` to save and exit.
 
-e) WordPress writes to its own files when you upload media, install or update plugins and themes, and update WordPress itself. It does that as the user PHP-FPM runs as. Check which user that is:
+e) WordPress writes to its own files when you upload media, install or update plugins and themes, and update WordPress itself. It does that
+as the user PHP-FPM runs as. Check which user that is:
 
 ```bash
 grep -E '^(user|group) =' /etc/php-fpm.d/www.conf
@@ -486,7 +501,8 @@ group = apache
 
 The PHP-FPM package on Amazon Linux 2023 runs PHP as the `apache` user, even though we use NGINX and not the Apache web server.
 
-The files still belong to `ec2-user`, so WordPress can't write to them, and it would ask you for FTP credentials every time it needs to. To fix this we will make `apache` the owner of the web root.
+The files still belong to `ec2-user`, so WordPress can't write to them, and it would ask you for FTP credentials every time it needs to. To
+fix this we will make `apache` the owner of the web root.
 
 f) Change the ownership of the web root to the `apache` user and group:
 
@@ -494,7 +510,8 @@ f) Change the ownership of the web root to the `apache` user and group:
 sudo chown -R apache:apache /usr/share/nginx/html
 ```
 
-g) Set the permissions to `755` for directories and `644` for files. Only `apache` can write to them, while NGINX can still read them to serve images, CSS and JavaScript:
+g) Set the permissions to `755` for directories and `644` for files. Only `apache` can write to them, while NGINX can still read them to
+serve images, CSS and JavaScript:
 
 ```bash
 sudo find /usr/share/nginx/html -type d -exec chmod 755 {} +
@@ -507,15 +524,18 @@ h) `wp-config.php` holds the database password, so make it readable only by `apa
 sudo chmod 600 /usr/share/nginx/html/wp-config.php
 ```
 
-From now on `ec2-user` can't change the files in the web root directly. If you need to edit `wp-config.php` again, use `sudo nano /usr/share/nginx/html/wp-config.php`.
+From now on `ec2-user` can't change the files in the web root directly. If you need to edit `wp-config.php` again, use
+`sudo nano /usr/share/nginx/html/wp-config.php`.
 
 ### Start WordPress
 
-To start WordPress you will need to open the `<ip-address>/wp-admin/install.php` in your browser. WordPress first asks you to `Select a default language`. Keep `English (United States)` selected and click `Continue`. You should see the following:
+To start WordPress you will need to open the `<ip-address>/wp-admin/install.php` in your browser. WordPress first asks you to
+`Select a default language`. Keep `English (United States)` selected and click `Continue`. You should see the following:
 
 ![Start WordPress](/images/22575000-07-start-wordpress.png)
 
-a) On `Information Needed` tab, provide the requested information and click `Install WordPress`. This should complete the installation process. Now you should be able to access the `<ip-address>/wp-admin/` in your browser and login using the username and password you set.
+a) On `Information Needed` tab, provide the requested information and click `Install WordPress`. This should complete the installation
+process. Now you should be able to access the `<ip-address>/wp-admin/` in your browser and login using the username and password you set.
 
 b) Open the `<ip-address>` in your browser to see the newly created site.
 

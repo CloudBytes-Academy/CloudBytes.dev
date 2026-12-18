@@ -14,11 +14,13 @@ const Content = rendered?.Content;
         <h1 class="article-title">404</h1>
         <p class="text-lg text-base-content/75">That page doesn’t exist.</p>
 
-        {Content ? (
-            <div class="prose max-w-none">
-                <Content />
-            </div>
-        ) : null}
+        {
+            Content ? (
+                <div class="prose max-w-none">
+                    <Content />
+                </div>
+            ) : null
+        }
 
         <div class="mt-8 flex flex-wrap gap-3">
             <a class="btn btn-primary" href="/">Go home</a>
@@ -26,4 +28,3 @@ const Content = rendered?.Content;
         </div>
     </article>
 </Layout>
-

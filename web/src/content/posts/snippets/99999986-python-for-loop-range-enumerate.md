@@ -14,9 +14,12 @@ keywords:
 author: "Rehan Haider"
 authorSlug: "rehan-haider"
 ---
-Python for loops are different to the conventional programming languages in a key aspect, its syntax doesn't use an index or a counter. Instead, a `for` loop takes the items of a list (or any other iterable) one at a time, using Python's iterator protocol.
 
-But that is a feature not a bug, the '*Pythonic*' way to write for loop is to run it over a range or a list by item and not by using an index to refer to the next element like C or Java. E.g.
+Python for loops are different to the conventional programming languages in a key aspect, its syntax doesn't use an index or a counter.
+Instead, a `for` loop takes the items of a list (or any other iterable) one at a time, using Python's iterator protocol.
+
+But that is a feature not a bug, the '_Pythonic_' way to write for loop is to run it over a range or a list by item and not by using an
+index to refer to the next element like C or Java. E.g.
 
 ```python
 fruits = ['apple', 'orange', 'banana', 'tomato', 'cucumber']
@@ -26,6 +29,7 @@ for fruit in fruits:
 ```
 
 Will print out
+
 ```bash
 apple
 orange
@@ -35,6 +39,7 @@ cucumber
 ```
 
 If we wanted to do the same in C, not withstanding the complexities, it would look like,
+
 ```c
 #include <stdio.h>
 
@@ -52,11 +57,12 @@ int main(void)
 
 ## Range and Enumerate functions
 
-But there are many scenarios where you might need to iterate using index. For such cases, Python has two in-builts functions `range()` and `enumerate()` that provides this feature. 
+But there are many scenarios where you might need to iterate using index. For such cases, Python has two in-builts functions `range()` and
+`enumerate()` that provides this feature.
 
 ### range()
 
-Range is used to iterate over a sequence of numbers, e.g. to print 0 - 4, 
+Range is used to iterate over a sequence of numbers, e.g. to print 0 - 4,
 
 ```python
 for i in range(5):
@@ -72,7 +78,8 @@ for i in range(5):
     print(fruits[i])
 ```
 
-But you now have a new problem, in the first example, we didn't have to worry about the length of the list, with range you do. You can still solve it by usng `len()` method
+But you now have a new problem, in the first example, we didn't have to worry about the length of the list, with range you do. You can still
+solve it by usng `len()` method
 
 ```python
 fruits = ['apple', 'orange', 'banana', 'tomato', 'cucumber']
@@ -91,17 +98,19 @@ for i, item in enumerate(fruits):
     print(f"Using item: {item}")
 ```
 
-## Range vs Enumerate: What should you use? 
+## Range vs Enumerate: What should you use?
 
-As with most things, the answer is, it depends! And more often than not, it will end up being a personal choice. 
+As with most things, the answer is, it depends! And more often than not, it will end up being a personal choice.
 
-But from a performance perspective, we can test it. 
+But from a performance perspective, we can test it.
 
 ### Performance testing range() and enumerate()
 
-Let's set up a test. We will generate a list of 9999 integers, check whether each one is a prime number, and add the result to an output list. We'll do this three times: iterating over the list directly (our baseline), using `range()`, and using `enumerate()`.
+Let's set up a test. We will generate a list of 9999 integers, check whether each one is a prime number, and add the result to an output
+list. We'll do this three times: iterating over the list directly (our baseline), using `range()`, and using `enumerate()`.
 
-Each loop is wrapped in a function and timed with the [`timeit`](https://docs.python.org/3/library/timeit.html) module. It runs each function 10 times, repeats that 5 times, and keeps the fastest run, which is the one least disturbed by whatever else the computer is doing.
+Each loop is wrapped in a function and timed with the [`timeit`](https://docs.python.org/3/library/timeit.html) module. It runs each
+function 10 times, repeats that 5 times, and keeps the fastest run, which is the one least disturbed by whatever else the computer is doing.
 
 ```python
 from timeit import repeat
@@ -149,7 +158,8 @@ for func in (simple_iteration, using_range, using_enumerate):
     print(f"{func.__name__:<16} {best * 1000:.1f} ms per loop")
 ```
 
-I ran these on an Intel Core i5-6500T (2.5 GHz, the test pinned to 2 of its 4 cores) with Python 3.14.11, in the official `python:3.14` Docker image. This was the first run:
+I ran these on an Intel Core i5-6500T (2.5 GHz, the test pinned to 2 of its 4 cores) with Python 3.14.11, in the official `python:3.14`
+Docker image. This was the first run:
 
 ```text
 simple_iteration 200.0 ms per loop
@@ -159,7 +169,8 @@ using_enumerate  201.5 ms per loop
 
 Over five runs, every result fell between 185 and 214 ms.
 
-The three results are within a few percent of each other, and which one comes out on top changes from run to run. Nearly all of the time is spent inside `prime()`, so the way the loop gets to the next item barely matters.
+The three results are within a few percent of each other, and which one comes out on top changes from run to run. Nearly all of the time is
+spent inside `prime()`, so the way the loop gets to the next item barely matters.
 
 ### Measuring only the loop
 
@@ -201,8 +212,11 @@ using_enumerate  403 µs per loop
 
 Over five runs, iterating directly took 66-69 µs, `range()` 386-419 µs and `enumerate()` 380-518 µs.
 
-Iterating over the list directly is the fastest by a wide margin. `range()` and `enumerate()` take about the same time as each other. But even the slowest loop spends well under a millisecond on 9999 items, which is nothing next to the work done in the loop body.
+Iterating over the list directly is the fastest by a wide margin. `range()` and `enumerate()` take about the same time as each other. But
+even the slowest loop spends well under a millisecond on 9999 items, which is nothing next to the work done in the loop body.
 
 ## Conclusion
 
-The choice between `range()` and `enumerate()` makes no measurable difference once the loop does real work, so pick the one that reads best. Iterate over the list directly when you only need the items. When you need the index as well, `enumerate()` gives you both without calling `len()` or indexing back into the list.
+The choice between `range()` and `enumerate()` makes no measurable difference once the loop does real work, so pick the one that reads best.
+Iterate over the list directly when you only need the items. When you need the index as well, `enumerate()` gives you both without calling
+`len()` or indexing back into the list.

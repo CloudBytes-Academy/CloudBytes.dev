@@ -17,17 +17,19 @@ authorSlug: "rehan-haider"
 series: "AWS CDK"
 seriesIndex: 1070
 ---
-Cross-Origin Resource Sharing (CORS) is a mechanism that allows restricted resources on a web page to be requested from another domain outside the domain from which the first resource was served. 
 
-Since all S3 buckets use `https://s3.amazonaws.com` as the domain, you need to configure CORS to allow access from other domains so be able to access the objects in the S3 bucket.
+Cross-Origin Resource Sharing (CORS) is a mechanism that allows restricted resources on a web page to be requested from another domain
+outside the domain from which the first resource was served.
 
-E.g. if a user tries to upload a file to an S3 bucket from a web page hosted on `https://example.com`, the browser will block the request unless CORS is configured to allow access from `https://example.com`.
+Since all S3 buckets use `https://s3.amazonaws.com` as the domain, you need to configure CORS to allow access from other domains so be able
+to access the objects in the S3 bucket.
 
+E.g. if a user tries to upload a file to an S3 bucket from a web page hosted on `https://example.com`, the browser will block the request
+unless CORS is configured to allow access from `https://example.com`.
 
 ## Setup CORS for S3 bucket
 
 You can configure CORS on the S3 bucket by using the `cors` property of the `Bucket` construct.
-
 
 ```python
 # filename: cdk_app/s3_stack.py
@@ -59,8 +61,8 @@ class S3Stack(Stack):
         )
 ```
 
-In the above code, we have set the CORS configuration to allow PUT requests from `https://www.example.com` with any headers. This will allow users to upload files to the S3 bucket from `https://www.example.com`.
-
+In the above code, we have set the CORS configuration to allow PUT requests from `https://www.example.com` with any headers. This will allow
+users to upload files to the S3 bucket from `https://www.example.com`.
 
 ## Configure multiple CORS rules
 

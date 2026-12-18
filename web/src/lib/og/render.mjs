@@ -126,8 +126,7 @@ function buildTree({ title, kicker = "Knowledge base", byline, accent, subtitle 
                             width: "420px",
                             height: "420px",
                             display: "flex",
-                            background:
-                                "radial-gradient(circle at top right, rgba(73,138,251,0.18) 0%, rgba(25,28,35,0) 60%)",
+                            background: "radial-gradient(circle at top right, rgba(73,138,251,0.18) 0%, rgba(25,28,35,0) 60%)",
                         },
                     },
                 },

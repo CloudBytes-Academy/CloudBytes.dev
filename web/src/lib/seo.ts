@@ -206,10 +206,7 @@ export function buildBreadcrumbList(url: string, items: BreadcrumbInput[]): Json
  * Adapt the visual `BreadcrumbItem[]` (from utils/breadcrumbs) into the
  * JSON-LD input shape, resolving relative `href`s against `site`.
  */
-export function adaptBreadcrumbs(
-    items: { label: string; href?: string }[],
-    site: URL | string,
-): BreadcrumbInput[] {
+export function adaptBreadcrumbs(items: { label: string; href?: string }[], site: URL | string): BreadcrumbInput[] {
     return items.map((b) => ({
         name: b.label,
         url: b.href ? new URL(b.href, site).toString() : undefined,
@@ -295,9 +292,7 @@ export function buildArticle(input: ArticleInput): JsonLd {
 /* ------------------------------------------------------------------ */
 
 export function buildHowTo(input: HowToInput): JsonLd {
-    const images = input.image
-        ? (Array.isArray(input.image) ? input.image : [input.image]).map(abs)
-        : undefined;
+    const images = input.image ? (Array.isArray(input.image) ? input.image : [input.image]).map(abs) : undefined;
 
     const node: JsonLd = {
         "@type": "HowTo",

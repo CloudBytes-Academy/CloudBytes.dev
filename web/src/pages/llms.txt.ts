@@ -1,12 +1,6 @@
 import type { APIRoute } from "astro";
 import { getCollection } from "astro:content";
-import {
-    GITHUB_URL,
-    SITE_DESCRIPTION,
-    SITE_TITLE,
-    SITE_URL,
-    YOUTUBE_URL,
-} from "../consts";
+import { GITHUB_URL, SITE_DESCRIPTION, SITE_TITLE, SITE_URL, YOUTUBE_URL } from "../consts";
 import { getAllPosts, getPostHref } from "../utils/posts";
 
 const KEY_FACTS = [
@@ -41,7 +35,13 @@ export const GET: APIRoute = async () => {
     lines.push("");
     lines.push(bullet("About", `${SITE_URL}/about`, "Who runs CloudBytes/dev, focus areas, and how to get in touch."));
     lines.push(bullet("Authors hub", `${SITE_URL}/authors`, "All authors with bios and post lists."));
-    lines.push(bullet("Glossary", `${SITE_URL}/learn/glossary`, "Definitions of recurring AWS, CDK, Linux, and Python terms used across the site."));
+    lines.push(
+        bullet(
+            "Glossary",
+            `${SITE_URL}/learn/glossary`,
+            "Definitions of recurring AWS, CDK, Linux, and Python terms used across the site.",
+        ),
+    );
     lines.push("");
 
     for (const [category, catPosts] of byCategory) {

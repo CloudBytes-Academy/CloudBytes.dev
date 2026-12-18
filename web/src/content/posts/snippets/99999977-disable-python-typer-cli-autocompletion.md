@@ -1,6 +1,8 @@
 ---
 title: "Disable the default completion options in Python Typer CLI"
-description: "A short guide to disable the default options such as install-completion and show-completion in Python Typer CLI, a popular CLI building tool"
+description:
+    "A short guide to disable the default options such as install-completion and show-completion in Python Typer CLI, a popular CLI building
+    tool"
 pubDate: "2021-09-25"
 updatedDate: "2026-12-17"
 category: "Snippets"
@@ -15,13 +17,17 @@ keywords:
 author: "Rehan Haider"
 authorSlug: "rehan-haider"
 ---
+
 TL;DR - jump to the [solution](#disable-completion-option).
 
 [Typer](https://typer.tiangolo.com/) is great!
 
-The outputs in this post come from Typer 0.29.4 on Python 3.14. Typer draws its help and error messages with [Rich](https://github.com/Textualize/rich), so older versions print plainer text.
+The outputs in this post come from Typer 0.29.4 on Python 3.14. Typer draws its help and error messages with
+[Rich](https://github.com/Textualize/rich), so older versions print plainer text.
 
-So I ran into a challenge while building a simple app where I didn't intend to provide the users autocompletion options and was wondering how to disable the typical output that it prints out while invoking the program. E.g. for the app below, but created with a plain `app = typer.Typer()`, running `python app.py --help` prints
+So I ran into a challenge while building a simple app where I didn't intend to provide the users autocompletion options and was wondering
+how to disable the typical output that it prints out while invoking the program. E.g. for the app below, but created with a plain
+`app = typer.Typer()`, running `python app.py --help` prints
 
 ```text
  Usage: app.py [OPTIONS]
@@ -43,7 +49,8 @@ As you can see, it is rather a simple app where only 3 inputs are provided and i
 
 ## Disable completion option
 
-The trick is to pass `add_completion=False` argument while initialising the `typer.Typer` app, as described in the [`typer.Typer` API reference](https://typer.tiangolo.com/reference/typer/) and shown below
+The trick is to pass `add_completion=False` argument while initialising the `typer.Typer` app, as described in the
+[`typer.Typer` API reference](https://typer.tiangolo.com/reference/typer/) and shown below
 
 ```python
 import typer

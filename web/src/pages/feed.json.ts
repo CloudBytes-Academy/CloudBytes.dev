@@ -23,7 +23,12 @@ export const GET: APIRoute = async () => {
             date_modified: (post.data.updatedDate ?? post.data.pubDate).toISOString(),
             tags: post.data.tags ?? [],
             ...(post.data.author
-                ? { author: { name: post.data.author, url: post.data.authorSlug ? `${SITE_URL}/authors/${post.data.authorSlug}` : undefined } }
+                ? {
+                      author: {
+                          name: post.data.author,
+                          url: post.data.authorSlug ? `${SITE_URL}/authors/${post.data.authorSlug}` : undefined,
+                      },
+                  }
                 : {}),
         })),
     };

@@ -12,10 +12,7 @@ function escapeHtml(value: unknown) {
 }
 
 function isTypingTarget(target: unknown) {
-    return (
-        target instanceof HTMLElement &&
-        (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable)
-    );
+    return target instanceof HTMLElement && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable);
 }
 
 function normalizeHref(url: string) {
@@ -38,11 +35,7 @@ function hitHtml(hit: Hit) {
       `;
 }
 
-function renderHits(
-    container: HTMLElement,
-    hits: Hit[],
-    options: { mode?: "replace" | "append"; showMore?: boolean } = {},
-) {
+function renderHits(container: HTMLElement, hits: Hit[], options: { mode?: "replace" | "append"; showMore?: boolean } = {}) {
     const mode = options.mode ?? "replace";
     const showMore = Boolean(options.showMore);
 
@@ -372,4 +365,3 @@ export function initSearchBar() {
         });
     }
 }
-

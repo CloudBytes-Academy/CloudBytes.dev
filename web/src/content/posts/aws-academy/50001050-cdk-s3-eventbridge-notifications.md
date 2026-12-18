@@ -19,24 +19,27 @@ authorSlug: "rehan-haider"
 series: "AWS CDK"
 seriesIndex: 1050
 ---
+
 There are two ways to configure event notifications on the S3 bucket:
 
 1. Using EventBridge notifications. This is covered in this guide
-2. Using the `add_event_notification` method of the `Bucket` construct. This is covered in the [next guide]({filename}50001060-cdk-s3-event-notifications.md)
+2. Using the `add_event_notification` method of the `Bucket` construct. This is covered in the
+   [next guide]({filename}50001060-cdk-s3-event-notifications.md)
 
 ![S3 event notifications](/images/50001050-02-event-notification-options.png)
-
 
 ## Configure EventBridge notifications
 
 To configure EventBridge notifications, we will need to do the following:
 
 1. **Turn on sending of S3 events to EventBridge**: This is a one time activity, which can be done either from console or through CDK.
-2. **Create an EventBridge rule**: We define the rule using a pattern that specifies the event types to listen for and the targets to send the events to
-3. **Create an EventBridge target**: We attach a target to the rule that specifies the target resource to send the events to. In this case, we will add a simple Lambda function as a target.
-
+2. **Create an EventBridge rule**: We define the rule using a pattern that specifies the event types to listen for and the targets to send
+   the events to
+3. **Create an EventBridge target**: We attach a target to the rule that specifies the target resource to send the events to. In this case,
+   we will add a simple Lambda function as a target.
 
 ### Import the required modules
+
 We need to import the `aws_lambda` and `aws_events` modules to create the Lambda function and the EventBridge rule respectively.
 
 ```python
@@ -56,7 +59,8 @@ from constructs import Construct
 
 ### Initialise the stack and create the S3 bucket
 
-We will initialise the stack and create the S3 bucket as we did in the previous examples. We will also turn on sending of S3 events to EventBridge.
+We will initialise the stack and create the S3 bucket as we did in the previous examples. We will also turn on sending of S3 events to
+EventBridge.
 
 ```python
 class S3Stack(Stack):
@@ -80,6 +84,7 @@ class S3Stack(Stack):
 
 We will create a simple Lambda function that prints "File uploaded" when invoked.
 
+<!-- prettier-ignore -->
 ```python
         # 👇🏽 Create the Lambda function
         my_lambda_fn = _lambda.Function(self, 
@@ -175,13 +180,12 @@ class S3Stack(Stack):
         event_rule.add_target(targets.LambdaFunction(my_lambda_fn))
 ```
 
-
 Now you can deploy the app by running `cdk deploy`. This will create the S3 bucket, the Lambda function and the EventBridge rule.
 
 ![S3 event bridge notification](/images/50001050-01-event-bridge-s3-notification.png)
 
-
 ### Test the app
+
 Let's upload a file to the S3 bucket and see if the Lambda function is invoked.
 
 ![S3 upload file](/images/50001050-03-upload-to-s3.gif)

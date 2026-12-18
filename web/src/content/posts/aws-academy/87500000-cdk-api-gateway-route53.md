@@ -19,28 +19,35 @@ keywords:
 author: "Rehan Haider"
 authorSlug: "rehan-haider"
 ---
-Let me begin by stating it took almost 3 weeks to figure this out and yet the AWS CDK Documentation on API Gateway is so bad, I was able to get everything working except the `base_path`. I do appreciate any pointers if you may have them. 
+
+Let me begin by stating it took almost 3 weeks to figure this out and yet the AWS CDK Documentation on API Gateway is so bad, I was able to
+get everything working except the `base_path`. I do appreciate any pointers if you may have them.
 
 If you know what API Gateway is, TL;DR jump to [creating the API Gateway with CDK](#create-the-api-gateway).
 
 ## What is API Gateway?
 
-API Gateway is a serverless service from AWS that helps you create API Endpoints which can be connected with other AWS services such as Lambda, Step Functions, etc. 
+API Gateway is a serverless service from AWS that helps you create API Endpoints which can be connected with other AWS services such as
+Lambda, Step Functions, etc.
 
-API Gateway forms the foundation of serverless design that allows developers to create APIs that are infinitely scalable and easily connectable to other AWS services that are used to build serverless applications. 
+API Gateway forms the foundation of serverless design that allows developers to create APIs that are infinitely scalable and easily
+connectable to other AWS services that are used to build serverless applications.
 
 ![API Gateway Architecture](/images/87500000-01-api-gateway-architecture.png)
 
-Users and consumers from around the globe can be given an app or a website that calls these APIs to authenticate users, and fetch data from the backend which can also be serverless giving massive cost savings and scalability.
+Users and consumers from around the globe can be given an app or a website that calls these APIs to authenticate users, and fetch data from
+the backend which can also be serverless giving massive cost savings and scalability.
 
 API Gateway gives you the ability to create 3 types of APIs
+
 1. REST APIs (part of API Gateway V1)
 2. HTTP APIs (part of API Gateway V2)
 3. Websockets APIs (part of API Gateway V2)
 
 ## What is Route53?
 
-Route53 is a DNS service from AWS that allows you to create custom domains and subdomains for your applications. It also allows you to register domains and manage DNS records for your domains.
+Route53 is a DNS service from AWS that allows you to create custom domains and subdomains for your applications. It also allows you to
+register domains and manage DNS records for your domains.
 
 ## Connect API Gateway to a custom domain
 
@@ -49,24 +56,27 @@ When you create an API Gateway, by default it provides you with a URL that looks
 ```http
 https://<api-id>.execute-api.<region>.amazonaws.com/<stage>
 ```
-The API ID is a unique identifier for your API Gateway. It is a random string of characters that API Gateway assigns when it creates the API. Redeploying the API doesn't change it, but you can't choose it either, and if the API is ever deleted and recreated (e.g. when CloudFormation replaces it) you get a new ID and therefore a new URL. This is not ideal if you want to give the endpoint to your users or customers.
 
-In these cases you would want to create a custom domain that is easy to remember. 
+The API ID is a unique identifier for your API Gateway. It is a random string of characters that API Gateway assigns when it creates the
+API. Redeploying the API doesn't change it, but you can't choose it either, and if the API is ever deleted and recreated (e.g. when
+CloudFormation replaces it) you get a new ID and therefore a new URL. This is not ideal if you want to give the endpoint to your users or
+customers.
 
+In these cases you would want to create a custom domain that is easy to remember.
 
 To do so, you need to do the following
 
-1. Create a certificate in Amazon Certificate Manager (ACM) that maps to the domain you want to use. This step requires you to also create records in Route53 to verify domain ownership
+1. Create a certificate in Amazon Certificate Manager (ACM) that maps to the domain you want to use. This step requires you to also create
+   records in Route53 to verify domain ownership
 2. Create an API Gateway
 3. Attach the domain and certificate to the API Gateway
-4. Create an Route53 A record alias that maps to the domain 
+4. Create an Route53 A record alias that maps to the domain
 
 For this example I am going to use the sample domain `example.com` and map the API gateway to a custom domain `api.example.com`.
 
-
 ### Pre-requisites
 
-1. You need to own a domain name registered with AWS Route53. 
+1. You need to own a domain name registered with AWS Route53.
 2. Have [AWS Cloud Development Kit (CDK)](https://docs.aws.amazon.com/cdk/v2/guide/getting_started.html) Installed
 
 ### Create a new project
@@ -83,7 +93,7 @@ Next create a new CDK Project by running the following command
 cdk init app --language=python
 ```
 
-Open the folder in VSCode 
+Open the folder in VSCode
 
 ```
 code .
@@ -105,7 +115,8 @@ You should see the following project structure already created
 └── tests
 ```
 
-`cdk init` also creates a Python virtual environment in the `.venv` folder. Activate it before you install anything, so the packages go into the project's virtual environment rather than your system Python
+`cdk init` also creates a Python virtual environment in the `.venv` folder. Activate it before you install anything, so the packages go into
+the project's virtual environment rather than your system Python
 
 ```bash
 source .venv/bin/activate
@@ -122,7 +133,6 @@ Finally, install the required dependencies
 ```bash
 pip install -r requirements.txt
 ```
-
 
 ### Initialise the Stack
 
@@ -149,11 +159,11 @@ class ApiRoute53Stack(Stack):
         # The code that defines your stack goes here
 ```
 
-We have defined and initialised a stack named `ApiRoute53Stack` that will contain the definition of the environment we want to create. 
+We have defined and initialised a stack named `ApiRoute53Stack` that will contain the definition of the environment we want to create.
 
 ### Create the ACM Certificate
 
-First we fetch the hosted zone for the domain we want to use. 
+First we fetch the hosted zone for the domain we want to use.
 
 ```python
 # api_route53/api_route53_stack.py :: Step 2
@@ -164,6 +174,7 @@ First we fetch the hosted zone for the domain we want to use.
 
 Next, let's create the certificate and validate it using DNS validation method.
 
+<!-- prettier-ignore -->
 ```python
 # api_route53/api_route53_stack.py :: Step 3
     
@@ -174,9 +185,13 @@ Next, let's create the certificate and validate it using DNS validation method.
             validation=acm.CertificateValidation.from_dns(hosted_zone),
         )
 ```
-`CertificateValidation.from_dns(hosted_zone)` tells ACM to validate the certificate using DNS, and because we pass it the hosted zone, the validation records are added to Route53 for you. The deployment waits until ACM has validated the certificate.
 
-`acm.Certificate` creates the certificate in the same region as the stack. We deploy this stack to us-east-1 (see `app.py` below) because we intend to create an `edge-optimised` API Gateway, for which the certificate must be created in us-east-1. If you choose to create a `regional` API Gateway the certificate must reside in the region where API Gateway is created.
+`CertificateValidation.from_dns(hosted_zone)` tells ACM to validate the certificate using DNS, and because we pass it the hosted zone, the
+validation records are added to Route53 for you. The deployment waits until ACM has validated the certificate.
+
+`acm.Certificate` creates the certificate in the same region as the stack. We deploy this stack to us-east-1 (see `app.py` below) because we
+intend to create an `edge-optimised` API Gateway, for which the certificate must be created in us-east-1. If you choose to create a
+`regional` API Gateway the certificate must reside in the region where API Gateway is created.
 
 ### Create the Lambda function
 
@@ -209,11 +224,13 @@ B) Now back in the file `api_route53/api_route53_stack.py` we can create a lambd
         )
 ```
 
-Here we chose Python 3.14 as our runtime, which runs on Amazon Linux 2023, and the handler is the function in the lambda file that will be called when the API Gateway is invoked. The code is loaded from the `api_route53` directory.
+Here we chose Python 3.14 as our runtime, which runs on Amazon Linux 2023, and the handler is the function in the lambda file that will be
+called when the API Gateway is invoked. The code is loaded from the `api_route53` directory.
 
 ### Create the API Gateway
 
 Now we create an api gateway and
+
 1. Attach a lambda function to it
 2. Add a `domain_name` to the API Gateway and map it to the certificate we created earlier
 
@@ -233,7 +250,8 @@ Now we create an api gateway and
         )
 ```
 
-Now keep in mind that API Gateway can have multiple Endpoints and creating the above `domain_name` property does not remove the default Endpoint in form on `https://<api-id>.execute-api.<region>.amazonaws.com/<stage>`, instead you will have two endpoints.
+Now keep in mind that API Gateway can have multiple Endpoints and creating the above `domain_name` property does not remove the default
+Endpoint in form on `https://<api-id>.execute-api.<region>.amazonaws.com/<stage>`, instead you will have two endpoints.
 
 ### Create the Route53 A record
 
@@ -294,8 +312,10 @@ Hello from Lambda!
 
 ## Conclusion
 
-The overall code for the API Stack is below. You can also find the code sample in this [Github Repo](https://github.com/rehanhaider/aws-cdk-code-samples/tree/main/apigw_route53)
+The overall code for the API Stack is below. You can also find the code sample in this
+[Github Repo](https://github.com/rehanhaider/aws-cdk-code-samples/tree/main/apigw_route53)
 
+<!-- prettier-ignore -->
 ```python
 # api_route53/api_route53_stack.py
 

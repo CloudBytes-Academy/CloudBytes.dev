@@ -19,21 +19,30 @@ keywords:
 author: "Rehan Haider"
 authorSlug: "rehan-haider"
 ---
-If you're hosting your static website or  [Jamstack]({filename}99999996-what-is-jamstack.md) webapp on firebase, you don't need to wait to deploy it to see how it will behave. You can do that while developing by installing [Firebase Emulators](https://firebase.google.com/docs/emulator-suite). 
 
-Firebase offers local emulators for almost all of its services ranging from Auth, Hosting to even Realtime Database. You can use these emulators to develop features even before deploying them to Firebase. 
+If you're hosting your static website or [Jamstack]({filename}99999996-what-is-jamstack.md) webapp on firebase, you don't need to wait to
+deploy it to see how it will behave. You can do that while developing by installing
+[Firebase Emulators](https://firebase.google.com/docs/emulator-suite).
+
+Firebase offers local emulators for almost all of its services ranging from Auth, Hosting to even Realtime Database. You can use these
+emulators to develop features even before deploying them to Firebase.
 
 ![Firebase emulator](/images/99999994-firebase_emulator.png)
 
-Let's learn how to test your static website or a Jamstack website you have created using tools such as Pelican, Gatsby, etc. 
+Let's learn how to test your static website or a Jamstack website you have created using tools such as Pelican, Gatsby, etc.
 
 ## Setting up the environment
 
-Assuming you have your source code stored in a GitHub repository, fire up VSCode and press `Shift+Ctrl+P` to bring up the command palette. Then type/search for `Dev Containers: Clone Repository in Container Volume...` and press enter.  Then choose the repository you want to clone, followed by the branch you want to clone. 
+Assuming you have your source code stored in a GitHub repository, fire up VSCode and press `Shift+Ctrl+P` to bring up the command palette.
+Then type/search for `Dev Containers: Clone Repository in Container Volume...` and press enter. Then choose the repository you want to
+clone, followed by the branch you want to clone.
 
-If your devcontainer configuration is not already defined, it will ask you to pick a starting point from the Dev Container Templates. Choose one based on the SSG you're using and its dependencies, e.g. in case of Pelican, choose *Python 3*, then choose the version as `3.13-trixie` (or later). Then add Node.js through the *Node.js (via nvm), yarn and pnpm* Dev Container Feature (`ghcr.io/devcontainers/features/node:2`), since that is a requirement for Firebase CLI. You can add it with the `Dev Containers: Configure Container Features` command. 
+If your devcontainer configuration is not already defined, it will ask you to pick a starting point from the Dev Container Templates. Choose
+one based on the SSG you're using and its dependencies, e.g. in case of Pelican, choose _Python 3_, then choose the version as `3.13-trixie`
+(or later). Then add Node.js through the _Node.js (via nvm), yarn and pnpm_ Dev Container Feature (`ghcr.io/devcontainers/features/node:2`),
+since that is a requirement for Firebase CLI. You can add it with the `Dev Containers: Configure Container Features` command.
 
-If you're not using devcontainers for some absurd reason, install NPM from the below link. 
+If you're not using devcontainers for some absurd reason, install NPM from the below link.
 
 ```http
 https://nodejs.org/en/download/
@@ -47,7 +56,7 @@ To install the latest version of Firebase CLI, run the below in your VSCode Term
 curl -sL firebase.tools | bash
 ```
 
-This will automatically download and run a installation script that will detect your version of OS, and install the appropriate CLI version. 
+This will automatically download and run a installation script that will detect your version of OS, and install the appropriate CLI version.
 
 ### Login into Firebase CLI
 
@@ -57,7 +66,8 @@ To login, run the below command
 firebase login
 ```
 
-This will start the login process and open a link in your browser. After logging in using our firebase credentials you will be routed back and should see the below (redacted confidential data)
+This will start the login process and open a link in your browser. After logging in using our firebase credentials you will be routed back
+and should see the below (redacted confidential data)
 
 ![Firebase login successful message](/images/99999994-firebase-cli-login.png)
 
@@ -75,23 +85,27 @@ Assuming you already have some projects created you will see a list similar to b
 
 **Step 1**: Then let's setup your projects locally, to begin that run
 
+<!-- prettier-ignore -->
 ```bash
 firebase init 
 ```
 
-**Step 2**: This will bring up a list of options to initialise, use the arrow keys to navigate to Emulators and press Space to select it, then press enter. 
+**Step 2**: This will bring up a list of options to initialise, use the arrow keys to navigate to Emulators and press Space to select it,
+then press enter.
 
-**Step 3**: Next it will ask for the project you want to use, choose the one you need. 
+**Step 3**: Next it will ask for the project you want to use, choose the one you need.
 
-**Step 4**: Then it will ask to choose the Firebase emulators you want to setup, navigate to Hosting Emulator using arrow keys, press Space to select and then press Enter.
+**Step 4**: Then it will ask to choose the Firebase emulators you want to setup, navigate to Hosting Emulator using arrow keys, press Space
+to select and then press Enter.
 
-**Step 5**: Select the port you want the emulator to use, I chose 8080, since I already use the default port 5000 for some other apps. 
+**Step 5**: Select the port you want the emulator to use, I chose 8080, since I already use the default port 5000 for some other apps.
 
-**Step 6**: It will next ask if you want to enable the Emulator UI, choose the default (Yes), then leave the next question about Emulator port to default and press enter
+**Step 6**: It will next ask if you want to enable the Emulator UI, choose the default (Yes), then leave the next question about Emulator
+port to default and press enter
 
 **Step 7**: Finally, when prompted if you want to download the emulators now, Type 'Y' and then press Enter.
 
-Now your Firebase CLI is configured to use the Hosting Emulator. 
+Now your Firebase CLI is configured to use the Hosting Emulator.
 
 ![Firebase emulator setup](/images/99999994-firebase_emulator_setup.png)
 
@@ -101,6 +115,7 @@ The above configuration would have created two files
 
 `.firebaserc`: Contains the project list and aliases. If you open it you would see something like
 
+<!-- prettier-ignore -->
 ```json
 {
   "projects": {
@@ -111,8 +126,9 @@ The above configuration would have created two files
 
 Instead of "cloudbytes-prod" you should see the project you chose during the configuration.
 
-`firebase.json`: Contains the configuration of your services, 
+`firebase.json`: Contains the configuration of your services,
 
+<!-- prettier-ignore -->
 ```json
 {
   "hosting": {
@@ -136,18 +152,20 @@ Instead of "cloudbytes-prod" you should see the project you chose during the con
 
 The above file stores configuration for
 
-1. **hosting**: with "public" key holding the name of the folder that contains all the files you want to host. Make sure this path points to the correct folder.
+1. **hosting**: with "public" key holding the name of the folder that contains all the files you want to host. Make sure this path points to
+   the correct folder.
 2. **emulators**: the configuration of our emulator that states, "Hosting Emulator" is enabled at port "8080" and UI is enabled
 
 ## Run Firebase Hosting Emulator
 
-To start your hosting emulator run 
+To start your hosting emulator run
 
 ```bash
 firebase emulators:start --only hosting
 ```
 
-This will start your emulator using the "default" project select in `.firebaserc` and the "public" folder selected in `firebase.json` at port 8080. 
+This will start your emulator using the "default" project select in `.firebaserc` and the "public" folder selected in `firebase.json` at
+port 8080.
 
 ![Firebae hosting emulator start](/images/99999994-firebase_hosting_emulator_start.png)
 

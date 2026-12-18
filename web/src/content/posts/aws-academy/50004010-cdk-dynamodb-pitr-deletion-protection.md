@@ -106,6 +106,7 @@ In the above code:
 AWS CDK also has an older `point_in_time_recovery=True` option, but that property is now deprecated. Use `PointInTimeRecoverySpecification`
 for new code.
 
+<!-- prettier-ignore -->
 !!! warning
     Do not use `RemovalPolicy.DESTROY` casually for a DynamoDB table that stores real data. If the table is important, use `RemovalPolicy.RETAIN` and make data deletion a deliberate manual step.
 
@@ -194,6 +195,7 @@ true
 Because the table uses `RemovalPolicy.RETAIN`, CloudFormation will not delete the table when you destroy the stack. This is intentional: it
 protects the data if someone deletes the stack by mistake.
 
+<!-- prettier-ignore -->
 !!! warning
     Do not run `cdk destroy` with this configuration unless you want to keep the table. CloudFormation removes the table from the stack but leaves it in your AWS account as an orphaned table. You will keep paying for its storage and point-in-time recovery, and because deletion protection is still enabled, it can't be deleted until you turn deletion protection off. To remove everything, follow the steps in the next section instead.
 
@@ -202,6 +204,7 @@ protects the data if someone deletes the stack by mistake.
 If this is only a tutorial table and you want to delete it completely, make deletion explicit. How you do that depends on whether the stack
 still exists.
 
+<!-- prettier-ignore -->
 !!! warning
     Both options below delete the DynamoDB table and the data inside it. Only do this for a tutorial table or after you have exported, backed up, or migrated the data.
 
@@ -245,8 +248,8 @@ This time CloudFormation deletes the table along with the stack.
 ### Option 2: You already destroyed the stack
 
 If you already ran `cdk destroy` while the table had `RemovalPolicy.RETAIN`, the table is now orphaned. Do not try to clean it up by running
-`cdk deploy` and `cdk destroy` again. The deploy creates a new table with a different generated name, and destroying the stack only acts
-on that new table. The orphaned table stays behind and keeps billing.
+`cdk deploy` and `cdk destroy` again. The deploy creates a new table with a different generated name, and destroying the stack only acts on
+that new table. The orphaned table stays behind and keeps billing.
 
 Delete the orphaned table with the AWS CLI instead. The stack outputs are gone with the stack, so find the table name first:
 

@@ -28,16 +28,12 @@ const jsonLd = [
 ];
 ---
 
-<Layout
-    title={`Search · ${SITE_TITLE}`}
-    description={description}
-    noindex
-    jsonLd={jsonLd}
->
+<Layout title={`Search · ${SITE_TITLE}`} description={description} noindex jsonLd={jsonLd}>
     <header class="mb-6">
         <h1 class="border-bottom text-3xl md:text-4xl" data-speakable>Search</h1>
         <p class="mt-3 text-base-content/70" data-speakable>
-            Filter all {index.length} posts and pages on {SITE_TITLE}. Type a query, press Enter, and the URL updates so you can share results.
+            Filter all {index.length} posts and pages on {SITE_TITLE}. Type a query, press Enter, and the URL updates so you can share
+            results.
         </p>
     </header>
 
@@ -55,8 +51,8 @@ const jsonLd = [
                 class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-base-content/60"
                 aria-hidden="true"
             >
-                <circle cx="11" cy="11" r="8" />
-                <path d="m21 21-4.3-4.3" />
+                <circle cx="11" cy="11" r="8"></circle>
+                <path d="m21 21-4.3-4.3"></path>
             </svg>
             <input
                 id="cb-search-q"
@@ -75,21 +71,30 @@ const jsonLd = [
     </p>
 
     <div data-cb-search-page-results>
-        {Array.from(grouped.entries()).map(([section, entries]) => (
-            <section class="mb-10">
-                <h2 class="mb-4 text-base font-semibold uppercase tracking-wide text-base-content/70">{section} ({entries.length})</h2>
-                <div class="grid grid-cols-1 gap-3">
-                    {entries.map((entry) => (
-                        <a class="box no-underline transition hover:border-primary/60 hover:bg-base-200" href={entry.url} data-cb-search-page-entry data-search-text={`${entry.title} ${entry.description} ${entry.section}`.toLowerCase()}>
-                            <div class="box-content">
-                                <div class="text-base font-semibold text-base-content">{entry.title}</div>
-                                <p class="subtext mt-1">{entry.description}</p>
-                            </div>
-                        </a>
-                    ))}
-                </div>
-            </section>
-        ))}
+        {
+            Array.from(grouped.entries()).map(([section, entries]) => (
+                <section class="mb-10">
+                    <h2 class="mb-4 text-base font-semibold uppercase tracking-wide text-base-content/70">
+                        {section} ({entries.length})
+                    </h2>
+                    <div class="grid grid-cols-1 gap-3">
+                        {entries.map((entry) => (
+                            <a
+                                class="box no-underline transition hover:border-primary/60 hover:bg-base-200"
+                                href={entry.url}
+                                data-cb-search-page-entry
+                                data-search-text={`${entry.title} ${entry.description} ${entry.section}`.toLowerCase()}
+                            >
+                                <div class="box-content">
+                                    <div class="text-base font-semibold text-base-content">{entry.title}</div>
+                                    <p class="subtext mt-1">{entry.description}</p>
+                                </div>
+                            </a>
+                        ))}
+                    </div>
+                </section>
+            ))
+        }
     </div>
 
     <script type="application/json" id="cb-search-index" set:html={indexJson} />
