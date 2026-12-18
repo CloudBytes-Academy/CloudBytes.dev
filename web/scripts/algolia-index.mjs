@@ -147,26 +147,29 @@ function unquote(line, depth) {
 }
 
 /**
- * The indent a line needs to stay in the list item that holds a block whose
- * opening line starts with `lead`, or 0 when the block is not in a list item.
- * With a list marker in `lead`, that is the width of `lead`. Otherwise it is
- * the content indent of the list item opened by the nearest line above that is
- * indented less than the block. A top-level fence may be indented up to three
- * spaces, and its lines and closing fence may then be indented less.
+ * The content indent of the container that holds a block whose opening line
+ * starts with `lead` (indent and list markers), within its blockquote:
+ * - the width of `lead` when it holds a list marker;
+ * - else the content indent of the list item opened by the nearest line above
+ *   that is indented less than the block;
+ * - else the block's own indent when that is four spaces or more, as for the
+ *   body of a Pelican admonition;
+ * - else 0: a top-level block, which may be indented up to three spaces.
  */
-function listIndent(kept, depth, lead) {
+function containerIndent(kept, depth, lead) {
     const indent = indentWidth(lead);
     if (lead.trim()) return indent;
     if (indent === 0) return 0;
+    const outside = indent >= 4 ? indent : 0;
     for (let k = kept.length - 1; k >= 0; k--) {
         const rest = unquote(kept[k], depth);
-        if (rest === null) return 0;
+        if (rest === null) return outside;
         if (!rest.trim() || leadingWidth(rest) >= indent) continue;
         const item = LIST_ITEM.exec(rest);
         const content = item ? indentWidth(item[0]) : 0;
-        return content <= indent ? content : 0;
+        return item && content <= indent ? content : outside;
     }
-    return 0;
+    return outside;
 }
 
 /**
@@ -175,8 +178,9 @@ function listIndent(kept, depth, lead) {
  * comment, or a comment inside a fence, is not read as one. A block ends at its
  * closing fence or `-->`, keeping any text after the `-->`, or where its
  * container ends: at a line with fewer `>` markers in a blockquote, or at a
- * non-blank line indented less than the list item's content. Left open
- * anywhere else, a block runs to the end, as it does on the page.
+ * non-blank line indented less than the container's content. A closing fence
+ * is indented at most three spaces more than that content. Left open anywhere
+ * else, a block runs to the end, as it does on the page.
  */
 function stripBlocks(text) {
     const lines = text.split("\n");
@@ -189,13 +193,18 @@ function stripBlocks(text) {
             continue;
         }
 
+        const [, quotes, lead] = fence ?? comment;
+        const depth = quotes.split(">").length - 1;
+        const indent = containerIndent(kept, depth, lead);
+
         // Returns the text to keep from a line that closes the block, or null
         // when the line does not close it.
         const close = fence
             ? (rest) => {
                   const content = rest.trim();
                   const run = fence[3];
-                  return content.length >= run.length && [...content].every((c) => c === run[0]) ? "" : null;
+                  const isFence = content.length >= run.length && [...content].every((c) => c === run[0]);
+                  return isFence && leadingWidth(rest) <= indent + 3 ? "" : null;
               }
             : (rest) => {
                   const end = rest.indexOf("-->");
@@ -211,9 +220,6 @@ function stripBlocks(text) {
             }
         }
 
-        const [, quotes, lead] = fence ?? comment;
-        const depth = quotes.split(">").length - 1;
-        const indent = listIndent(kept, depth, lead);
         kept.push("");
 
         let next = i + 1;
@@ -227,7 +233,7 @@ function stripBlocks(text) {
                 next++;
                 break;
             }
-            // The list item ended: this line is not in the block.
+            // The list item or indented container ended: this line is not in the block.
             if (indent > 0 && rest.trim() && leadingWidth(rest) < indent) break;
         }
         i = next - 1;

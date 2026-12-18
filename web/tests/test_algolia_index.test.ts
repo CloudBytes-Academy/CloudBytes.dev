@@ -69,6 +69,12 @@ describe("stripMarkdown", () => {
         expect(stripMarkdown("Before.\n\n  ```js\nhidden\n```\n\nAfter the code.")).toBe("Before. After the code.");
     });
 
+    it("closes a fence only on a fence line indented at most three spaces past its container", () => {
+        expect(stripMarkdown("Before.\n\n```md\n    ```\nhidden\n```\n\nAfter.")).toBe("Before. After.");
+        expect(stripMarkdown("1. Step:\n\n   ```md\n       ```\n   hidden\n   ```\n\nAfter.")).toBe("1. Step: After.");
+        expect(stripMarkdown("!!! note\n    Run:\n\n    ```bash\n    echo hidden\n    ```\n\nAfter.")).toBe("Run: After.");
+    });
+
     it("drops inline code, without reaching past a paragraph for a lone backtick", () => {
         expect(stripMarkdown("Run `pip install x` now.")).toBe("Run now.");
         expect(stripMarkdown("Run `pip\ninstall x` now.")).toBe("Run now.");
