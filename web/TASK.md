@@ -7,9 +7,14 @@
 - **Import alias**: Use `@/` for imports from `web/src/`
 - **Formatting**: `npx prettier --write web/src` (prettier-plugin-astro + prettier-plugin-tailwindcss)
 
-Additionally, Dark mode will be default. Use the following code as a sample to configure in layout <script is:inline> // Apply the saved
-theme immediately to prevent flash of unstyled content const savedTheme = localStorage.getItem("theme") || "business";
-document.documentElement.setAttribute("data-theme", savedTheme); </script>
+<!-- prettier-ignore -->
+Additionally, 
+Dark mode will be default. Use the following code as a sample to configure in layout
+        <script is:inline>
+            // Apply the saved theme immediately to prevent flash of unstyled content
+            const savedTheme = localStorage.getItem("theme") || "business";
+            document.documentElement.setAttribute("data-theme", savedTheme);
+        </script>
 
 ## User browser
 
@@ -21,7 +26,9 @@ whenever making any design changes, ensure you rview is using @Browser tool
 
 ## Task
 
-I want you to do the following 0. Create an AGENT.md file with the project information and coding standards
+<!-- prettier-ignore -->
+I want you to do the following
+0. Create an AGENT.md file with the project information and coding standards
 
 1. modify the @web/src/styles/global.css to match the current theme @design/alexis/static/css/style.css . name of the theme should be
    bethany

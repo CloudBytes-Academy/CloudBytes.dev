@@ -205,9 +205,10 @@ Use notes and warnings only when they prevent real mistakes.
 
 Acceptable admonition style in this repo:
 
+<!-- prettier-ignore -->
 ```markdown
 !!! warning
-If you destroy the stack by running `cdk destroy`, the S3 bucket will not be deleted because the default removal policy is `Retain`.
+    If you destroy the stack by running `cdk destroy`, the S3 bucket will not be deleted because the default removal policy is `Retain`.
 ```
 
 Images should show actual UI state, command output, architecture, or verification results. Do not add decorative images. Use existing assets from `web/public/images/**` and reference them as `/images/...`.
