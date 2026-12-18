@@ -9,4 +9,3 @@ export default getViteConfig({
         testTimeout: 60000,
     },
 });
-

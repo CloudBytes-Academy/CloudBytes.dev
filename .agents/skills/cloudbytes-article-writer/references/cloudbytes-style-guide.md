@@ -87,13 +87,13 @@ category: "AWS Academy"
 categorySlug: "aws-academy"
 slug: "create-s3-bucket-using-aws-cdk"
 tags:
-    - "aws"
-    - "cdk"
-    - "python"
+  - "aws"
+  - "cdk"
+  - "python"
 keywords:
-    - "aws"
-    - "cdk"
-    - "s3"
+  - "aws"
+  - "cdk"
+  - "s3"
 author: "Rehan Haider"
 authorSlug: "rehan-haider"
 series: "AWS CDK"
@@ -207,7 +207,7 @@ Acceptable admonition style in this repo:
 
 ```markdown
 !!! warning
-    If you destroy the stack by running `cdk destroy`, the S3 bucket will not be deleted because the default removal policy is `Retain`.
+If you destroy the stack by running `cdk destroy`, the S3 bucket will not be deleted because the default removal policy is `Retain`.
 ```
 
 Images should show actual UI state, command output, architecture, or verification results. Do not add decorative images. Use existing assets from `web/public/images/**` and reference them as `/images/...`.

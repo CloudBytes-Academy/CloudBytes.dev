@@ -138,4 +138,3 @@ describe("Assets", () => {
         expect(failures).toEqual([]);
     });
 });
-

@@ -199,9 +199,7 @@ async function migratePostFile(filePath, defaults) {
     const youtubeId = (meta.youtube_id || "").trim() || undefined;
 
     const isDraft =
-        /\bdraft\b/i.test(meta.status || "") ||
-        /\[draft\]/i.test(path.basename(filePath)) ||
-        /\bdraft\b/i.test(path.dirname(filePath));
+        /\bdraft\b/i.test(meta.status || "") || /\[draft\]/i.test(path.basename(filePath)) || /\bdraft\b/i.test(path.dirname(filePath));
 
     const fm = toYamlFrontmatter({
         title,
@@ -238,9 +236,7 @@ async function migratePageFile(filePath) {
     const description = (meta.summary || meta.description || "").trim();
 
     const isDraft =
-        /\bdraft\b/i.test(meta.status || "") ||
-        /\[draft\]/i.test(path.basename(filePath)) ||
-        /\bdraft\b/i.test(path.dirname(filePath));
+        /\bdraft\b/i.test(meta.status || "") || /\[draft\]/i.test(path.basename(filePath)) || /\bdraft\b/i.test(path.dirname(filePath));
 
     const fm = toYamlFrontmatter({
         title,
@@ -314,4 +310,3 @@ main().catch((err) => {
     console.error(err);
     process.exitCode = 1;
 });
-

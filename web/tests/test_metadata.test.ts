@@ -24,8 +24,7 @@ describe("Metadata", () => {
             const ogDescription = $('meta[property="og:description"]').attr("content")?.trim() ?? "";
 
             const twitterCard =
-                ($('meta[property="twitter:card"]').attr("content") ?? $('meta[name="twitter:card"]').attr("content"))?.trim() ??
-                "";
+                ($('meta[property="twitter:card"]').attr("content") ?? $('meta[name="twitter:card"]').attr("content"))?.trim() ?? "";
             const twitterSite = $('meta[name="twitter:site"]').attr("content")?.trim() ?? "";
             const twitterTitle = $('meta[property="twitter:title"]').attr("content")?.trim() ?? "";
             const twitterDescription = $('meta[property="twitter:description"]').attr("content")?.trim() ?? "";
@@ -95,4 +94,3 @@ describe("Metadata", () => {
         expect(failures).toEqual([]);
     });
 });
-

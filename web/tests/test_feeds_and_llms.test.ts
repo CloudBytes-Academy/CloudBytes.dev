@@ -35,7 +35,7 @@ describe("Feeds & LLM index files", () => {
         expect(feed.items.length).toBeGreaterThan(0);
     });
 
-    it("Layout references rss.xml and feed.json via <link rel=\"alternate\">", async () => {
+    it('Layout references rss.xml and feed.json via <link rel="alternate">', async () => {
         const $ = await loadHtml("/");
         expect($('link[rel="alternate"][type="application/rss+xml"]').length).toBe(1);
         expect($('link[rel="alternate"][type="application/json"]').length).toBe(1);

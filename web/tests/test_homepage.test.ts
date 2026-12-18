@@ -45,4 +45,3 @@ describe("Homepage", () => {
         expect(cards.length).toBeGreaterThanOrEqual(6);
     });
 });
-

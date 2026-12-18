@@ -13,22 +13,10 @@ describe("Article-typed OG meta", () => {
             const $ = await loadHtml(route);
             const ogType = $('meta[property="og:type"]').attr("content");
             expect(ogType, `${route}: og:type`).toBe("article");
-            expect(
-                $('meta[property="article:published_time"]').attr("content"),
-                `${route}: article:published_time`,
-            ).toBeTruthy();
-            expect(
-                $('meta[property="article:modified_time"]').attr("content"),
-                `${route}: article:modified_time`,
-            ).toBeTruthy();
-            expect(
-                $('meta[property="article:author"]').attr("content"),
-                `${route}: article:author`,
-            ).toBeTruthy();
-            expect(
-                $('meta[property="article:section"]').attr("content"),
-                `${route}: article:section`,
-            ).toBeTruthy();
+            expect($('meta[property="article:published_time"]').attr("content"), `${route}: article:published_time`).toBeTruthy();
+            expect($('meta[property="article:modified_time"]').attr("content"), `${route}: article:modified_time`).toBeTruthy();
+            expect($('meta[property="article:author"]').attr("content"), `${route}: article:author`).toBeTruthy();
+            expect($('meta[property="article:section"]').attr("content"), `${route}: article:section`).toBeTruthy();
         }
     });
 

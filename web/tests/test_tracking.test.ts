@@ -26,4 +26,3 @@ describe("Tracking + Ads", () => {
         expect(scriptText).toMatch(new RegExp(`gtag\\(\\s*['"]config['"]\\s*,\\s*['"]${id}['"]\\s*\\)`));
     });
 });
-

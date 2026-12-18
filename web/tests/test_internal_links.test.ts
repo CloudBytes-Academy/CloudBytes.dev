@@ -62,4 +62,3 @@ describe("Internal links", () => {
         expect(failures).toEqual([]);
     });
 });
-

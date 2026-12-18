@@ -9,11 +9,7 @@ const WEB_ROOT = path.resolve(__dirname, "..");
 const REPO_ROOT = path.resolve(WEB_ROOT, "..");
 
 const OLD_CONTENT_ROOT = path.join(REPO_ROOT, "content");
-const OLD_SOURCES = [
-    path.join(OLD_CONTENT_ROOT, "aws"),
-    path.join(OLD_CONTENT_ROOT, "articles"),
-    path.join(OLD_CONTENT_ROOT, "books"),
-];
+const OLD_SOURCES = [path.join(OLD_CONTENT_ROOT, "aws"), path.join(OLD_CONTENT_ROOT, "articles"), path.join(OLD_CONTENT_ROOT, "books")];
 
 const NEW_POSTS_ROOT = path.join(WEB_ROOT, "src", "content", "posts");
 
@@ -199,4 +195,3 @@ main().catch((err) => {
     console.error(err);
     process.exitCode = 1;
 });
-
