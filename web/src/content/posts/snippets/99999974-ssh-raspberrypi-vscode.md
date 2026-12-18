@@ -48,13 +48,13 @@ Raspberry Pi OS [turns the SSH server off by default](https://www.raspberrypi.co
 
 The easiest way to do both is in [Raspberry Pi Imager](https://www.raspberrypi.com/documentation/computers/imager.html#os-customisation) when you write the SD card. In the **Customisation** step:
 
-- In the **Hostname** subtab, keep `raspberrypi` or enter your own hostname.
+- In the **Hostname** subtab, enter a hostname, or leave it blank to keep the default, `raspberrypi`.
 - In the **User** subtab, enter a username and password.
 - In the **Remote access** subtab, turn on **Enable SSH** and choose **Use password authentication**.
 
 If your Pi is already running, your username is the one you entered in Imager or in the setup wizard on first boot. To enable SSH on it, use either of the following ([Raspberry Pi docs](https://www.raspberrypi.com/documentation/computers/configuration.html#ssh)):
 
-- On the Pi's desktop, open **Preferences > Control Centre**, go to the **Interfaces** tab, turn on **SSH**, then reboot.
+- On the Pi's desktop, open **Preferences > Control Centre** (**Preferences > Raspberry Pi Configuration** on Bookworm and earlier), go to the **Interfaces** tab, turn on **SSH**, then reboot.
 - In a terminal on the Pi, run `sudo raspi-config`, select **3 Interface Options > I1 SSH**, answer **Yes**, then select **OK** and **Finish**.
 
 In the rest of this guide, replace `<username>` with your username. If you changed the hostname, use it in place of `raspberrypi`.
