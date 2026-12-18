@@ -2,6 +2,7 @@
 title: "How to use Git and GitHub to contributed to Open Source Projects"
 description: "A guide to Git and GitHub basics, and using them correctly to contribute to open source projects on GitHub"
 pubDate: "2021-07-24"
+updatedDate: "2026-12-17"
 category: "Snippets"
 categorySlug: "snippets"
 slug: "how-to-use-git-and-github-to-contributed-to-open-source-projects"
@@ -42,7 +43,17 @@ Next, set your commit email ID, this should match your GitHub ID.
 git config --global user.email "email@example.com"
 ```
 
-Finally, follow [this guide on GitHub to cache your credentials](https://docs.github.com/en/get-started/getting-started-with-git/caching-your-github-credentials-in-git) so you don't have to enter your username / password everytime you use GitHub. 
+Finally, set up Git to sign in to GitHub over HTTPS, so it doesn't ask for your credentials every time you push. GitHub recommends one of the two options below. For the full steps, see [Caching your GitHub credentials in Git](https://docs.github.com/en/get-started/git-basics/caching-your-github-credentials-in-git).
+
+**Option 1: GitHub CLI.** [Install GitHub CLI](https://cli.github.com/), then run
+
+```bash
+gh auth login
+```
+
+When asked for your preferred protocol for Git operations, choose `HTTPS`. When asked whether to authenticate Git with your GitHub credentials, answer `Y`. Then follow the prompts to sign in with your browser.
+
+**Option 2: Git Credential Manager (GCM).** Git for Windows already includes GCM. On macOS and Linux, install and configure it using the GCM steps in the GitHub guide above. The first time Git needs to authenticate, e.g. when you push, GCM asks you to sign in to GitHub in your browser, or with a [personal access token](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens), and stores the credentials for you.
 
 ### Git / GitHub basics
 There is a lot of things you can do with Git, but we'll keep the focus on actions that you will encounter on a day to day basis. 
